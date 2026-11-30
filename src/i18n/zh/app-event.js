@@ -128,4 +128,9 @@ export default {
   'app.event.leave.ownerDrawn': '你是{owner.nom}，没有人能把你移出活动。只有取消抽签才能退出：“管理” → “危险区” → “↩️ 取消抽签”（所有人的配对都会删除，参与者会收到通知）。然后关闭“我参加”，重新抽签。',
   'app.event.leave.adminDrawn': '已经抽过签了，只有{owner.nom}可以把管理员移出活动。发一条求助，让所有者来帮你。',
   'app.event.leave.memberDrawn': '已经抽过签了。想退出的话，请联系所有者或管理员。',
+
+  // 067: role in the party game - at the top of "Info", like the giftee: the organizer's note and the blurred role
+  'app.event.contest.label': '你在游戏中的角色',
+  'app.event.contest.show': '👀 显示角色',
+  'app.event.contest.hide': '🙈 隐藏',
 };

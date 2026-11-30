@@ -128,4 +128,9 @@ export default {
   'app.event.leave.ownerDrawn': 'Du bist {owner.nom} – niemand kann dich aus der Runde entfernen. Austreten kannst du nur, indem du die Auslosung aufhebst: «Verwaltung» → «Gefahrenzone» → «↩️ Auslosung aufheben» (die Paare werden bei allen gelöscht, die Teilnehmer benachrichtigt). Schalte danach «Ich mache mit» aus und lose neu aus.',
   'app.event.leave.adminDrawn': 'Die Auslosung hat bereits stattgefunden – Admins aus der Runde entfernen kann nur {owner.nom}. Schick ein Anliegen, damit der Inhaber helfen kann.',
   'app.event.leave.memberDrawn': 'Die Auslosung hat bereits stattgefunden. Um auszutreten, wende dich an den Inhaber oder die Admins.',
+
+  // 067: role in the party game - at the top of "Info", like the giftee: the organizer's note and the blurred role
+  'app.event.contest.label': 'Deine Rolle im Spiel',
+  'app.event.contest.show': '👀 Rolle zeigen',
+  'app.event.contest.hide': '🙈 Verbergen',
 };

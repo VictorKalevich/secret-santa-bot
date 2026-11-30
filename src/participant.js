@@ -12,6 +12,7 @@ import { no } from './result.js';
 import { tx } from './i18n/index.js';
 import { looksView, validCard } from './looks.js';
 import { openBot, canCreate, createView, creationsQuery } from './creation.js';
+import { myContestQuery, myContestView } from './contest.js';
 
 // Меню бота: события человека с признаками «есть подопечный» и «есть Санта» — один запрос на любое число событий
 // (009, FR-913; 029 — из bot.js)
@@ -86,6 +87,7 @@ export async function eventView(ctx, ev, member) {
     wardPair: member && pairOfWardQuery(db, ev.id, me.tg_id),
     unread: member && unreadQuery(db, ev.id, me.tg_id),
     support: supportCountsQuery(db, ev, me),
+    contest: member && myContestQuery(db, ev.id, me.tg_id), // 067: своя роль в конкурсе
     users: true,
     settings: true,
   });
@@ -97,6 +99,7 @@ export async function eventView(ctx, ev, member) {
     event: { ...publicEvent(ev), participants: r.people.length, role, bot_run: !ev.owner_id },
     roster: rosterView(ev, r.people, r.users, ownerId, r.settings),
     announcements: r.announcements,
+    contest: myContestView(r.contest[0]),
     member: null,
     can: { edit_letter: false, chat_write: false },
   };

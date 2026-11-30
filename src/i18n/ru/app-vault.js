@@ -95,6 +95,12 @@ export default {
   'app.vault.audit.vault.pairs': '🔐 Служебный просмотр: все пары',
   'app.vault.audit.draw.cancel.force': '↩️ Жеребьёвка отменена владельцем',
   'app.vault.audit.draw.swap': '🔀 Подопечные поменялись',
+  // 067: конкурс на празднике
+  'app.vault.audit.contest.create': '🎭 Конкурс создан',
+  'app.vault.audit.contest.save': '🎭 Конкурс изменён',
+  'app.vault.audit.contest.skip': '🚫 «Не учитывать» в конкурсе',
+  'app.vault.audit.contest.draw': '🎲 Роли в конкурсе разданы',
+  'app.vault.audit.contest.delete': '🗑 Конкурс удалён',
   'app.vault.audit.support.open': '🆘 Новое обращение',
   'app.vault.audit.support.take': '🙋 Обращение взято',
   'app.vault.audit.support.reply': '💬 Ответ в обращение',

@@ -128,4 +128,9 @@ export default {
   'app.event.leave.ownerDrawn': 'Você é {owner.nom} — não há quem remova você do evento. Só dá para sair cancelando o sorteio: “Gerenciar” → “Zona de perigo” → “↩️ Cancelar sorteio” (os pares de todos serão apagados, e os participantes vão receber um aviso). Depois desative “Eu participo” e faça o sorteio de novo.',
   'app.event.leave.adminDrawn': 'O sorteio já foi feito — só {owner.nom} pode remover um administrador do evento. Abra um chamado para que o dono possa ajudar.',
   'app.event.leave.memberDrawn': 'O sorteio já foi feito. Para sair, fale com o dono ou os administradores.',
+
+  // 067: role in the party game - at the top of "Info", like the giftee: the organizer's note and the blurred role
+  'app.event.contest.label': 'Seu papel no jogo',
+  'app.event.contest.show': '👀 Mostrar papel',
+  'app.event.contest.hide': '🙈 Ocultar',
 };

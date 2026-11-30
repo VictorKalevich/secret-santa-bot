@@ -93,6 +93,12 @@ export default {
   'app.vault.audit.vault.pairs': '🔐 后台查看：全部配对',
   'app.vault.audit.draw.cancel.force': '↩️ 所有者取消了抽签',
   'app.vault.audit.draw.swap': '🔀 交换了收礼人',
+  // 067: party game
+  'app.vault.audit.contest.create': '🎭 创建了聚会游戏',
+  'app.vault.audit.contest.save': '🎭 修改了聚会游戏',
+  'app.vault.audit.contest.skip': '🚫 游戏中的“不参与”',
+  'app.vault.audit.contest.draw': '🎲 分配了游戏角色',
+  'app.vault.audit.contest.delete': '🗑 删除了聚会游戏',
   'app.vault.audit.support.open': '🆘 新求助',
   'app.vault.audit.support.take': '🙋 接手了求助',
   'app.vault.audit.support.reply': '💬 回复了求助',

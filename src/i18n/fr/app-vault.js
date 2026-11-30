@@ -93,6 +93,12 @@ export default {
   'app.vault.audit.vault.pairs': "🔐 Vue de contrôle : toutes les paires",
   'app.vault.audit.draw.cancel.force': "↩️ Tirage annulé par le propriétaire",
   'app.vault.audit.draw.swap': "🔀 Destinataires échangés",
+  // 067: party game
+  'app.vault.audit.contest.create': "🎭 Jeu de soirée créé",
+  'app.vault.audit.contest.save': "🎭 Jeu de soirée modifié",
+  'app.vault.audit.contest.skip': "🚫 « Laisser de côté » dans le jeu",
+  'app.vault.audit.contest.draw': "🎲 Rôles du jeu distribués",
+  'app.vault.audit.contest.delete': "🗑 Jeu de soirée supprimé",
   'app.vault.audit.support.open': "🆘 Nouvelle question",
   'app.vault.audit.support.take': "🙋 Question prise en charge",
   'app.vault.audit.support.reply': "💬 Réponse à une question",

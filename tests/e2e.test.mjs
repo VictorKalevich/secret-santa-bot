@@ -1319,11 +1319,11 @@ test('010: права владельца', { timeout: 400000 }, async (t) => {
     });
 
     await t.test('владелец может всё, что админ (автотест по всем действиям admin.*)', async () => {
-      // 019: список — из таблицы действий (порядок строк = прежний порядок case); ровно 42 (063: без admin.users и
-      // admin.events.create; 064: без admin.remind.santas) — потерю действия видно сразу
+      // 019: список — из таблицы действий (порядок строк = прежний порядок case); ровно 49 (063: без admin.users и
+      // admin.events.create; 064: без admin.remind.santas; 067: +7 admin.contest.*) — потерю действия видно сразу
       const { ACTIONS } = await import('../src/api.js');
       const actions = Object.keys(ACTIONS).filter((a) => a.startsWith('admin.'));
-      assert.equal(actions.length, 42, `найдено действий: ${actions.length}`);
+      assert.equal(actions.length, 49, `найдено действий: ${actions.length}`);
       // Минимальное тело: без слов подтверждения и без людей — опасные действия получают отказ по данным, а не по правам
       const body = (event) => ({ event, id: 0, from: 0, to: 0, giver: 0, receiver: 0 });
       const P1 = (await zapi(boss, 'event.create', { participate: false, title: 'Права владельца' })).event.id;

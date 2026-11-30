@@ -128,4 +128,9 @@ export default {
   'app.event.leave.ownerDrawn': 'You’re {owner.nom} — there’s no one to remove you from the event. You can leave only by canceling the draw: “Manage” → “Danger zone” → “↩️ Cancel the draw” (everyone’s pairs are deleted, participants are notified). Then turn off “I’m participating” and run the draw again.',
   'app.event.leave.adminDrawn': 'The draw has already happened — only {owner.nom} can remove an admin from the event. Send a support request so the owner can help.',
   'app.event.leave.memberDrawn': 'The draw has already happened. To leave, contact the owner or admins.',
+
+  // 067: role in the party game - at the top of "Info", like the giftee: the organizer's note and the blurred role
+  'app.event.contest.label': 'Your role in the game',
+  'app.event.contest.show': '👀 Show role',
+  'app.event.contest.hide': '🙈 Hide',
 };

@@ -664,3 +664,30 @@ test('от противного (063): миграция без организа�
   t.exec(SQL24);
   assert.notDeepEqual(previous(t, 'owner_id'), prev);
 });
+
+// ---------- 067: миграция 0025 — конкурс на празднике (specs/067-party-contest/data-model.md) ----------
+
+const SQL25 = readFileSync(new URL('0025_party_contest.sql', MIGRATIONS_DIR), 'utf8');
+
+test('0025: только новые таблицы конкурса и версия схемы 25', () => {
+  const st = statementsOf(SQL25);
+  assert.deepEqual(st.map((s) => /^CREATE TABLE (\w+) \(/.exec(s)?.[1] ?? s.slice(0, 40)), [
+    'contests', 'contest_skips', 'contest_roles', "INSERT INTO settings (key, value) VALUES",
+  ]);
+  assert.equal(st.at(-1), "INSERT INTO settings (key, value) VALUES ('schema', '25') ON CONFLICT(key) DO UPDATE SET value = excluded.value");
+});
+
+test('база с данными «до 0025»: прежние строки те же, новые таблицы пусты, версия 25', async () => {
+  const { w } = await filledWorld();
+  w.sql("DROP TABLE contests; DROP TABLE contest_skips; DROP TABLE contest_roles; UPDATE settings SET value = '24' WHERE key = 'schema'");
+  const before = snapshot(w);
+  w.sql(SQL25);
+  const after = snapshot(w);
+  for (const t of ['contests', 'contest_skips', 'contest_roles']) assert.deepEqual(after[t], [], t);
+  const schema = (snap) => snap.settings.map((r) => JSON.parse(r)).find((r) => r.key === 'schema').value;
+  assert.equal(schema(before), '24');
+  assert.equal(schema(after), '25');
+  for (const t of Object.keys(before).filter((t) => t !== 'settings')) assert.deepEqual(after[t], before[t], t);
+  // от противного: таблица уже есть — повтор миграции падает (Wrangler применяет её один раз)
+  assert.throws(() => w.sql(SQL25), /table contests already exists/);
+});

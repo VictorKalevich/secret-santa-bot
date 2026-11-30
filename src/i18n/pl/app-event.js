@@ -128,4 +128,9 @@ export default {
   'app.event.leave.ownerDrawn': 'Jesteś {owner.ins} — nie ma kto usunąć Cię z wydarzenia. Wyjść można tylko przez anulowanie losowania: „Zarządzanie” → „Strefa niebezpieczna” → „↩️ Anuluj losowanie” (pary zostaną usunięte u wszystkich, uczestnicy dostaną powiadomienie). Potem wyłącz „Biorę udział” i przeprowadź losowanie od nowa.',
   'app.event.leave.adminDrawn': 'Losowanie już się odbyło — usunąć administratora z wydarzenia może tylko {owner.nom}. Wyślij zgłoszenie, żeby właściciel mógł pomóc.',
   'app.event.leave.memberDrawn': 'Losowanie już się odbyło. Aby wyjść, zwróć się do właściciela lub administratorów.',
+
+  // 067: role in the party game - at the top of "Info", like the giftee: the organizer's note and the blurred role
+  'app.event.contest.label': 'Twoja rola w grze',
+  'app.event.contest.show': '👀 Pokaż rolę',
+  'app.event.contest.hide': '🙈 Ukryj',
 };

@@ -128,4 +128,9 @@ export default {
   'app.event.leave.ownerDrawn': "Sei {owner.nom}: nessuno può rimuoverti dall'evento. Puoi uscire solo annullando il sorteggio: «Gestione» → «Zona pericolosa» → «↩️ Annulla il sorteggio» (le coppie verranno eliminate per tutti e i partecipanti saranno avvisati). Poi disattiva «Partecipo» e rifai il sorteggio.",
   'app.event.leave.adminDrawn': "Il sorteggio è già stato fatto: solo {owner.nom} può rimuovere un amministratore dall'evento. Apri un ticket, così il proprietario potrà aiutarti.",
   'app.event.leave.memberDrawn': "Il sorteggio è già stato fatto. Per uscire, rivolgiti al proprietario o agli amministratori.",
+
+  // 067: role in the party game - at the top of "Info", like the giftee: the organizer's note and the blurred role
+  'app.event.contest.label': "Il tuo ruolo nel gioco",
+  'app.event.contest.show': "👀 Mostra il ruolo",
+  'app.event.contest.hide': "🙈 Nascondi",
 };

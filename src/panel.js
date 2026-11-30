@@ -12,6 +12,7 @@ import { cancelableQuery } from './pairs.js';
 import { adminListQuery, adminListView } from './support.js';
 import { no } from './result.js';
 import { tx, tjoin } from './i18n/index.js';
+import { contestQuery, contestSeenQuery, contestPanelView } from './contest.js';
 
 export async function adminState(ctx, ev) {
   const { db, me } = ctx;
@@ -37,6 +38,9 @@ export async function adminState(ctx, ev) {
     support: adminListQuery(db, ev),
     // 014: закреплённые пары — только владельцу; админу они не читаются вовсе
     fixed: isOwner && fixedPairsQuery(db, ev.id),
+    // 067: конкурс — есть ли и кто знает свою роль (без текстов ролей)
+    contest: contestQuery(db, ev.id),
+    contestRoles: contestSeenQuery(db, ev.id),
     users: true,
   });
   const { members, pairs, exclusions, events, requests, removed, users } = r;
@@ -46,6 +50,7 @@ export async function adminState(ctx, ev) {
   // Статус человека, а не пары — «открыл подопечного» (как Санта)
   const seen = new Set(pairs.filter((p) => p.seen).map((p) => p.santa));
   const memberIds = new Set(members.map((m) => m.user_id));
+  const contestSeen = new Map(r.contestRoles.map((x) => [x.user_id, !!x.seen_at]));
   return {
     users: members.map((u) => ({
       id: u.user_id,
@@ -58,6 +63,7 @@ export async function adminState(ctx, ev) {
       in_draw: santas.has(u.user_id),
       blocked: !!u.blocked_at, // Telegram сообщил, что бот заблокирован (006)
       ward_seen: santas.has(u.user_id) ? seen.has(u.user_id) : null,
+      contest_seen: contestSeen.has(u.user_id) ? contestSeen.get(u.user_id) : null, // 067: null — роли нет
     })),
     requests: requests.map((r) => ({ id: r.id, user_id: r.user_id, name: r.name, username: r.username, created_at: r.created_at })),
     removed: removed.map((r) => ({ id: r.user_id, name: r.name, username: r.username, removed_at: r.removed_at })),
@@ -71,6 +77,7 @@ export async function adminState(ctx, ev) {
     // 063: владелец и администраторы события — владелец первым, остальные по имени
     organizers: organizersView(users, ownerId),
     other_events: events.filter((e) => e.id !== ev.id).map((e) => ({ id: e.id, title: e.title, status: e.status })),
+    contest: contestPanelView(r.contest[0], r.contestRoles),
     settings: {
       ...publicEvent(ev),
       registration_open: !!ev.registration_open,

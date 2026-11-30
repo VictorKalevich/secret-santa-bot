@@ -63,11 +63,11 @@ function registryGaps(sqlite, registry = REGISTRY) {
 }
 
 describe('список данных события и человека (тест схемы)', () => {
-  it('схема из миграций полностью описана: 21 таблица, ни одного расхождения', () => {
+  it('схема из миграций полностью описана: 24 таблицы, ни одного расхождения', () => {
     const db = createMigratedD1();
     assert.deepEqual(registryGaps(db.sqlite), []);
-    assert.equal(schemaOf(db.sqlite).size, 21);
-    assert.equal(Object.keys(REGISTRY).length, 21);
+    assert.equal(schemaOf(db.sqlite).size, 24);
+    assert.equal(Object.keys(REGISTRY).length, 24);
     // 050: колонка компании описана у каждой таблицы, где она есть (063: только описание — комнат нет, таблицы ради отката)
     const withCompany = [...schemaOf(db.sqlite)].filter(([, cols]) => cols.includes('company_id')).map(([t]) => t).sort();
     assert.deepEqual(withCompany, ['audit', 'company_members', 'events', 'families', 'family_members']);
@@ -161,12 +161,12 @@ describe('построители операторов', () => {
     assert.deepEqual(clear.args, ['', 0, '', '', 0, 7]);
   });
 
-  it('удаление участника: исключения, закреплённые пары, переписка, обращения; строка участника последней', () => {
+  it('удаление участника: исключения, закреплённые пары, переписка, обращения, конкурс; строка участника последней', () => {
     const stmts = memberDataDeleteStmts(fakeDb, 7, 100, GUARD, 'g');
     assertGuarded(stmts);
     assert.deepEqual(stmts.map((s) => s.sql.split(' WHERE ')[0]), [
       'DELETE FROM exclusions', 'DELETE FROM fixed_pairs', 'DELETE FROM messages', 'DELETE FROM support_messages',
-      'DELETE FROM support_threads', 'DELETE FROM members',
+      'DELETE FROM support_threads', 'DELETE FROM contest_skips', 'DELETE FROM contest_roles', 'DELETE FROM members',
     ]);
     // Подстрока, на которую опирается beforeWrite в tests/atomic.test.mjs
     assert.ok(stmts.at(-1).sql.startsWith('DELETE FROM members WHERE event_id = ? AND user_id = ?'));
@@ -266,7 +266,7 @@ const [p1, p2, p3, p4, p5, p6] = P;
 const STAYS = ['outbox.chat_id'];
 // Ссылки «кто сделал» — с 025 переносятся вместе с человеком
 const ACTOR_COLUMNS = [
-  'announcements.author', 'audit.actor', 'companies.created_by', 'companies.owner_id', 'events.created_by', 'events.owner_id',
+  'announcements.author', 'audit.actor', 'companies.created_by', 'companies.owner_id', 'contests.created_by', 'events.created_by', 'events.owner_id',
   'event_creations.user_id', 'families.created_by', 'join_requests.decided_by',
   'removed_members.removed_by', 'support_messages.sender', 'support_threads.assignee', 'support_threads.closed_by',
 ];

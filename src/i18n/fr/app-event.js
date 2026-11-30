@@ -128,4 +128,9 @@ export default {
   'app.event.leave.ownerDrawn': "Tu es {owner.nom} — personne ne peut te retirer de l'événement. Pour le quitter, il faut annuler le tirage : « Gestion » → « Zone de danger » → « ↩️ Annuler le tirage » (les paires seront supprimées pour tous, les participants seront prévenus). Désactive ensuite « Je participe » et relance le tirage.",
   'app.event.leave.adminDrawn': "Le tirage a déjà eu lieu — seul {owner.nom} peut retirer un administrateur de l'événement. Pose une question pour que le propriétaire puisse t'aider.",
   'app.event.leave.memberDrawn': "Le tirage a déjà eu lieu. Pour quitter l'événement, adresse-toi au propriétaire ou aux administrateurs.",
+
+  // 067: role in the party game - at the top of "Info", like the giftee: the organizer's note and the blurred role
+  'app.event.contest.label': "Ton rôle dans le jeu",
+  'app.event.contest.show': "👀 Afficher le rôle",
+  'app.event.contest.hide': "🙈 Masquer",
 };

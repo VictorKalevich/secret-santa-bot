@@ -94,6 +94,12 @@ export default {
   'app.vault.audit.vault.pairs': '🔐 Service view: all pairs',
   'app.vault.audit.draw.cancel.force': '↩️ Draw canceled by the owner',
   'app.vault.audit.draw.swap': '🔀 Giftees swapped',
+  // 067: party game
+  'app.vault.audit.contest.create': '🎭 Party game created',
+  'app.vault.audit.contest.save': '🎭 Party game changed',
+  'app.vault.audit.contest.skip': '🚫 “Leave out” in the party game',
+  'app.vault.audit.contest.draw': '🎲 Party game roles dealt',
+  'app.vault.audit.contest.delete': '🗑 Party game deleted',
   'app.vault.audit.support.open': '🆘 New support request',
   'app.vault.audit.support.take': '🙋 Request taken',
   'app.vault.audit.support.reply': '💬 Reply to a request',

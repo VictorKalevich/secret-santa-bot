@@ -93,6 +93,12 @@ export default {
   'app.vault.audit.vault.pairs': '🔐 Tampilan khusus: semua pasangan',
   'app.vault.audit.draw.cancel.force': '↩️ Undian dibatalkan oleh pemilik',
   'app.vault.audit.draw.swap': '🔀 Penerima kado ditukar',
+  // 067: party game
+  'app.vault.audit.contest.create': '🎭 Permainan pesta dibuat',
+  'app.vault.audit.contest.save': '🎭 Permainan pesta diubah',
+  'app.vault.audit.contest.skip': '🚫 «Jangan ikutkan» dalam permainan',
+  'app.vault.audit.contest.draw': '🎲 Peran permainan dibagikan',
+  'app.vault.audit.contest.delete': '🗑 Permainan pesta dihapus',
   'app.vault.audit.support.open': '🆘 Tiket baru',
   'app.vault.audit.support.take': '🙋 Tiket diambil',
   'app.vault.audit.support.reply': '💬 Balasan di tiket',

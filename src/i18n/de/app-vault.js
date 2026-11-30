@@ -94,6 +94,12 @@ export default {
   'app.vault.audit.vault.pairs': '🔐 Kontrollansicht: alle Paare',
   'app.vault.audit.draw.cancel.force': '↩️ Auslosung vom Inhaber aufgehoben',
   'app.vault.audit.draw.swap': '🔀 Wichtelkinder getauscht',
+  // 067: party game
+  'app.vault.audit.contest.create': '🎭 Partyspiel erstellt',
+  'app.vault.audit.contest.save': '🎭 Partyspiel geändert',
+  'app.vault.audit.contest.skip': '🚫 «Auslassen» im Partyspiel',
+  'app.vault.audit.contest.draw': '🎲 Rollen im Partyspiel verteilt',
+  'app.vault.audit.contest.delete': '🗑 Partyspiel gelöscht',
   'app.vault.audit.support.open': '🆘 Neues Anliegen',
   'app.vault.audit.support.take': '🙋 Anliegen übernommen',
   'app.vault.audit.support.reply': '💬 Antwort im Anliegen',

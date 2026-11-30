@@ -5143,6 +5143,646 @@
   "063 open people-not-bot-owner": {
    "status": 403,
    "error": "Только для владельца бота."
+  },
+  "067 stranger contest.seen": {
+   "status": 403,
+   "error": "Сначала зарегистрируйся по пригласительной ссылке."
+  },
+  "067 stranger admin.contest.get": {
+   "status": 403,
+   "error": "Сначала зарегистрируйся по пригласительной ссылке."
+  },
+  "067 stranger admin.contest.create": {
+   "status": 403,
+   "error": "Сначала зарегистрируйся по пригласительной ссылке."
+  },
+  "067 stranger admin.contest.save": {
+   "status": 403,
+   "error": "Сначала зарегистрируйся по пригласительной ссылке."
+  },
+  "067 stranger admin.contest.skip": {
+   "status": 403,
+   "error": "Сначала зарегистрируйся по пригласительной ссылке."
+  },
+  "067 stranger admin.contest.draw": {
+   "status": 403,
+   "error": "Сначала зарегистрируйся по пригласительной ссылке."
+  },
+  "067 stranger admin.contest.role": {
+   "status": 403,
+   "error": "Сначала зарегистрируйся по пригласительной ссылке."
+  },
+  "067 stranger admin.contest.delete": {
+   "status": 403,
+   "error": "Сначала зарегистрируйся по пригласительной ссылке."
+  },
+  "067 outsider contest.seen": {
+   "status": 403,
+   "error": "Ты не участвуешь в этом событии."
+  },
+  "067 outsider admin.contest.get": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 outsider admin.contest.create": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 outsider admin.contest.save": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 outsider admin.contest.skip": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 outsider admin.contest.draw": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 outsider admin.contest.role": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 outsider admin.contest.delete": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 member contest.seen": {
+   "status": 400,
+   "error": "Роли в конкурсе раздали заново — обнови экран."
+  },
+  "067 member admin.contest.get": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 member admin.contest.create": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 member admin.contest.save": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 member admin.contest.skip": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 member admin.contest.draw": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 member admin.contest.role": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 member admin.contest.delete": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 admin contest.seen": {
+   "status": 403,
+   "error": "Ты не участвуешь в этом событии."
+  },
+  "067 admin admin.contest.get": {
+   "status": 200,
+   "error": null
+  },
+  "067 admin admin.contest.create": {
+   "status": 200,
+   "error": null
+  },
+  "067 admin admin.contest.save": {
+   "status": 400,
+   "error": "Конкурса нет — создай его в «Управлении»."
+  },
+  "067 admin admin.contest.skip": {
+   "status": 400,
+   "error": "Конкурса нет — создай его в «Управлении»."
+  },
+  "067 admin admin.contest.draw": {
+   "status": 400,
+   "error": "Конкурса нет — создай его в «Управлении»."
+  },
+  "067 admin admin.contest.role": {
+   "status": 400,
+   "error": "У этого участника нет роли в конкурсе."
+  },
+  "067 admin admin.contest.delete": {
+   "status": 400,
+   "error": "Конкурса нет — создай его в «Управлении»."
+  },
+  "067 owner contest.seen": {
+   "status": 403,
+   "error": "Ты не участвуешь в этом событии."
+  },
+  "067 owner admin.contest.get": {
+   "status": 200,
+   "error": null
+  },
+  "067 owner admin.contest.create": {
+   "status": 200,
+   "error": null
+  },
+  "067 owner admin.contest.save": {
+   "status": 400,
+   "error": "Конкурса нет — создай его в «Управлении»."
+  },
+  "067 owner admin.contest.skip": {
+   "status": 400,
+   "error": "Конкурса нет — создай его в «Управлении»."
+  },
+  "067 owner admin.contest.draw": {
+   "status": 400,
+   "error": "Конкурса нет — создай его в «Управлении»."
+  },
+  "067 owner admin.contest.role": {
+   "status": 400,
+   "error": "У этого участника нет роли в конкурсе."
+  },
+  "067 owner admin.contest.delete": {
+   "status": 400,
+   "error": "Конкурса нет — создай его в «Управлении»."
+  },
+  "067 missing-owner contest.seen": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 missing-owner admin.contest.get": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 missing-owner admin.contest.create": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 missing-owner admin.contest.save": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 missing-owner admin.contest.skip": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 missing-owner admin.contest.draw": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 missing-owner admin.contest.role": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 missing-owner admin.contest.delete": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 missing-admin contest.seen": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 missing-admin admin.contest.get": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 missing-admin admin.contest.create": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 missing-admin admin.contest.save": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 missing-admin admin.contest.skip": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 missing-admin admin.contest.draw": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 missing-admin admin.contest.role": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 missing-admin admin.contest.delete": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 missing-member contest.seen": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 missing-member admin.contest.get": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 missing-member admin.contest.create": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 missing-member admin.contest.save": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 missing-member admin.contest.skip": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 missing-member admin.contest.draw": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 missing-member admin.contest.role": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 missing-member admin.contest.delete": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 none-owner contest.seen": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 none-owner admin.contest.get": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 none-owner admin.contest.create": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 none-owner admin.contest.save": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 none-owner admin.contest.skip": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 none-owner admin.contest.draw": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 none-owner admin.contest.role": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 none-owner admin.contest.delete": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 none-admin contest.seen": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 none-admin admin.contest.get": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 none-admin admin.contest.create": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 none-admin admin.contest.save": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 none-admin admin.contest.skip": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 none-admin admin.contest.draw": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 none-admin admin.contest.role": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 none-admin admin.contest.delete": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 none-member contest.seen": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "067 none-member admin.contest.get": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 none-member admin.contest.create": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 none-member admin.contest.save": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 none-member admin.contest.skip": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 none-member admin.contest.draw": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 none-member admin.contest.role": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 none-member admin.contest.delete": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 finished-owner contest.seen": {
+   "status": 403,
+   "error": "Ты не участвуешь в этом событии."
+  },
+  "067 finished-owner admin.contest.get": {
+   "status": 200,
+   "error": null
+  },
+  "067 finished-owner admin.contest.create": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "067 finished-owner admin.contest.save": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "067 finished-owner admin.contest.skip": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "067 finished-owner admin.contest.draw": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "067 finished-owner admin.contest.role": {
+   "status": 400,
+   "error": "У этого участника нет роли в конкурсе."
+  },
+  "067 finished-owner admin.contest.delete": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "067 finished-admin contest.seen": {
+   "status": 403,
+   "error": "Ты не участвуешь в этом событии."
+  },
+  "067 finished-admin admin.contest.get": {
+   "status": 200,
+   "error": null
+  },
+  "067 finished-admin admin.contest.create": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "067 finished-admin admin.contest.save": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "067 finished-admin admin.contest.skip": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "067 finished-admin admin.contest.draw": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "067 finished-admin admin.contest.role": {
+   "status": 400,
+   "error": "У этого участника нет роли в конкурсе."
+  },
+  "067 finished-admin admin.contest.delete": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "067 finished-member contest.seen": {
+   "status": 400,
+   "error": "Роли в конкурсе раздали заново — обнови экран."
+  },
+  "067 finished-member admin.contest.get": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 finished-member admin.contest.create": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 finished-member admin.contest.save": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 finished-member admin.contest.skip": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 finished-member admin.contest.draw": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 finished-member admin.contest.role": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 finished-member admin.contest.delete": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 finished-delivery-member contest.seen": {
+   "status": 400,
+   "error": "Роли в конкурсе раздали заново — обнови экран."
+  },
+  "067 finished-delivery-member admin.contest.get": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 finished-delivery-member admin.contest.create": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 finished-delivery-member admin.contest.save": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 finished-delivery-member admin.contest.skip": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 finished-delivery-member admin.contest.draw": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 finished-delivery-member admin.contest.role": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 finished-delivery-member admin.contest.delete": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 finished-old-owner contest.seen": {
+   "status": 403,
+   "error": "Ты не участвуешь в этом событии."
+  },
+  "067 finished-old-owner admin.contest.get": {
+   "status": 200,
+   "error": null
+  },
+  "067 finished-old-owner admin.contest.create": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "067 finished-old-owner admin.contest.save": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "067 finished-old-owner admin.contest.skip": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "067 finished-old-owner admin.contest.draw": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "067 finished-old-owner admin.contest.role": {
+   "status": 400,
+   "error": "У этого участника нет роли в конкурсе."
+  },
+  "067 finished-old-owner admin.contest.delete": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "067 finished-old-admin contest.seen": {
+   "status": 403,
+   "error": "Ты не участвуешь в этом событии."
+  },
+  "067 finished-old-admin admin.contest.get": {
+   "status": 200,
+   "error": null
+  },
+  "067 finished-old-admin admin.contest.create": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "067 finished-old-admin admin.contest.save": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "067 finished-old-admin admin.contest.skip": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "067 finished-old-admin admin.contest.draw": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "067 finished-old-admin admin.contest.role": {
+   "status": 400,
+   "error": "У этого участника нет роли в конкурсе."
+  },
+  "067 finished-old-admin admin.contest.delete": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "067 finished-old-member contest.seen": {
+   "status": 400,
+   "error": "Роли в конкурсе раздали заново — обнови экран."
+  },
+  "067 finished-old-member admin.contest.get": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 finished-old-member admin.contest.create": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 finished-old-member admin.contest.save": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 finished-old-member admin.contest.skip": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 finished-old-member admin.contest.draw": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 finished-old-member admin.contest.role": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 finished-old-member admin.contest.delete": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 extra create-again": {
+   "status": 400,
+   "error": "Конкурс уже создан."
+  },
+  "067 extra save-too-many": {
+   "status": 400,
+   "error": "Слишком много ролей: максимум 200."
+  },
+  "067 extra save-item-long": {
+   "status": 400,
+   "error": "Роль № 2 длиннее 100 символов."
+  },
+  "067 extra save-address-long": {
+   "status": 400,
+   "error": "Слишком длинно: 1001 символов, максимум 1000."
+  },
+  "067 extra draw-no-players": {
+   "status": 400,
+   "error": "Некому раздавать роли: в событии нет участников или все отмечены «Не учитывать»."
+  },
+  "067 extra draw-stale": {
+   "status": 400,
+   "error": "Конкурс только что изменили. Проверь роли и попробуй ещё раз."
+  },
+  "067 extra role-none": {
+   "status": 400,
+   "error": "У этого участника нет роли в конкурсе."
+  },
+  "067 extra seen-none": {
+   "status": 400,
+   "error": "Роли в конкурсе раздали заново — обнови экран."
+  },
+  "067 extra draw-few-items": {
+   "status": 400,
+   "error": "Ролей: 1, играют: 2. Ролей должно быть не меньше, чем играющих."
+  },
+  "067 extra skip-all": {
+   "status": 200,
+   "error": null
+  },
+  "067 extra draw-all-skipped": {
+   "status": 400,
+   "error": "Некому раздавать роли: в событии нет участников или все отмечены «Не учитывать»."
+  },
+  "067 extra draw": {
+   "status": 200,
+   "error": null
+  },
+  "067 extra seen-stale": {
+   "status": 400,
+   "error": "Роли в конкурсе раздали заново — обнови экран."
+  },
+  "067 extra role-member-by-member": {
+   "status": 403,
+   "error": "Только для администратора."
+  },
+  "067 extra delete": {
+   "status": 200,
+   "error": null
+  },
+  "067 extra delete-again": {
+   "status": 400,
+   "error": "Конкурса нет — создай его в «Управлении»."
   }
  }
 }

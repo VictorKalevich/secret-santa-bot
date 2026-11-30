@@ -8,6 +8,7 @@ import botOwner from './bot-owner.js';
 import chat from './chat.js';
 import companies from './companies.js';
 import constraints from './constraints.js';
+import contest from './contest.js';
 import cron from './cron.js';
 import db from './db.js';
 import eventParams from './event-params.js';
@@ -41,6 +42,7 @@ export const AREAS = [
   ['chat', 'chat.js', chat],
   ['companies', 'companies.js', companies],
   ['constraints', 'constraints.js', constraints],
+  ['contest', 'contest.js', contest],
   ['cron', 'cron.js', cron],
   ['db', 'db.js', db],
   ['eventParams', 'event-params.js', eventParams],

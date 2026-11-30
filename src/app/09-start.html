@@ -26,13 +26,13 @@
           : ui.empty('🔒', t('app.boot.signUpFirst.title'), t('app.boot.signUpFirst.text')));
         return;
       }
-      // ?event=…&chat=…|support=… — из кнопок бота: своё событие (владельцу бота — любое) открывается сразу; иначе —
-      // главный экран «Мои события» (063)
+      // ?event=…&chat=…|support=…|tab=info — из кнопок бота: своё событие (владельцу бота — любое) открывается сразу;
+      // иначе — главный экран «Мои события» (063). tab=info (067) — сообщение о роли в конкурсе
       const params = new URLSearchParams(location.search);
       const want = Number(params.get('event'));
       const target = state.events.find((e) => e.id === want);
       if (target || (want && state.botOwner)) {
-        await openEvent(want, null, params.get('chat'), params.get('support'));
+        await openEvent(want, params.get('tab') === 'info' ? 'info' : null, params.get('chat'), params.get('support'));
         return;
       }
       state.view = 'home';

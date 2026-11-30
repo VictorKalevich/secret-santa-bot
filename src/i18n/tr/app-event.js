@@ -115,4 +115,9 @@ export default {
   'app.event.leave.ownerDrawn': "Sen {owner.nom} olduğun için seni etkinlikten çıkarabilecek kimse yok. Yalnızca çekilişi iptal ederek ayrılabilirsin: «Yönetim» → «Tehlikeli bölge» → «↩️ Çekilişi iptal et» (herkesin eşleşmesi silinir, katılımcılar bildirim alır). Sonra «Katılıyorum» seçeneğini kapat ve çekilişi yeniden yap.",
   'app.event.leave.adminDrawn': "Çekiliş zaten yapıldı — bir yöneticiyi etkinlikten yalnızca {owner.nom} çıkarabilir. Yardım alabilmek için bir talep gönder.",
   'app.event.leave.memberDrawn': "Çekiliş zaten yapıldı. Ayrılmak için sahibe ya da yöneticilere yaz.",
+
+  // 067: role in the party game - at the top of "Info", like the giftee: the organizer's note and the blurred role
+  'app.event.contest.label': "Oyundaki rolün",
+  'app.event.contest.show': "👀 Rolü göster",
+  'app.event.contest.hide': "🙈 Gizle",
 };

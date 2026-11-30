@@ -362,6 +362,38 @@
     return h('div', { class: 'ds-list-item' }, h('div', { class: 'ds-grow' }, title), role);
   }
 
+  // 067: роль в конкурсе — первым на «Инфо», как подопечный: обращение организатора (без него — подпись) и роль под
+  // размытием; касание роли или кнопки открывает её. Первое открытие роли этой раздачи — отметка «знает роль»; роли
+  // раздали заново, пока экран был открыт, — сервер отказывает, «Инфо» перерисовывается по свежим данным
+  function contestCard() {
+    const c = state.contest;
+    if (!c) return null;
+    const role = h('div', { class: 'ds-ward-card__name', role: 'button' }, c.role);
+    const toggle = ui.btn('', 'sm', 'ds-btn--on-festive');
+    const paint = () => {
+      const shown = state.contestShown === c.token;
+      role.classList.toggle('ds-ward-card__name--hidden', !shown);
+      toggle.textContent = t(shown ? 'app.event.contest.hide' : 'app.event.contest.show');
+    };
+    const flip = () => {
+      state.contestShown = state.contestShown === c.token ? '' : c.token;
+      paint();
+      if (state.contestShown !== c.token || c.seen) return;
+      c.seen = true;
+      const evId = state.evId;
+      eapi('contest.seen', { token: c.token }).catch(async (e) => {
+        toast('⚠️ ' + e.message);
+        await reloadEvent(evId).catch(() => {});
+        if (state.view === 'event' && state.evId === evId && state.tab === 'info') renderInfo();
+      });
+    };
+    role.addEventListener('click', flip);
+    toggle.addEventListener('click', flip);
+    paint();
+    return h('div', { class: 'ds-ward-card' },
+      h('div', { class: 'ds-ward-card__label ds-letter' }, c.address || t('app.event.contest.label')), role, toggle);
+  }
+
   // 053: поддержка проекта — только в открытом боте (specs/053-donate-block/contracts/donate-block.md)
   const DONATE_URL = 'https://dalink.to/trivial_no';
   function donateSection() {
@@ -395,6 +427,7 @@
     const nodes = [
       guestNotice(g.role === 'guest'),
       finishedNotice(),
+      contestCard(),
       ui.section(t('app.event.info.title')),
       h('div', { class: 'ds-card' }, h('dl', { class: 'ds-info-grid' }, rows.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]))),
     ];

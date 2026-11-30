@@ -87,6 +87,12 @@ export default {
   'app.vault.audit.vault.pairs': "🔐 Denetim görünümü: tüm eşleşmeler",
   'app.vault.audit.draw.cancel.force': "↩️ Çekiliş sahip tarafından iptal edildi",
   'app.vault.audit.draw.swap': "🔀 Alıcılar değiştirildi",
+  // 067: party game
+  'app.vault.audit.contest.create': "🎭 Parti oyunu oluşturuldu",
+  'app.vault.audit.contest.save': "🎭 Parti oyunu değiştirildi",
+  'app.vault.audit.contest.skip': "🚫 Oyunda «Dahil etme»",
+  'app.vault.audit.contest.draw': "🎲 Oyunda roller dağıtıldı",
+  'app.vault.audit.contest.delete': "🗑 Parti oyunu silindi",
   'app.vault.audit.support.open': "🆘 Yeni talep",
   'app.vault.audit.support.take': "🙋 Talep üstlenildi",
   'app.vault.audit.support.reply': "💬 Talebe yanıt",

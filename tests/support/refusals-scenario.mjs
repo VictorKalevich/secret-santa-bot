@@ -7,7 +7,7 @@
 // слов подтверждения, людей и текстов) — опасные действия получают отказ по данным, а не по правам. Админ и владелец
 // в ситуациях `admin` и `owner` вызывают каждое действие на свежем событии (как tests/rights.test.mjs).
 //
-// Действия, появившиеся после эталона (035: NEW_ACTIONS, 038: NEW_ACTIONS_038, 041, 048, 051, 061, 063), проходят те
+// Действия, появившиеся после эталона (035: NEW_ACTIONS, 038: NEW_ACTIONS_038, 041, 048, 051, 061, 063, 067), проходят те
 // же ситуации отдельными проходами в самом конце — номера событий и тексты прежних случаев не сдвигаются; их ответы —
 // новые ключи эталона «035 …», «038 …», «041 …», «048 …», «051 …», «061 …» и «063 …» (063 — ещё и второй мир,
 // открытый бот: «063 open …»). 062: действий семей и маски (040) нет; 063: нет действий комнат (051, 052) и
@@ -45,6 +45,11 @@ export const NEW_ACTIONS_051 = ['bot.owner.transfer', 'bot.audit'];
 export const NEW_ACTIONS_061 = ['lang.set'];
 // 063: создание события и раздел «Владелец бота»
 export const NEW_ACTIONS_063 = ['event.create', 'bot.events', 'bot.people', 'bot.creator.set'];
+// 067: конкурс на празднике
+export const NEW_ACTIONS_067 = [
+  'contest.seen', 'admin.contest.get', 'admin.contest.create', 'admin.contest.save', 'admin.contest.skip',
+  'admin.contest.draw', 'admin.contest.role', 'admin.contest.delete',
+];
 
 const MISSING = 999999;
 const WEEK = 7 * 24 * 3600 * 1000;
@@ -275,6 +280,35 @@ export async function runRefusals() {
   await w.api(boss, 'bot.creator.set', { id: member.id, on: true });
   await record('063 extra create-template-foreign', member, 'event.create', { title: 'Чужой образец', from: E });
   await record('063 extra creator-on-already', boss, 'bot.creator.set', { id: member.id, on: true });
+
+  // ---------- 067: конкурс — те же ситуации; повтор создания, пределы, версия, играющие, роль, удаление ----------
+  for (const [name, user, ev] of situations) {
+    for (const a of NEW_ACTIONS_067) await record(`067 ${name} ${a}`, user, a, body(await ev()));
+  }
+  const C = withAdmin(await create('Конкурс'));
+  await w.api(adm, 'admin.contest.create', { event: C });
+  const cver = async () => (await w.api(boss, 'admin.contest.get', { event: C })).contest.version;
+  const extra067 = [
+    ['create-again', adm, 'admin.contest.create', { event: C }],
+    ['save-too-many', adm, 'admin.contest.save', { event: C, items: Array.from({ length: 201 }, (_, i) => 'Роль ' + i) }],
+    ['save-item-long', adm, 'admin.contest.save', { event: C, items: ['Ёлка', 'я'.repeat(101)] }],
+    ['save-address-long', adm, 'admin.contest.save', { event: C, address: 'я'.repeat(1001), items: ['Ёлка'] }],
+    ['draw-no-players', adm, 'admin.contest.draw', async () => ({ event: C, items: ['Ёлка'], version: await cver() })],
+    ['draw-stale', adm, 'admin.contest.draw', { event: C, items: ['Ёлка'], version: 'old' }],
+    ['role-none', adm, 'admin.contest.role', { event: C, id: member.id }],
+    ['seen-none', member, 'contest.seen', { event: E, token: 'x' }],
+  ];
+  for (const [name, user, action, b] of extra067) await record(`067 extra ${name}`, user, action, typeof b === 'function' ? await b() : b);
+  await join(C, [member, outsider]);
+  await record('067 extra draw-few-items', adm, 'admin.contest.draw', { event: C, items: ['Ёлка'], version: await cver() });
+  await record('067 extra skip-all', adm, 'admin.contest.skip', { event: C, ids: [member.id, outsider.id] });
+  await record('067 extra draw-all-skipped', adm, 'admin.contest.draw', { event: C, items: ['Ёлка', 'Снег'], version: await cver() });
+  await w.api(adm, 'admin.contest.skip', { event: C, ids: [] });
+  await record('067 extra draw', adm, 'admin.contest.draw', { event: C, items: ['Ёлка', 'Ёлка'], version: await cver() });
+  await record('067 extra seen-stale', member, 'contest.seen', { event: C, token: 'old' });
+  await record('067 extra role-member-by-member', member, 'admin.contest.role', { event: C, id: outsider.id });
+  await record('067 extra delete', adm, 'admin.contest.delete', { event: C });
+  await record('067 extra delete-again', adm, 'admin.contest.delete', { event: C });
   await openRefusals(cases);
   return { actions: ACTION_LIST, cases };
 }

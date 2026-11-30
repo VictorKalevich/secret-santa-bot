@@ -47,7 +47,7 @@
     // Владелец бота без участия и организаторства — гость (063): по своему ответу, не по state.ev (026)
     const guest = state.botOwner && !d.me_member && !d.organizers.some((u) => u.id === state.me.id);
     const nodes = [guestNotice(guest), finishedNotice(s)];
-    for (const section of [...sections, adminMembers, adminExclusions, adminFixed, adminDraw, adminParams, adminLog, adminSwap, adminVault, adminOrganizers, adminDanger]) {
+    for (const section of [...sections, adminMembers, adminExclusions, adminFixed, adminDraw, adminContest, adminParams, adminLog, adminSwap, adminVault, adminOrganizers, adminDanger]) {
       nodes.push(...section(p));
     }
     const y = window.scrollY;
@@ -268,6 +268,15 @@
         });
       });
       items.push(b);
+      // 067: роль участника в конкурсе — организатору; статус участника не меняется
+      if (u.contest_seen !== null) {
+        const role = ui.btn(t('app.admin.contest.showRole'), 'secondary', 'ds-btn--block');
+        role.addEventListener('click', () => busy(role, async () => {
+          const r = await xapi('admin.contest.role', { id: u.id });
+          openSheet(t('app.admin.contest.roleOf', { name: r.name }), h('div', { class: 'ds-ward-card' }, h('div', { class: 'ds-ward-card__name' }, r.role)));
+        }));
+        items.push(role);
+      }
       // Переименовывает только владелец бота (063): имя одно во всех событиях; себя — в «Настройках»
       if (state.botOwner) {
         const r = ui.btn(t('app.admin.member.rename'), 'secondary', 'ds-btn--block');
@@ -332,6 +341,7 @@
         chips.push(u.has_wishlist ? ui.chip(t('app.admin.members.letter'), 'success') : ui.chip(t('app.admin.members.noLetter'), 'warning'));
         if (s.draw_done && !u.in_draw) chips.push(ui.chip(t('app.admin.members.notInDraw'), 'warning'));
         if (u.ward_seen === false) chips.push(unseenChip());
+        if (u.contest_seen === false) chips.push(ui.chip(t('app.admin.contest.unseen'), 'warning'));
       }
       if (u.blocked) chips.push(ui.chip(t('app.admin.members.blocked'), 'warning'));
       if (u.is_owner) chips.push(ui.chip(t('app.core.role.owner')));
@@ -605,6 +615,22 @@
     return [ui.section(t('app.admin.draw.title')), drawCard];
   }
 
+  // --- конкурс на празднике (067): создать и открыть экран конкурса; в завершённом событии — только если он есть
+  function adminContest(p) {
+    const { d, done, xapi } = p;
+    const c = d.contest;
+    if (done && !c) return [];
+    const btn = ui.btn(t(c ? 'app.admin.contest.open' : 'app.admin.contest.create'), 'secondary', 'ds-btn--block');
+    btn.addEventListener('click', () => (c ? openContest() : busy(btn, async () => {
+      await xapi('admin.contest.create');
+      openContest();
+    })));
+    const status = !c ? null : ui.hint(c.drawn_at
+      ? t('app.admin.contest.status', { time: fmtTime(c.drawn_at), seen: c.roles - c.unseen, roles: c.roles })
+      : t('app.admin.contest.notDrawn'));
+    return [ui.section(t('app.admin.contest.title')), ui.card(ui.hint(t('app.admin.contest.hint')), status, btn)];
+  }
+
   // --- параметры эвента
   function adminParams(p) {
     const { s, done, drafts, xapi, refresh, live } = p;
@@ -726,4 +752,157 @@
         t('app.admin.danger.cancelKeep')));
     }
     return [ui.section(t('app.admin.danger.title')), ui.card(forceBtn, delBtn)];
+  }
+
+  // ---------- экран конкурса (067) ----------
+  // Отдельный экран события (state.view = 'contest'): «‹» и «Назад» — в «Управление». Событие — из своего ответа (как у
+  // панели, 026). Черновик обращения и ролей — state.drafts[evId].contest: переживает уход с экрана и проигранную раздачу;
+  // сохранение и раздача его снимают
+  function openContest() {
+    state.view = 'contest';
+    render();
+  }
+  function closeContest() {
+    state.view = 'event';
+    state.tab = 'admin';
+    render();
+  }
+  const renderContest = screen(async () => {
+    const nav = state.nav, evId = state.evId;
+    heroBack.hidden = false;
+    heroTitle.textContent = t('app.admin.contest.screen');
+    heroSub.textContent = '';
+    document.getElementById('tabs').hidden = true;
+    showLoader();
+    let d;
+    try { d = await api('admin.contest.get', { event: evId }); } catch (e) { if (nav === state.nav) showError(e); return; }
+    if (nav !== state.nav) return;
+    if (!d.contest) return closeContest(); // конкурс удалили
+    heroSub.textContent = d.event.title;
+    contestScreen(d.contest, d.event, nav);
+  });
+  // Роль — как на сервере: одна строка без пробелов по краям
+  const roleText = (v) => v.replace(/\s+/g, ' ').trim();
+
+  function contestScreen(c, ev, nav) {
+    const live = () => nav === state.nav;
+    const xapi = (action, body) => api(action, { ...(body || {}), event: ev.id });
+    const drafts = state.drafts[ev.id] || (state.drafts[ev.id] = {});
+    const done = ev.status === 'finished';
+    const draft = drafts.contest || { address: c.address, items: c.items };
+    const show = (fresh) => { if (live()) contestScreen(fresh, ev, nav); };
+    const players = c.people.filter((u) => !u.skip).length;
+    const address = ui.textarea({ placeholder: t('app.admin.contest.addressPlaceholder'), rows: 2, maxlength: 1000, value: draft.address, disabled: done });
+    const itemsTitle = ui.section('');
+    const count = ui.hint('');
+    const needMore = ui.hint(t('app.admin.contest.needMore'));
+    const unsaved = ui.hint(t('app.admin.contest.unsaved'));
+    const save = ui.btn(t('app.core.save'), '', 'ds-btn--block');
+    const draw = ui.btn(t(c.token ? 'app.admin.contest.redraw' : 'app.admin.contest.draw'), 'festive', 'ds-btn--block');
+    const current = () => ({ address: address.value, items: editor.values() });
+    const sync = () => {
+      const now = current();
+      const dirty = now.address.trim() !== c.address || JSON.stringify(now.items) !== JSON.stringify(c.items);
+      if (dirty) drafts.contest = now; else delete drafts.contest;
+      itemsTitle.textContent = t('app.admin.contest.items', { n: now.items.length });
+      count.textContent = t('app.admin.contest.count', { items: now.items.length, players, total: c.people.length });
+      needMore.hidden = done || now.items.length >= players;
+      unsaved.hidden = !dirty;
+      save.disabled = !dirty;
+    };
+    const editor = contestItems(draft.items, done, sync);
+    address.addEventListener('input', sync);
+    save.addEventListener('click', () => busy(save, async () => {
+      const r = await xapi('admin.contest.save', current());
+      delete drafts.contest;
+      toast(t('app.core.saved'));
+      show(r.contest);
+    }));
+    draw.addEventListener('click', async () => {
+      if (!(await confirmBox(c.token ? t('app.admin.contest.redrawConfirm', { n: players }) : t('app.admin.contest.drawConfirm', { n: players })))) return;
+      busy(draw, async () => {
+        let r;
+        // Отказ (конкурс изменили, мало ролей) — экран заново по свежим данным, черновик остаётся
+        try { r = await xapi('admin.contest.draw', { ...current(), version: c.version }); } catch (e) { if (live()) await renderContest(); throw e; }
+        delete drafts.contest;
+        haptic('success');
+        toast(t('app.admin.contest.drawn', { n: r.count }));
+        show(r.contest);
+      });
+    });
+    const skip = ui.btn(t('app.admin.contest.skip'), 'secondary', 'ds-btn--block');
+    skip.addEventListener('click', () => contestSkipSheet(c, done, async (ids) => {
+      const r = await xapi('admin.contest.skip', { ids });
+      toast(t('app.core.saved'));
+      show(r.contest);
+    }));
+    sync();
+    const roles = c.people.filter((u) => u.role);
+    const nodes = [
+      finishedNotice(ev),
+      c.token ? h('div', { class: 'ds-notice ds-text-sm' }, t('app.admin.contest.status',
+        { time: fmtTime(c.drawn_at), seen: roles.filter((u) => u.seen).length, roles: roles.length })) : null,
+      ui.section(t('app.admin.contest.address')),
+      ui.card(ui.hint(t('app.admin.contest.addressHint')), address),
+      itemsTitle,
+      ui.card(ui.hint(t('app.admin.contest.itemsHint')), editor.list),
+      ui.card(count, needMore, c.people.length ? skip : ui.hint(t('app.admin.contest.noPeople'))),
+    ];
+    if (!done) nodes.push(unsaved, save, draw, contestDelete(xapi, drafts));
+    main.replaceChildren(...nodes.filter(Boolean));
+  }
+
+  // Поля ролей: ввод в последнее поле добавляет снизу пустое; очищенное поле не в конце исчезает, когда из него уходят
+  function contestItems(items, done, changed) {
+    const list = h('div', { class: 'ds-stack ds-stack--sm' });
+    const fields = () => [...list.querySelectorAll('input')];
+    const number = () => fields().forEach((el, i) => { el.placeholder = t('app.admin.contest.itemPlaceholder', { n: i + 1 }); });
+    const add = (value) => {
+      const el = h('input', { class: 'ds-input', type: 'text', maxlength: 100, value, disabled: done });
+      const box = clearable(el, t('app.admin.contest.itemPlaceholder', { n: fields().length + 1 }));
+      el.addEventListener('input', () => {
+        if (el === fields().at(-1) && el.value.trim()) add('');
+        changed();
+      });
+      el.addEventListener('blur', () => {
+        if (el.value.trim() || el === fields().at(-1)) return;
+        box.remove();
+        number();
+        changed();
+      });
+      list.append(box);
+      number();
+    };
+    for (const v of items) add(v);
+    if (!done) add('');
+    return { list, values: () => fields().map((el) => roleText(el.value)).filter(Boolean) };
+  }
+
+  // «Не учитывать»: зарегистрированные участники события с галочками; в завершённом — только посмотреть
+  function contestSkipSheet(c, done, save) {
+    const boxes = c.people.map((u) => [u, h('input', { type: 'checkbox', checked: u.skip, disabled: done })]);
+    const ok = ui.btn(t('app.core.save'), '', 'ds-btn--block');
+    ok.addEventListener('click', () => busy(ok, async () => {
+      await save(boxes.filter(([, b]) => b.checked).map(([u]) => u.id));
+      closeSheet();
+    }));
+    openSheet(t('app.admin.contest.skipTitle'), [
+      ui.hint(t('app.admin.contest.skipHint')),
+      h('div', { class: 'ds-card ds-card--flush' }, boxes.map(([u, b]) => h('label', { class: 'ds-list-item ds-check' }, b, personTitle(u)))),
+      done ? null : ok,
+    ]);
+  }
+
+  function contestDelete(xapi, drafts) {
+    const del = ui.btn(t('app.admin.contest.delete'), 'danger', 'ds-btn--block');
+    del.addEventListener('click', async () => {
+      if (!(await confirmBox(t('app.admin.contest.deleteConfirm')))) return;
+      busy(del, async () => {
+        await xapi('admin.contest.delete');
+        delete drafts.contest;
+        toast(t('app.admin.contest.deleted'));
+        closeContest();
+      });
+    });
+    return ui.card(del);
   }

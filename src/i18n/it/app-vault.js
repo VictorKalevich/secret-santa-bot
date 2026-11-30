@@ -93,6 +93,12 @@ export default {
   'app.vault.audit.vault.pairs': "🔐 Vista riservata: tutte le coppie",
   'app.vault.audit.draw.cancel.force': "↩️ Sorteggio annullato dal proprietario",
   'app.vault.audit.draw.swap': "🔀 Destinatari invertiti",
+  // 067: party game
+  'app.vault.audit.contest.create': "🎭 Gioco della festa creato",
+  'app.vault.audit.contest.save': "🎭 Gioco della festa modificato",
+  'app.vault.audit.contest.skip': "🚫 «Lascia fuori» nel gioco",
+  'app.vault.audit.contest.draw': "🎲 Ruoli del gioco distribuiti",
+  'app.vault.audit.contest.delete': "🗑 Gioco della festa eliminato",
   'app.vault.audit.support.open': "🆘 Nuovo ticket",
   'app.vault.audit.support.take': "🙋 Ticket preso in carico",
   'app.vault.audit.support.reply': "💬 Risposta al ticket",

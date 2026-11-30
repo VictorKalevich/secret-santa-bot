@@ -58,12 +58,16 @@
 //   064 (specs/064-texts-cleanup/contracts/texts.md): адреса, отметок подарка, посылки и напоминания Сантам нет — из
 //   «actions» удалены delivery.save, ward.gift, ward.received, admin.remind.santas (прежних — 50), из ответов — все ключи
 //   «<ситуация> <действие>» этих четырёх, «042 …» (ward.shipment) и «extra delivery-finished»; остальные ответы те же.
+//   067 (specs/067-party-contest/contracts/contest-api.md): действия конкурса contest.seen и admin.contest.* — прежние
+//   ответы те же, новые ключи «067 <ситуация> <действие>» (18 ситуаций × 8) и «067 extra …» (повтор создания, пределы
+//   ролей и обращения, нет играющих, мало ролей, все «Не учитывать», устаревшая версия, нет роли, устаревшая раздача,
+//   «Показать роль» участнику, удаление дважды).
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   runRefusals, NEW_ACTIONS, NEW_ACTIONS_038, NEW_ACTIONS_041, NEW_ACTIONS_048, NEW_ACTIONS_051,
-  NEW_ACTIONS_061, NEW_ACTIONS_063,
+  NEW_ACTIONS_061, NEW_ACTIONS_063, NEW_ACTIONS_067,
 } from './support/refusals-scenario.mjs';
 import { restoreFetch } from './support/world.mjs';
 import { ACTIONS } from '../src/api.js';
@@ -78,10 +82,10 @@ test('отказы API: каждый код и текст — как в этал
   const names = Object.keys(ACTIONS);
   const later = [
     ...NEW_ACTIONS, ...NEW_ACTIONS_038, ...NEW_ACTIONS_041, ...NEW_ACTIONS_048, ...NEW_ACTIONS_051,
-    ...NEW_ACTIONS_061, ...NEW_ACTIONS_063,
+    ...NEW_ACTIONS_061, ...NEW_ACTIONS_063, ...NEW_ACTIONS_067,
   ];
   assert.deepEqual(names.filter((a) => !later.includes(a)), golden.actions, 'таблица действий — прежние 50 действий в прежнем порядке');
-  assert.deepEqual(names.filter((a) => later.includes(a)).sort(), [...later].sort(), 'новые действия (035, 038, 041, 048, 051, 061, 063) — в таблице');
+  assert.deepEqual(names.filter((a) => later.includes(a)).sort(), [...later].sort(), 'новые действия (035, 038, 041, 048, 051, 061, 063, 067) — в таблице');
   const diff = [];
   for (const key of new Set([...Object.keys(golden.cases), ...Object.keys(now.cases)])) {
     const a = JSON.stringify(golden.cases[key]);

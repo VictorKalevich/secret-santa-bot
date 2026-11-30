@@ -30,6 +30,9 @@ import {
 } from './participant.js';
 import { adminState, memberLetter, renameUser } from './panel.js';
 import { changeExclusions, changeFixed } from './constraints.js';
+import {
+  contestView, createContest, saveContest, skipContest, drawContest, deleteContest, contestRole, markContestSeen,
+} from './contest.js';
 
 // ---------- роли и общие отказы ----------
 
@@ -174,6 +177,8 @@ export const ACTIONS = {
     run: async (ctx, body, ev) => out(await sendFromUser(ctx, ev, body.text), (r) => ({ thread: r.thread, message: r.message })),
   },
   'support.close': { role: MEMBER, event: true, finished: true, run: async (ctx, body, ev) => out(await closeByUser(ctx, ev), none) },
+  // 067: участник открыл свою роль в конкурсе — отметка «знает роль» (и в завершённом: роль видна и там)
+  'contest.seen': { role: MEMBER, event: true, finished: true, run: async (ctx, body, ev) => out(await markContestSeen(ctx, ev, body), none) },
   // 035: выход — только до жеребьёвки (после неё — через организатора), слово ВЫЙТИ проверяет и сервер
   'event.leave': {
     role: MEMBER,
@@ -348,6 +353,14 @@ export const ACTIONS = {
     },
   },
   'admin.remind.unfilled': { role: ADMIN, event: true, finished: CLOSED, run: async (ctx, body, ev) => out(await remindUnfilled(ctx, ev, ctx.me.tg_id), count) },
+  // ---------- конкурс на празднике (067, src/contest.js): роли видят организаторы, участник — только свою ----------
+  'admin.contest.get': { role: ADMIN, event: true, finished: true, run: async (ctx, body, ev) => ({ event: publicEvent(ev), contest: await contestView(ctx, ev) }) },
+  'admin.contest.create': { role: ADMIN, event: true, finished: CLOSED, run: async (ctx, body, ev) => out(await createContest(ctx, ev)) },
+  'admin.contest.save': { role: ADMIN, event: true, finished: CLOSED, run: async (ctx, body, ev) => out(await saveContest(ctx, ev, body)) },
+  'admin.contest.skip': { role: ADMIN, event: true, finished: CLOSED, run: async (ctx, body, ev) => out(await skipContest(ctx, ev, body)) },
+  'admin.contest.draw': { role: ADMIN, event: true, finished: CLOSED, run: async (ctx, body, ev) => out(await drawContest(ctx, ev, body)) },
+  'admin.contest.role': { role: ADMIN, event: true, finished: true, run: async (ctx, body, ev) => out(await contestRole(ctx, ev, body.id)) },
+  'admin.contest.delete': { role: ADMIN, event: true, finished: CLOSED, run: async (ctx, body, ev) => out(await deleteContest(ctx, ev), none) },
   // Повторно имена не рассылаются (006, FR-610), в том числе при одновременных вызовах (009)
   'admin.reveal': { role: ADMIN, event: true, finished: true, run: async (ctx, body, ev) => out(await revealAll(ctx, ev, ctx.me.tg_id), count) },
   'admin.event.finish': { role: ADMIN, event: true, finished: CLOSED, run: async (ctx, body, ev) => out(await finishEvent(ctx, ev, ctx.me.tg_id), none) },

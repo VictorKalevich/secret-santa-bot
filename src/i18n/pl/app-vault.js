@@ -93,6 +93,12 @@ export default {
   'app.vault.audit.vault.pairs': '🔐 Podgląd serwisowy: wszystkie pary',
   'app.vault.audit.draw.cancel.force': '↩️ Właściciel anulował losowanie',
   'app.vault.audit.draw.swap': '🔀 Zamiana podopiecznych',
+  // 067: party game
+  'app.vault.audit.contest.create': '🎭 Utworzono grę imprezową',
+  'app.vault.audit.contest.save': '🎭 Zmieniono grę imprezową',
+  'app.vault.audit.contest.skip': '🚫 „Pomiń” w grze',
+  'app.vault.audit.contest.draw': '🎲 Rozdano role w grze',
+  'app.vault.audit.contest.delete': '🗑 Usunięto grę imprezową',
   'app.vault.audit.support.open': '🆘 Nowe zgłoszenie',
   'app.vault.audit.support.take': '🙋 Przejęto zgłoszenie',
   'app.vault.audit.support.reply': '💬 Odpowiedź w zgłoszeniu',

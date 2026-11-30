@@ -1,6 +1,7 @@
 
   // ---------- состояние ----------
-  // view: 'home' (мои события, 063), 'settings' («Настройки», 063) или 'event' (вкладки одного эвента).
+  // view: 'home' (мои события, 063), 'settings' («Настройки», 063), 'event' (вкладки одного эвента) или 'contest' (экран
+  // конкурса события из «Управления», 067).
   // botOwner — владелец бота (me.is_owner; в событии state.me.is_owner — «владелец этого события», enterEvent); open —
   // открытый бот; create — можно ли создавать события (063: { bot } владельцу бота, { left, limit, next } по лимиту).
   // nav — номер экрана (009): растёт при каждом переходе; ответ сервера для прежнего экрана не рисуется.
@@ -15,6 +16,7 @@
     announcements: [], // 007: объявления события (вкладка «Инфо»); все поля состояния — здесь (026)
     support: null, supportAdmin: null, // 012: обращения — участнику его статус, админу — ничьи и непрочитанные
     roster: null, // 037: участники на «Инфо»
+    contest: null, contestShown: '', // 067: своя роль в конкурсе; contestShown — раздача (token), роль которой открыта
     looks: { postcards: [] }, // набор открыток — с сервера (me)
     botOwner: false, open: false, create: null,
     lang: 'ru', textsVersion: '', // 060: язык и версия словаря приложения (ответ me)
@@ -36,8 +38,9 @@
     if (!(await mayLeave())) return;
     await goHome();
   }
-  // «‹» и системная «Назад» (063): из события и «Настроек» — к списку событий
+  // «‹» и системная «Назад» (063): из события и «Настроек» — к списку событий; с экрана конкурса (067) — в «Управление»
   function goBack() {
+    if (state.view === 'contest') return closeContest();
     if (state.view === 'event') return leaveEvent();
     if (state.view === 'settings') return goHome();
   }
@@ -93,6 +96,7 @@
     state.support = d.support || null;
     state.supportAdmin = d.support_admin || null;
     state.roster = d.roster || null;
+    state.contest = d.contest || null;
     enterEvent(d.event.role);
     return d;
   }
@@ -125,6 +129,7 @@
     try {
       if (state.view === 'home') renderHome();
       else if (state.view === 'settings') renderSettings();
+      else if (state.view === 'contest') renderContest();
       else {
         renderHero();
         renderTabs();
@@ -157,6 +162,7 @@
     state.member = null;
     state.wardCache = null;
     state.wardNameShown = false;
+    state.contestShown = '';
     syncBack();
     showLoader();
     try { await reloadEvent(id); } catch (e) { if (nav === state.nav) showError(e, () => openEvent(id, tab, chat, support)); return; }
@@ -177,11 +183,12 @@
     if (supportThread) openSupportThread(supportThread, id, () => (state.evId === id && state.tab === 'admin' ? render() : undefined));
   }
 
-  // Системная кнопка «Назад» Telegram (009): закрывает шторку, иначе — как «‹» (063: из события и «Настроек» — к списку)
+  // Системная кнопка «Назад» Telegram (009): закрывает шторку, иначе — как «‹» (063: из события и «Настроек» — к списку;
+  // 067: с экрана конкурса — в «Управление»)
   function syncBack() {
     try {
       if (!tg || !ver('6.1')) return;
-      if (sheetEl || ((state.view === 'event' || state.view === 'settings') && !heroBack.hidden)) tg.BackButton.show();
+      if (sheetEl || (state.view !== 'home' && !heroBack.hidden)) tg.BackButton.show();
       else tg.BackButton.hide();
     } catch (e) {}
   }

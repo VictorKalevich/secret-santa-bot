@@ -128,4 +128,9 @@ export default {
   'app.event.leave.ownerDrawn': 'Kamu {owner.nom} — tidak ada yang bisa mengeluarkanmu dari acara. Kamu hanya bisa keluar dengan membatalkan undian: «Kelola» → «Zona berbahaya» → «↩️ Batalkan undian» (pasangan semua orang terhapus, peserta akan diberi tahu). Lalu matikan «Aku ikut» dan lakukan undian lagi.',
   'app.event.leave.adminDrawn': 'Undian sudah dilakukan — hanya {owner.nom} yang bisa mengeluarkan admin dari acara. Kirim tiket agar pemilik bisa membantu.',
   'app.event.leave.memberDrawn': 'Undian sudah dilakukan. Untuk keluar, hubungi pemilik atau admin.',
+
+  // 067: role in the party game - at the top of "Info", like the giftee: the organizer's note and the blurred role
+  'app.event.contest.label': 'Peranmu dalam permainan',
+  'app.event.contest.show': '👀 Tampilkan peran',
+  'app.event.contest.hide': '🙈 Sembunyikan',
 };

@@ -1,6 +1,6 @@
 // Работа с базой D1 (SQLite). Схема 17: эвенты с историей (005) + поля 006–008, 010, обращения 012, закреплённые пары 014,
 // «участники могут писать друг другу» 037, значок у имени и открытка письма 038, маска Санты 040, черновики писем 041, отправка 042,
-// компании 050 (с 063 не используются), владельцы и организаторы событий 063 (см. migrations/). Какие таблицы хранят событие и человека — один список REGISTRY в конце файла (018).
+// компании 050 (с 063 не используются), владельцы и организаторы событий 063, конкурс 067 (см. migrations/). Какие таблицы хранят событие и человека — один список REGISTRY в конце файла (018).
 
 import { EVENT_PARAMS, EVENT_STATE_RESET } from './event-params.js';
 import { render, t, DEFAULT_LANG } from './i18n/index.js';
@@ -8,7 +8,7 @@ import { render, t, DEFAULT_LANG } from './i18n/index.js';
 // Схема базы создаётся и меняется только миграциями (папка migrations/, 006).
 // Код лишь проверяет, что миграции применены, и никогда не создаёт и не удаляет таблицы.
 // Индексы, от которых код не зависит, версию не поднимают (0008, 031): бот работает и до такой миграции.
-export const REQUIRED_SCHEMA = 24;
+export const REQUIRED_SCHEMA = 25;
 
 export class SchemaError extends Error {
   constructor(found) {
@@ -521,6 +521,11 @@ export const REGISTRY = {
   family_members: {
     company: 'company_id', via: { column: 'family_id', parent: 'families' }, people: { user_id: MEMBER }, onTransfer: 'dedupe',
   },
+  // 067: конкурс события — уходит с событием и сбросом; «Не учитывать» и розданные роли — данные участника: уходят с ним,
+  // переходят при переносе (у нового аккаунта в событии уже есть — остаётся его)
+  contests: { event: 'event_id', people: { created_by: ACTOR }, onEventDelete: 'delete', onTransfer: 'update' },
+  contest_skips: { event: 'event_id', people: { user_id: MEMBER }, onEventDelete: 'delete', onLeave: 'delete', onTransfer: 'dedupe' },
+  contest_roles: { event: 'event_id', people: { user_id: MEMBER }, onEventDelete: 'delete', onLeave: 'delete', onTransfer: 'dedupe' },
   outbox: { people: { chat_id: RECIPIENT } },
 };
 

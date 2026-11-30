@@ -1969,6 +1969,102 @@ addEventListener('message', (e) => {
   // 053: «Нравится бот?» на «Инфо» — только в открытом боте, сразу под «Нужна помощь?» (или на его месте), последним или
   // перед «Выход из события» (064: «Как это работает» нет); кнопка — openLink без запросов к Worker (заглушка SDK: скрипт
   // Telegram на страницах прогона заблокирован)
+  // 067: конкурс на празднике — экран организатора (поле за полем, «Не учитывать», раздача), метка «не знает свою роль»
+  // и «Показать роль» в «Участниках», размытая роль наверху «Инфо» у участника (обе темы)
+  async function checkContest() {
+    const problems = [];
+    const [lena, misha, nina] = [['Лена', 'lena'], ['Миша', 'misha'], ['Нина', 'nina']].map(([name, username], i) => ({ id: 260 + i, name, username }));
+    const E = (await w.api(admin, 'event.create', { participate: false, title: 'Вечеринка' })).event.id;
+    const code = await inv(E);
+    for (const p of [lena, misha, nina]) { await w.say(p, '/start ' + code); await w.say(p, p.name); }
+    const roleOf = (u) => w.query(`SELECT role, seen_at FROM contest_roles WHERE event_id = ${Number(E)} AND user_id = ${u.id}`)[0];
+    const fields = (page) => page.locator('#main input.ds-input[type="text"]');
+    const ADDRESS = 'Играем в «Мафию»: никому не показывай свою роль до начала игры.';
+
+    await onPage(problems, 'экран конкурса', admin, E, async (page) => {
+      page.on('dialog', (d) => d.accept());
+      await page.locator('.ds-tab', { hasText: 'Управление' }).click();
+      await page.locator('#main .ds-section-title', { hasText: 'Конкурс' }).waitFor({ timeout: 5000 });
+      await page.locator('#main .ds-btn', { hasText: '🎭 Создать конкурс' }).click();
+      await page.locator('#heroTitle', { hasText: '🎭 Конкурс' }).waitFor({ timeout: 5000 });
+      if (!(await page.locator('#heroBack').isVisible())) problems.push('нет «‹» на экране конкурса');
+      if ((await fields(page).count()) !== 1) problems.push(`полей ролей при создании ${await fields(page).count()}, ожидалось 1`);
+      await page.locator('#main textarea').fill(ADDRESS);
+      for (const [i, text] of ['Мафия', 'Мафия', 'Комиссар', 'Мирный'].entries()) {
+        await fields(page).nth(i).fill(text);
+        if ((await fields(page).count()) !== i + 2) problems.push(`после ввода в поле ${i + 1} полей ${await fields(page).count()}, ожидалось ${i + 2}`);
+      }
+      // Очищенное поле не в конце исчезает, когда из него уходят; номера полей идут подряд
+      await fields(page).nth(3).fill('');
+      await fields(page).nth(0).focus();
+      if ((await fields(page).count()) !== 4) problems.push(`очищенное поле не исчезло: полей ${await fields(page).count()}`);
+      const holders = await fields(page).evaluateAll((els) => els.map((e) => e.placeholder));
+      if (holders.join('|') !== 'Роль 1|Роль 2|Роль 3|Роль 4') problems.push(`подсказки полей: ${holders.join(', ')}`);
+      if (!(await page.locator('#main .ds-hint', { hasText: 'Есть несохранённые изменения.' }).isVisible())) problems.push('нет подсказки о несохранённых изменениях');
+      await page.locator('#main .ds-btn', { hasText: '🚫 Не учитывать' }).click();
+      const sheet = page.locator('.ds-sheet', { hasText: 'Не учитывать' });
+      await sheet.locator('label.ds-list-item').first().waitFor({ timeout: 5000 });
+      const names = await sheet.locator('label.ds-list-item').allTextContents();
+      if (names.length !== 3) problems.push(`в «Не учитывать» ${names.length} строк, ожидалось 3: ${names.join(', ')}`);
+      await sheet.locator('label.ds-list-item', { hasText: 'Нина' }).locator('input').check();
+      await sheet.locator('.ds-btn', { hasText: 'Сохранить' }).click();
+      await sheet.waitFor({ state: 'detached', timeout: 5000 });
+      if (await page.locator('#main textarea').inputValue() !== ADDRESS) problems.push('обращение пропало после «Не учитывать»');
+      if ((await fields(page).count()) !== 4) problems.push('роли пропали после «Не учитывать»');
+      await page.locator('#main .ds-btn', { hasText: '🎲 Раздать роли' }).click();
+      await page.locator('#main .ds-btn', { hasText: '🎲 Раздать заново' }).waitFor({ timeout: 5000 });
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: snapPath('67-contest'), fullPage: true });
+      await page.locator('#heroBack').click();
+      await page.locator('#main .ds-section-title', { hasText: 'Участники' }).waitFor({ timeout: 5000 });
+      for (const u of [lena, misha, nina]) {
+        const chip = page.locator('#main .ds-list-item', { hasText: u.name }).locator('.ds-chip', { hasText: 'не знает свою роль' });
+        if ((await chip.count() > 0) !== (u !== nina)) problems.push(`метка «не знает свою роль» у ${u.name}: ${await chip.count()}`);
+      }
+      await page.locator('#main .ds-list-item', { hasText: 'Лена' }).locator('.ds-icon-btn', { hasText: '⋯' }).click();
+      await page.locator('.ds-sheet .ds-btn', { hasText: '🎭 Показать роль' }).click();
+      const roleSheet = page.locator('.ds-sheet', { hasText: 'Роль · Лена' });
+      await roleSheet.waitFor({ timeout: 5000 });
+      const shown = (await roleSheet.locator('.ds-ward-card__name').textContent()).trim();
+      if (shown !== roleOf(lena).role) problems.push(`«Показать роль»: «${shown}», у Лены — «${roleOf(lena).role}»`);
+    });
+    const roles = w.query(`SELECT user_id, role FROM contest_roles WHERE event_id = ${Number(E)} ORDER BY user_id`);
+    if (roles.length !== 2) problems.push(`ролей роздано ${roles.length}, ожидалось 2 (Нина не учитывается)`);
+    if (roles.some((r) => !['Мафия', 'Комиссар', 'Мирный'].includes(r.role))) problems.push(`роли: ${roles.map((r) => r.role).join(', ')}`);
+    if (!w.texts(lena).some((x) => x.includes('Конкурс') && x.includes('Вечеринка'))) problems.push('Лене не пришло сообщение о роли');
+    if (w.texts(nina).some((x) => x.includes('Конкурс'))) problems.push('Нине пришло сообщение о роли');
+    if (roleOf(lena)?.seen_at) problems.push('«Показать роль» отметило «знает роль»');
+
+    await onPage(problems, 'роль на «Инфо»', lena, E, async (page) => {
+      await page.locator('.ds-tab', { hasText: 'Инфо' }).click();
+      const card = page.locator('#main .ds-ward-card').first();
+      await card.waitFor({ timeout: 5000 });
+      if (await card.evaluate((el) => el.previousElementSibling !== null)) problems.push('блок роли — не первый на «Инфо»');
+      if ((await card.locator('.ds-ward-card__label').textContent()) !== ADDRESS) problems.push('нет обращения организатора');
+      const role = card.locator('.ds-ward-card__name');
+      if (!(await role.getAttribute('class')).includes('ds-ward-card__name--hidden')) problems.push('роль не размыта');
+      await role.click();
+      if ((await role.getAttribute('class')).includes('--hidden')) problems.push('касание не открыло роль');
+      if ((await role.textContent()) !== roleOf(lena).role) problems.push('на «Инфо» не своя роль');
+      await page.waitForTimeout(1000);
+      if (!roleOf(lena).seen_at) problems.push('после касания нет отметки «знает роль»');
+      await card.locator('.ds-btn', { hasText: '🙈 Скрыть' }).click();
+      if (!(await role.getAttribute('class')).includes('--hidden')) problems.push('«Скрыть» не спрятало роль');
+    });
+    const st = await w.api(admin, 'admin.state', { event: E });
+    if (st.users.find((u) => u.id === lena.id).contest_seen !== true) problems.push('у Лены осталась метка «не знает свою роль»');
+    if (st.users.find((u) => u.id === misha.id).contest_seen !== false) problems.push('у Миши нет метки «не знает свою роль»');
+
+    for (const dark of [false, true]) {
+      await shot(misha, '67-contest-info', { event: E, tab: 'Инфо', fullPage: false, dark });
+      await shot(admin, '67-contest-panel', { event: E, tab: 'Управление', dark });
+    }
+    await shot(misha, '67-contest-info-open', { event: E, tab: 'Инфо', fullPage: false, before: (p) => p.locator('#main .ds-ward-card__name').first().click() });
+
+    if (problems.length) colorProblems.push(...problems.map((x) => 'конкурс (067): ' + x));
+    else console.log('✔ конкурс (067): экран — поле за полем, очищенное исчезает, «Не учитывать» без потери черновика, раздача — роли играющим, сообщение без роли; в «Участниках» метка «не знает свою роль», «Показать роль» — своя роль без отметки; на «Инфо» первым — обращение и размытая роль, касание открывает и снимает метку');
+  }
+
   async function checkDonate() {
     const problems = [];
     const DONATE = 'https://dalink.to/trivial_no';
@@ -2228,6 +2324,7 @@ addEventListener('message', (e) => {
   await checkCsp();
   await checkOpenBot();
   await checkDonate();
+  await checkContest();
   if (cspSeen.length) colorProblems.push(...cspSeen.map((x) => 'CSP: ' + x));
   else console.log(`✔ CSP (032): ни одного нарушения политики на ${pagesOpened} страницах прогона`);
   console.log('Скриншоты сохранены в test-results/');
