@@ -43,6 +43,15 @@
   --ds-color-donate: #ed8224;
   --ds-color-on-donate: #ffffff;
 
+  /* ---------- Цвета: сцена (068) — карточка роли в конкурсе, одинаковые в обеих темах: фиолетовый зал и тёплый луч
+   * прожектора сверху справа; белый текст на фиолетовом — контраст ≥ 4.5 : 1 ---------- */
+  --ds-color-stage-light: #6a3fc8;
+  --ds-color-stage-deep: #231a4a;
+  --ds-color-stage-spot: rgba(255, 200, 110, 0.28);
+  --ds-gradient-stage: radial-gradient(55% 80% at 90% -10%, var(--ds-color-stage-spot), transparent 70%),
+    linear-gradient(155deg, var(--ds-color-stage-light), var(--ds-color-stage-deep));
+  --ds-stage-tilt: -18deg;
+
   /* ---------- Цвета: статусы ---------- */
   --ds-color-success: #2f9e5f;
   --ds-color-success-soft: rgba(47, 158, 95, 0.15);
@@ -141,6 +150,7 @@
   --ds-toast-offset: 20px;
   --ds-opacity-disabled: 0.45;
   --ds-opacity-decor: 0.1;
+  --ds-opacity-decor-emoji: 0.3; /* цветной значок-украшение (068): при 0.1 его не видно */
   --ds-opacity-meta: 0.7;
 
   /* ---------- Слои ---------- */

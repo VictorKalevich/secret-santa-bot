@@ -273,7 +273,7 @@
         const role = ui.btn(t('app.admin.contest.showRole'), 'secondary', 'ds-btn--block');
         role.addEventListener('click', () => busy(role, async () => {
           const r = await xapi('admin.contest.role', { id: u.id });
-          openSheet(t('app.admin.contest.roleOf', { name: r.name }), h('div', { class: 'ds-ward-card' }, h('div', { class: 'ds-ward-card__name' }, r.role)));
+          openSheet(t('app.admin.contest.roleOf', { name: r.name }), h('div', { class: 'ds-ward-card ds-ward-card--stage' }, h('div', { class: 'ds-ward-card__name' }, r.role)));
         }));
         items.push(role);
       }
@@ -848,7 +848,8 @@
       ui.card(ui.hint(t('app.admin.contest.itemsHint')), editor.list),
       ui.card(count, needMore, c.people.length ? skip : ui.hint(t('app.admin.contest.noPeople'))),
     ];
-    if (!done) nodes.push(unsaved, save, draw, contestDelete(xapi, drafts));
+    // 068: кнопки — одной карточкой; подсказка — после «Сохранить» (скрытая первой дала бы лишний отступ сверху)
+    if (!done) nodes.push(ui.card(save, unsaved, draw, contestDelete(xapi, drafts)));
     main.replaceChildren(...nodes.filter(Boolean));
   }
 
@@ -904,5 +905,5 @@
         closeContest();
       });
     });
-    return ui.card(del);
+    return del;
   }

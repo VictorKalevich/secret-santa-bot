@@ -2013,6 +2013,14 @@ addEventListener('message', (e) => {
       if ((await fields(page).count()) !== 4) problems.push('роли пропали после «Не учитывать»');
       await page.locator('#main .ds-btn', { hasText: '🎲 Раздать роли' }).click();
       await page.locator('#main .ds-btn', { hasText: '🎲 Раздать заново' }).waitFor({ timeout: 5000 });
+      // 068: «Сохранить», «Раздать заново», «Удалить конкурс» — одна карточка, между кнопками отступ
+      const bottom = await page.evaluate(() => {
+        const btns = ['Сохранить', 'Раздать заново', 'Удалить конкурс'].map((x) => [...document.querySelectorAll('#main .ds-btn')].find((b) => b.textContent.includes(x)));
+        const boxes = btns.map((b) => b.getBoundingClientRect());
+        return { same: btns.every((b) => b.parentElement === btns[0].parentElement && b.parentElement.classList.contains('ds-card')), gaps: [boxes[1].top - boxes[0].bottom, boxes[2].top - boxes[1].bottom] };
+      });
+      if (!bottom.same) problems.push('кнопки «Сохранить», «Раздать заново», «Удалить конкурс» — не в одной карточке');
+      if (bottom.gaps.some((g) => g < 8)) problems.push(`между кнопками нет отступа: ${bottom.gaps.join(', ')}`);
       await page.waitForTimeout(300);
       await page.screenshot({ path: snapPath('67-contest'), fullPage: true });
       await page.locator('#heroBack').click();
@@ -2027,6 +2035,9 @@ addEventListener('message', (e) => {
       await roleSheet.waitFor({ timeout: 5000 });
       const shown = (await roleSheet.locator('.ds-ward-card__name').textContent()).trim();
       if (shown !== roleOf(lena).role) problems.push(`«Показать роль»: «${shown}», у Лены — «${roleOf(lena).role}»`);
+      if (!(await roleSheet.locator('.ds-ward-card--stage').count())) problems.push('шторка «Показать роль» — не «сцена»');
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: snapPath('68-contest-role-sheet') });
     });
     const roles = w.query(`SELECT user_id, role FROM contest_roles WHERE event_id = ${Number(E)} ORDER BY user_id`);
     if (roles.length !== 2) problems.push(`ролей роздано ${roles.length}, ожидалось 2 (Нина не учитывается)`);
@@ -2041,6 +2052,11 @@ addEventListener('message', (e) => {
       await card.waitFor({ timeout: 5000 });
       if (await card.evaluate((el) => el.previousElementSibling !== null)) problems.push('блок роли — не первый на «Инфо»');
       if ((await card.locator('.ds-ward-card__label').textContent()) !== ADDRESS) problems.push('нет обращения организатора');
+      // 068: «сцена» — не красный фон подопечного, микрофон вместо снежинки
+      const look = await card.evaluate((el) => ({ stage: el.classList.contains('ds-ward-card--stage'), bg: getComputedStyle(el).backgroundImage, decor: getComputedStyle(el, '::after').content }));
+      if (!look.stage) problems.push('у блока роли нет ds-ward-card--stage');
+      if (/rgb\(201, 58, 68\)|rgb\(143, 31, 46\)/.test(look.bg)) problems.push('у блока роли красный фон подопечного');
+      if (look.decor !== '"🎤"') problems.push(`украшение блока роли — ${look.decor}, ожидался микрофон`);
       const role = card.locator('.ds-ward-card__name');
       if (!(await role.getAttribute('class')).includes('ds-ward-card__name--hidden')) problems.push('роль не размыта');
       await role.click();

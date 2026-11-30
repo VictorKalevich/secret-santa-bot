@@ -362,8 +362,8 @@
     return h('div', { class: 'ds-list-item' }, h('div', { class: 'ds-grow' }, title), role);
   }
 
-  // 067: роль в конкурсе — первым на «Инфо», как подопечный: обращение организатора (без него — подпись) и роль под
-  // размытием; касание роли или кнопки открывает её. Первое открытие роли этой раздачи — отметка «знает роль»; роли
+  // 067: роль в конкурсе — первым на «Инфо», как подопечный, но на «сцене» (068): обращение организатора (без него —
+  // подпись) и роль под размытием; касание роли или кнопки открывает её. Первое открытие роли этой раздачи — отметка «знает роль»; роли
   // раздали заново, пока экран был открыт, — сервер отказывает, «Инфо» перерисовывается по свежим данным
   function contestCard() {
     const c = state.contest;
@@ -390,7 +390,7 @@
     role.addEventListener('click', flip);
     toggle.addEventListener('click', flip);
     paint();
-    return h('div', { class: 'ds-ward-card' },
+    return h('div', { class: 'ds-ward-card ds-ward-card--stage' },
       h('div', { class: 'ds-ward-card__label ds-letter' }, c.address || t('app.event.contest.label')), role, toggle);
   }
 

@@ -1,7 +1,7 @@
 // Конкурс на празднике (067, specs/067-party-contest/): создание, обращение и роли, «Не учитывать», раздача — каждому
 // играющему одна роль, каждое поле — одному; сообщение без текста роли; участник видит только свою роль, организатор —
 // статусы и роль по запросу; повтор без записи, одновременные вызовы — один результат; каскады REGISTRY; завершённое
-// событие; предел запросов на 200 играющих; склейка приложения.
+// событие; предел запросов на 200 играющих; склейка приложения (068 — карточка «сцена», кнопки одной карточкой).
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startWorld, restoreFetch } from './support/world.mjs';
@@ -370,5 +370,15 @@ describe('конкурс: приложение (067, по склейке)', () =
     assert.match(APP, /if \(el === fields\(\)\.at\(-1\) && el\.value\.trim\(\)\) add\(''\);/);
     assert.match(APP, /xapi\('admin\.contest\.draw', \{ \.\.\.current\(\), version: c\.version \}\)/);
     assert.match(APP, /confirmBox\(c\.token \? t\('app\.admin\.contest\.redrawConfirm'/);
+  });
+
+  it('068: роль — на «сцене» (блок на «Инфо» и шторка «Показать роль»), кнопки экрана — одной карточкой', () => {
+    const stage = APP.match(/class: 'ds-ward-card ds-ward-card--stage'/g) || [];
+    assert.equal(stage.length, 2, 'contestCard и шторка «Показать роль»');
+    const card = APP.slice(APP.indexOf('function contestCard()'), APP.indexOf('function donateSection()'));
+    assert.ok(card.includes("class: 'ds-ward-card ds-ward-card--stage'"), 'блок роли на «Инфо» — «сцена»');
+    assert.match(APP, /if \(!done\) nodes\.push\(ui\.card\(save, unsaved, draw, contestDelete\(xapi, drafts\)\)\);/);
+    const del = APP.slice(APP.indexOf('function contestDelete('));
+    assert.ok(del.slice(0, del.indexOf('\n  }\n')).endsWith('    return del;'), 'contestDelete отдаёт кнопку, карточку собирает экран');
   });
 });

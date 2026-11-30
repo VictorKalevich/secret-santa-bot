@@ -270,6 +270,12 @@ select.ds-input {
   right: calc(-1 * var(--ds-space-1-5)); top: calc(-1 * var(--ds-space-5));
   font-size: var(--ds-text-decor); opacity: var(--ds-opacity-decor);
 }
+/* Сцена (068): роль в конкурсе — фиолетовый зал с лучом прожектора, микрофон вместо снежинки */
+.ds-ward-card--stage { background: var(--ds-gradient-stage); }
+.ds-ward-card--stage::after {
+  content: "🎤"; top: auto; bottom: calc(-1 * var(--ds-space-3)); right: calc(-1 * var(--ds-space-1));
+  transform: rotate(var(--ds-stage-tilt)); opacity: var(--ds-opacity-decor-emoji);
+}
 .ds-ward-card__label { font-size: var(--ds-text-md); color: var(--ds-color-on-festive-muted); }
 .ds-ward-card__name {
   margin: var(--ds-space-1) 0 var(--ds-space-3);
