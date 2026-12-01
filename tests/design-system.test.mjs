@@ -48,8 +48,11 @@ test('приложение не содержит своих стилей: тол
 
 test('все классы ds-* из приложения существуют в компонентах', () => {
   const definedClasses = new Set([...components.matchAll(/\.(ds-[a-z0-9_-]+)/g)].map((m) => m[1]));
-  const usedClasses = new Set([...app.matchAll(/\b(ds-[a-z0-9_-]+)/g)].map((m) => m[1]).filter((c) => !c.endsWith('-') && !c.endsWith('--')));
+  const usedClasses = new Set([...app.matchAll(/(?<!--)\b(ds-[a-z0-9_-]+)/g)].map((m) => m[1]).filter((c) => !c.endsWith('-') && !c.endsWith('--')));
   for (const c of usedClasses) assert.ok(definedClasses.has(c), `класс .${c} используется, но не описан в components.css`);
+  // Токены, которые приложение пишет само (069: высоты липких элементов черновика), — из tokens.css
+  const definedTokens = new Set([...tokens.matchAll(/(--ds-[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
+  for (const [v] of app.matchAll(/--ds-[a-z0-9-]+/g)) assert.ok(definedTokens.has(v), `токен ${v} используется, но не определён в tokens.css`);
 });
 
 test('в приложении нет классов вне дизайн-системы', () => {

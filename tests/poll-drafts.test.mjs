@@ -1,7 +1,7 @@
 // 058 (specs/058-poll-drafts/, контракт — contracts/app-requests.md): меньше запросов приложения. Опрос шторок — пауза,
 // пока приложение не на экране; в открытом боте без нового промежуток растёт и опрос засыпает; обновление после своей
 // отправки — now(). Черновик письма — не чаще раза в 5 с, при уходе с экрана и с вкладки — сразу, по одному сохранению.
-// По склейке: pollDelay и draftDelay вычисляются, poll исполняется на поддельных таймерах, правила кода — с «от противного».
+// По склейке: pollDelay и DRAFT_GAP (069; до него — draftDelay) вычисляются, poll исполняется на поддельных таймерах, правила кода — с «от противного».
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { APP, where, topBlock, code } from './support/app-source.mjs';
@@ -230,7 +230,8 @@ export function visibilitySources(text) {
   return found;
 }
 
-// 3. Черновик: таймер — только по draftDelay, сохранение — только в очереди letterQueue, скрытие и уход — saveLetterNow
+// 3. Черновик: таймер — только по DRAFT_GAP (069; в 058 — draftDelay с первым сохранением через 450 мс), сохранение —
+// только в очереди letterQueue, скрытие и уход — saveLetterNow
 export function draftRules(text) {
   const found = [];
   const ed = block(text, 'letterDraftEditor');
@@ -238,7 +239,7 @@ export function draftRules(text) {
   const body = ed.text.split('\n');
   body.forEach((raw, i) => {
     const l = code(raw);
-    if (/\bsetTimeout\(/.test(l) && !/draftDelay\(/.test(l)) found.push([ed.line + i, 'таймер сохранения не по draftDelay']);
+    if (/\bsetTimeout\(/.test(l) && !/, urgent \? 0 : DRAFT_GAP\);$/.test(l.trim())) found.push([ed.line + i, 'таймер сохранения не по DRAFT_GAP']);
   });
   const queued = body.findIndex((l) => /letterQueue\.then\(/.test(l));
   const call = body.findIndex((l) => /api\(publishing \? 'wishlist\.publish' : 'wishlist\.draft'/.test(l));
@@ -281,27 +282,33 @@ test('склейка: шторки обновляются только чере�
   assert.deepEqual(visibilitySources(APP), [], report(visibilitySources(APP)));
 });
 
-test('склейка: черновик — по draftDelay и в очереди, при скрытии — сразу; уход — через mayLeave', () => {
+test('склейка: черновик — по DRAFT_GAP и в очереди, при скрытии — сразу; уход — через mayLeave', () => {
   assert.deepEqual(draftRules(APP), [], report(draftRules(APP)));
   assert.deepEqual(leaveRules(APP), [], report(leaveRules(APP)));
 });
 
-test('draftDelay из склейки: первое после паузы — 450 мс, дальше — не раньше 5 с от начала прошлого', () => {
-  const fn = ['DRAFT_PAUSE', 'DRAFT_GAP', 'draftDelay'].map((n) => block(APP, n));
-  assert.ok(fn.every(Boolean), 'в склейке нет DRAFT_PAUSE, DRAFT_GAP или draftDelay');
-  const draftDelay = Function(`${fn.map((p) => p.text).join('\n')}\nreturn draftDelay;`)();
+test('DRAFT_GAP из склейки (069): сохранение через 5 с после правки, не чаще раза в 5 с — и при наборе с паузами', () => {
+  const gap = block(APP, 'DRAFT_GAP');
+  assert.ok(gap, 'в склейке нет DRAFT_GAP');
+  const DRAFT_GAP = Function(`${gap.text}\nreturn DRAFT_GAP;`)();
+  assert.equal(DRAFT_GAP, 5000);
+  for (const name of ['DRAFT_PAUSE', 'draftDelay']) assert.ok(!new RegExp(`\\b${name}\\b`).test(APP), `в склейке осталось ${name} (058)`);
+  // Правка планирует сохранение, если оно не запланировано; запланированное правки не откладывают
   const t = 1_800_000_000_000;
-  assert.equal(draftDelay(t, 0), 450, 'ещё не сохраняли');
-  assert.equal(draftDelay(t, t - 60_000), 450, 'давно сохраняли');
-  assert.equal(draftDelay(t, t - 1000), 4000);
-  assert.equal(draftDelay(t, t), 5000);
-  // Непрерывный набор минуту: правка каждые 200 мс → сохранения не чаще раза в 5 с
-  let last = 0, next = null, saves = 0;
-  for (let now = t; now < t + 60_000; now += 200) {
-    if (next !== null && now >= next) { last = now; saves++; next = null; }
-    if (next === null) next = now + draftDelay(now, last);
+  for (const [what, edits] of [
+    ['непрерывный набор: правка каждые 200 мс', Array.from({ length: 300 }, (_, i) => t + i * 200)],
+    ['серии с паузами по 1–4 с', Array.from({ length: 60 }, (_, i) => t + i * 1000 + (i % 4) * 700)],
+  ]) {
+    let next = null;
+    const saves = [];
+    for (const now of [...edits, Infinity]) {
+      if (next !== null && now >= next) { saves.push(next); next = null; }
+      if (next === null && now !== Infinity) next = now + DRAFT_GAP;
+    }
+    assert.ok(saves[0] >= edits[0] + 5000, `${what}: первое сохранение раньше 5 с`);
+    saves.slice(1).forEach((s, i) => assert.ok(s - saves[i] >= 5000, `${what}: сохранения чаще раза в 5 с`));
+    assert.ok(saves.at(-1) >= edits.at(-1), `${what}: последняя правка не сохранена`);
   }
-  assert.ok(saves <= 13, `сохранений за минуту набора: ${saves}`);
 });
 
 test('от противного: шторка с load() после отправки, свой таймер, вторая подписка на видимость находятся', () => {
@@ -336,6 +343,12 @@ test('от противного: черновик по 450 мс мимо оче�
     '    }',
     '  }');
   assert.deepEqual(at(draftRules(draft)), [2, 4, 1, 1]);
+  // 058: первое сохранение через 450 мс после паузы (draftDelay) — тоже нарушение (069)
+  const paused = lines(
+    '  function letterDraftEditor(m, markDirty) {',
+    '      timer = setTimeout(() => { timer = null; write(false); }, urgent ? 0 : draftDelay(Date.now(), last));',
+    '  }');
+  assert.deepEqual(at(draftRules(paused).filter(([, why]) => /DRAFT_GAP/.test(why))), [2]);
   const leave = lines(
     '  async function mayLeave() {',
     "    if (state.dirty && !(await confirmBox(t('app.home.unsaved')))) return false;",

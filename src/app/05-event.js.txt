@@ -133,14 +133,12 @@
     main.replaceChildren(...nodes.filter(Boolean));
   }
 
-  // Черновик письма (041; 058 — реже и сразу при уходе): пока пишут — сохранение не чаще раза в DRAFT_GAP, первое после
-  // паузы — через DRAFT_PAUSE (draftDelay, мс); при уходе приложения с экрана и уходе с вкладки — сразу (saveLetterNow,
+  // Черновик письма (041; 058 — сразу при уходе; 069 — раз в 5 с): сохранение — через DRAFT_GAP (мс) после правки,
+  // правки за это время ждут того же сохранения; при уходе приложения с экрана и уходе с вкладки — сразу (saveLetterNow,
   // mayLeave). Сохранения всех редакторов — по одному (letterQueue): редактор, открытый заново, пока дописывается
   // прежний, ждёт его и берёт версию из его ответа (letterRevisions — по ключу копии) — иначе вторая запись с той же
   // версией получила бы отказ «письмо изменилось»
-  const DRAFT_PAUSE = 450;
   const DRAFT_GAP = 5000;
-  const draftDelay = (now, last) => Math.max(DRAFT_PAUSE, last + DRAFT_GAP - now);
   let letterQueue = Promise.resolve();
   const letterRevisions = new Map();
   let saveLetterNow = null;
@@ -156,7 +154,7 @@
     if (typeof backup?.text !== 'string' || backup.text.length > state.limits.chars) backup = null;
     const resume = editable && backup?.revision === draft.revision;
     let recovery = backup && !resume && backup.text !== savedText() ? backup.text : null;
-    let pending = false, timer = null, failure = '', saving = false, urgent = false, last = 0;
+    let pending = false, timer = null, failure = '', saving = false, urgent = false;
     const field = ui.textarea({ class: 'ds-input ds-input--letter', 'aria-label': t('app.event.draft.label'),
       placeholder: t('app.event.letter.placeholderShort'), value: resume ? backup.text : savedText(),
       maxlength: state.limits.chars, readonly: !editable });
@@ -200,7 +198,7 @@
     // Сохранение по расписанию: уже запланированное новая правка не откладывает
     function schedule() {
       if (timer || saving || !pending || failure) return;
-      timer = setTimeout(() => { timer = null; write(false); }, urgent ? 0 : draftDelay(Date.now(), last));
+      timer = setTimeout(() => { timer = null; write(false); }, urgent ? 0 : DRAFT_GAP);
     }
     function edited() {
       pending = true;
@@ -228,7 +226,6 @@
       const turn = letterQueue.then(async () => {
         draft.revision = Math.max(draft.revision, letterRevisions.get(storageKey) || 0);
         const text = field.value, revision = draft.revision;
-        last = Date.now();
         try {
           const result = await api(publishing ? 'wishlist.publish' : 'wishlist.draft',
             { event, text, revision, joined_at: draft.joined_at });
@@ -261,6 +258,15 @@
     publish.onclick = () => write(true);
     field.addEventListener('input', edited);
     saveLetterNow = saveNow;
+    // Место под липкими плашкой и кнопкой при прокрутке к курсору (069) — по их настоящей высоте; сменённый редактор не пишет
+    const sticky = new ResizeObserver(() => {
+      if (!status.isConnected) { sticky.disconnect(); return; }
+      const root = document.documentElement.style;
+      root.setProperty('--ds-letter-sticky-top', status.offsetHeight + 'px');
+      root.setProperty('--ds-letter-sticky-bottom', publish.offsetHeight + 'px');
+    });
+    sticky.observe(status);
+    sticky.observe(publish);
     if (resume && field.value !== savedText()) edited(); else paint();
     return h('div', { class: 'ds-card ds-stack ds-card--draft' }, status, preview, restore, paper, counter, retry, card, publish);
   }

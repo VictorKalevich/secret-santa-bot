@@ -416,8 +416,16 @@
     if (d.toDateString() === y.toDateString()) return t('app.core.yesterdayAt', { time });
     return t('app.core.dateAt', { date: t('app.core.date', { day: d.getDate(), month: tl('app.core.monthsGen')[d.getMonth()] }), time });
   }
+  // Сжатое на время замера поле укорачивает страницу, и браузер прижимает её прокрутку к верху (069) — прокрутку предков
+  // возвращаем в том же задании, до отрисовки
   function autosize(el) {
-    const fit = () => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; };
+    const fit = () => {
+      const kept = [];
+      for (let n = el.parentElement; n; n = n.parentElement) if (n.scrollTop) kept.push([n, n.scrollTop]);
+      el.style.height = 'auto';
+      el.style.height = el.scrollHeight + 2 + 'px';
+      for (const [n, top] of kept) n.scrollTop = top;
+    };
     el.addEventListener('input', fit);
     requestAnimationFrame(fit);
     return el;

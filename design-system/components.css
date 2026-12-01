@@ -115,6 +115,12 @@
 /* В редакторе верхнюю кромку занимает статус письма. */
 .ds-root:has(.ds-card--draft) .ds-tabs { position: relative; }
 .ds-btn--letter-publish { position: sticky; bottom: var(--ds-safe-bottom); }
+/* Курсор при наборе и любая прокрутка «показать» не уходят под липкие плашку статуса и кнопку публикации черновика
+ * (069): браузер прокручивает до края окна, а там они. Высоты — токены, их пишет редактор черновика. */
+:root:has(.ds-card--draft) {
+  scroll-padding-top: calc(var(--ds-letter-sticky-top) + var(--ds-space-2));
+  scroll-padding-bottom: calc(var(--ds-letter-sticky-bottom) + var(--ds-safe-bottom) + var(--ds-space-2));
+}
 
 /* ========== Кнопки ========== */
 .ds-btn {

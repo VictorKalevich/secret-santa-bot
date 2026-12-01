@@ -168,7 +168,7 @@ test('058: черновик — набор не чаще раза в 5 с, св�
     await field.fill(text);
   }
   const typing = p.count('wishlist.draft');
-  assert.ok(typing >= 3 && typing <= 5, `набор 20 с — ${typing} сохранений (не чаще раза в 5 с)`);
+  assert.ok(typing >= 3 && typing <= 4, `набор 20 с — ${typing} сохранений (не чаще раза в 5 с, 069)`);
   await p.run(6, 1);
   assert.equal(await server(), text, 'конец набора — на сервере не позже чем через 5 с');
   // Свернули сразу после правки — сохранение уходит без ожидания таймера
