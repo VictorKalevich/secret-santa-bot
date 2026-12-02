@@ -64,8 +64,8 @@ Chrome).
 
 - [X] T018 [P] `docs/api.md` (`letter_drafts`, `wishlist.save`, `wishlist.draft`, `admin.game`), `README.md` (черновики
   всегда, «Управление» — экраны), `CLAUDE.md` (строка 073, 041 — «черновики всегда с 073», структура 06-admin)
-- [ ] T019 `npm test`, `npm run screenshots`, `npm run test:e2e` — зелёные; коммит, push, слияние в `main`
-- [ ] T020 Выкат: второй бот, `/app` — 200; первый бот, `/app` — 200; версии и точки отката — в память
+- [X] T019 `npm test`, `npm run screenshots`, `npm run test:e2e` — зелёные; коммит, push, слияние в `main`
+- [X] T020 Выкат: второй бот, `/app` — 200; первый бот, `/app` — 200; версии и точки отката — в память
 
 ## Зависимости
 
