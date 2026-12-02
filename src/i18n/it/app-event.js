@@ -60,7 +60,7 @@ export default {
   'app.event.card.removed': "Cartolina tolta",
   // Santa's name in chat hints
   'app.event.santa': "Babbo Natale segreto",
-  // "Giftee"; in ward.changed the words ward.added and ward.removed (highlighted) replace {added} and {removed}
+  // "Giftee"
   'app.event.ward.noDrawTitle': "Il sorteggio non è ancora stato fatto",
   'app.event.ward.noDrawText': "Dopo il sorteggio qui compariranno il nome e la letterina del tuo destinatario. Il bot ti avviserà.",
   'app.event.ward.lateTitle': "Presto entrerai nel sorteggio",
@@ -69,9 +69,6 @@ export default {
   'app.event.ward.showName': "👀 Mostra il nome",
   'app.event.ward.noLetter': "Il destinatario non ha ancora scritto nulla. Puoi chiederglielo in chat: pulsante qui sotto 👇",
   'app.event.ward.noLetterFinished': "Il destinatario non ha mai scritto la letterina.",
-  'app.event.ward.changed': "✨ La letterina è cambiata dalla tua ultima visita: le aggiunte sono {added}, le parti tolte sono {removed}.",
-  'app.event.ward.added': "evidenziate",
-  'app.event.ward.removed': "barrate",
   'app.event.ward.santaFor': "Sei il Babbo Natale segreto di",
   'app.event.ward.wasSantaFor': "Eri il Babbo Natale segreto di",
   'app.event.ward.letterTitle': "Letterina del destinatario",

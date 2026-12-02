@@ -60,7 +60,7 @@ export default {
   'app.event.card.removed': 'Kartu dihapus',
   // Santa's name in chat hints
   'app.event.santa': 'Secret Santa',
-  // "Giftee"; in ward.changed {added} and {removed} become ward.added and ward.removed with highlighting
+  // "Giftee"
   'app.event.ward.noDrawTitle': 'Undian belum dilakukan',
   'app.event.ward.noDrawText': 'Setelah undian, nama dan surat penerima kadomu akan muncul di sini. Bot akan mengirim notifikasi.',
   'app.event.ward.lateTitle': 'Sebentar lagi kamu dimasukkan',
@@ -69,9 +69,6 @@ export default {
   'app.event.ward.showName': '👀 Tampilkan nama',
   'app.event.ward.noLetter': 'Penerima kado belum menulis apa pun. Kamu bisa menanyakannya lewat obrolan — tombolnya di bawah 👇',
   'app.event.ward.noLetterFinished': 'Penerima kado tidak menulis surat sama sekali.',
-  'app.event.ward.changed': '✨ Surat berubah sejak terakhir kamu lihat: yang baru {added}, yang dihapus {removed}.',
-  'app.event.ward.added': 'ditandai',
-  'app.event.ward.removed': 'dicoret',
   'app.event.ward.santaFor': 'Kamu adalah Secret Santa untuk',
   'app.event.ward.wasSantaFor': 'Kamu menjadi Secret Santa untuk',
   'app.event.ward.letterTitle': 'Surat penerima kado',

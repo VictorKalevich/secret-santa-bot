@@ -57,8 +57,6 @@
   --ds-color-success-soft: rgba(47, 158, 95, 0.15);
   --ds-color-warning: #d64545;
   --ds-color-warning-soft: rgba(214, 69, 69, 0.13);
-  --ds-color-diff-add: rgba(47, 158, 95, 0.18);
-  --ds-color-diff-del: rgba(214, 69, 69, 0.85);
 
   /* ---------- Типографика ---------- */
   --ds-font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -128,7 +126,6 @@
   --ds-toast-max-w: 90vw;
   --ds-border-thin: 1px;
   --ds-border-focus: 2px;
-  --ds-border-strike: 1.5px;
   --ds-border-spinner: 3px;
   --ds-blur-hidden: 11px;
   --ds-size-badge-min: 20px;

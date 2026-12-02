@@ -60,7 +60,7 @@ export default {
   'app.event.card.removed': "Carte retirée",
   // Santa's name in chat hints
   'app.event.santa': "Père Noël secret",
-  // "Giftee"; in ward.changed {added} and {removed} are replaced with ward.added and ward.removed, highlighted
+  // "Giftee"
   'app.event.ward.noDrawTitle': "Le tirage n'a pas encore eu lieu",
   'app.event.ward.noDrawText': "Après le tirage, le nom et la lettre de ton destinataire apparaîtront ici. Le bot te préviendra.",
   'app.event.ward.lateTitle': "Bientôt dans le tirage",
@@ -69,9 +69,6 @@ export default {
   'app.event.ward.showName': "👀 Afficher le nom",
   'app.event.ward.noLetter': "Ton destinataire n'a encore rien écrit. Tu peux lui demander dans la conversation — bouton ci-dessous 👇",
   'app.event.ward.noLetterFinished': "Ton destinataire n'a jamais écrit sa lettre.",
-  'app.event.ward.changed': "✨ La lettre a changé depuis ta dernière visite : le nouveau texte est {added}, le texte supprimé est {removed}.",
-  'app.event.ward.added': "surligné",
-  'app.event.ward.removed': "barré",
   'app.event.ward.santaFor': "Tu es le Père Noël secret de",
   'app.event.ward.wasSantaFor': "Tu étais le Père Noël secret de",
   'app.event.ward.letterTitle': "Lettre de ton destinataire",

@@ -2210,6 +2210,33 @@ addEventListener('message', (e) => {
     else console.log('✔ поддержка проекта: в открытом боте — под «Нужна помощь?», последним или перед «Выход из события» (без «Как это работает»), у организатора и в завершённом; кнопка DonationAlerts в обеих темах, openLink без запросов, 320 точек; в закрытом боте блока нет');
   }
 
+  // 072: Санта после правки письма подопечного — сразу обычное письмо: текст как есть, без плашки «✨ Письмо
+  // изменилось…» и разметки правок; при повторном входе — то же
+  async function checkPlainWard(user, event, letter) {
+    const problems = [];
+    for (const visit of ['первый вход после правки', 'повторный вход']) {
+      const page = await openPage(`«Подопечный»: ${visit}`, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+      try {
+        await page.goto(`${w.base}/app?event=${event}#tgWebAppData=${encodeURIComponent(initData(user))}`);
+        await page.waitForSelector('.ds-tabs:not([hidden])');
+        await page.locator('.ds-tab', { hasText: 'Подопечный' }).click();
+        await page.locator('#main .ds-letter').first().waitFor({ timeout: 5000 });
+        const r = await page.evaluate(() => ({
+          letters: [...document.querySelectorAll('#main .ds-letter')].map((n) => n.textContent),
+          marks: document.querySelectorAll('#main mark, #main del, #main [class*="ds-diff"]').length,
+          notices: [...document.querySelectorAll('#main .ds-notice')].map((n) => n.textContent).filter((s) => s.includes('✨')),
+        }));
+        if (r.letters.length !== 1 || r.letters[0] !== letter) problems.push(`${visit}: письмо не то — ${JSON.stringify(r.letters).slice(0, 120)}`);
+        if (r.marks) problems.push(`${visit}: разметка правок (${r.marks})`);
+        if (r.notices.length) problems.push(`${visit}: плашка «${r.notices[0]}»`);
+      } finally {
+        await page.close();
+      }
+    }
+    if (problems.length) colorProblems.push(...problems.map((x) => 'письмо подопечного (072): ' + x));
+    else console.log('✔ «Подопечный» после правки письма: обычное письмо при первом и повторном входе, без плашки и разметки правок');
+  }
+
   // event — открыть эвент (как из кнопки бота); без него — главный экран «Мои события» (063)
   async function shot(user, name, { event, tab, dark = false, before, fullPage = true } = {}) {
     const page = await openPage(name + (dark ? ' (тёмная)' : ''), { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
@@ -2240,11 +2267,13 @@ addEventListener('message', (e) => {
   w.sql('UPDATE users SET blocked_at = 1 WHERE tg_id = 105');
   await shot(admin, '03-admin-before-draw', { event: A, tab: 'Управление' });
 
-  // Жеребьёвка и правка письма подопечного (для подсветки изменений)
+  // Жеребьёвка и правка письма подопечного после того, как Санта его видел (072: Санта сразу видит обычное письмо)
   await w.api(admin, 'admin.draw', { event: A });
   const wardName = (await w.api(admin, 'ward.get', { event: A })).ward.name;
   const ward = [admin, ...people].find((p) => p.name === wardName);
-  await w.api(ward, 'wishlist.save', { event: A, text: LETTER(ward.name).replace('тёплом шарфе', 'тёплых варежках').replace('Чего точно не надо', 'И ещё настольную игру.\n\nЧего точно не надо') });
+  const wardLetter = LETTER(ward.name).replace('тёплом шарфе', 'тёплых варежках').replace('Чего точно не надо', 'И ещё настольную игру.\n\nЧего точно не надо');
+  await w.api(ward, 'wishlist.save', { event: A, text: wardLetter });
+  await checkPlainWard(admin, A, wardLetter);
 
   // Переписка (003): Санта спросил, подопечный ответил — у Санты непрочитанное
   await w.api(admin, 'message.send', { event: A, to: 'ward', text: 'Привет! Какой у тебя размер перчаток? И какие цвета любишь?' });

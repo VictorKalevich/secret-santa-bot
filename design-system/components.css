@@ -289,10 +289,8 @@ select.ds-input {
 }
 .ds-ward-card__name--hidden { filter: blur(var(--ds-blur-hidden)); user-select: none; }
 
-/* ========== Письмо и подсветка изменений ========== */
+/* ========== Письмо ========== */
 .ds-letter { white-space: pre-wrap; word-wrap: break-word; line-height: var(--ds-leading-relaxed); }
-.ds-diff-add { background: var(--ds-color-diff-add); color: inherit; border-radius: var(--ds-radius-xs); padding: 0 var(--ds-space-px); }
-.ds-diff-del { color: var(--ds-color-diff-del); text-decoration: line-through; text-decoration-thickness: var(--ds-border-strike); }
 
 /* ========== Открытка письма (038) ==========
  * Рамка с узором и наклейкой, внутри — «бумага» с текстом. Цвета темы — токены --ds-postcard-<id>-*; тема задаёт

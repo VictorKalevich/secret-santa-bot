@@ -60,7 +60,7 @@ export default {
   'app.event.card.removed': 'Postcard removed',
   // Santa's name in chat hints
   'app.event.santa': 'Secret Santa',
-  // "Giftee"; in ward.changed the words ward.added and ward.removed are highlighted in place of {added} and {removed}
+  // "Giftee"
   'app.event.ward.noDrawTitle': 'The draw hasn’t happened yet',
   'app.event.ward.noDrawText': 'After the draw, your giftee’s name and letter will appear here. The bot will notify you.',
   'app.event.ward.lateTitle': 'You’ll be added soon',
@@ -69,9 +69,6 @@ export default {
   'app.event.ward.showName': '👀 Show name',
   'app.event.ward.noLetter': 'Your giftee hasn’t written anything yet. You can ask them in the chat — button below 👇',
   'app.event.ward.noLetterFinished': 'Your giftee never wrote a letter.',
-  'app.event.ward.changed': '✨ The letter has changed since you last viewed it: new text is {added}, removed text is {removed}.',
-  'app.event.ward.added': 'highlighted',
-  'app.event.ward.removed': 'struck through',
   'app.event.ward.santaFor': 'You’re the Secret Santa for',
   'app.event.ward.wasSantaFor': 'You were the Secret Santa for',
   'app.event.ward.letterTitle': 'Giftee’s letter',

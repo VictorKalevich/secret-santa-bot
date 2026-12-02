@@ -60,7 +60,7 @@ export default {
   'app.event.card.removed': 'Karte entfernt',
   // Santa's name in chat hints
   'app.event.santa': 'Wichtel',
-  // "Giftee"; in ward.changed the words ward.added and ward.removed with highlighting replace {added} and {removed}
+  // "Giftee"
   'app.event.ward.noDrawTitle': 'Die Auslosung hat noch nicht stattgefunden',
   'app.event.ward.noDrawText': 'Nach der Auslosung erscheinen hier der Name und der Wunschzettel deines Wichtelkinds. Der Bot schickt dir eine Benachrichtigung.',
   'app.event.ward.lateTitle': 'Du wirst bald aufgenommen',
@@ -69,9 +69,6 @@ export default {
   'app.event.ward.showName': '👀 Namen zeigen',
   'app.event.ward.noLetter': 'Dein Wichtelkind hat noch nichts geschrieben. Du kannst im Chat nachfragen – Button unten 👇',
   'app.event.ward.noLetterFinished': 'Dein Wichtelkind hat keinen Wunschzettel geschrieben.',
-  'app.event.ward.changed': '✨ Der Wunschzettel hat sich seit deinem letzten Besuch geändert: Neues ist {added}, Entferntes {removed}.',
-  'app.event.ward.added': 'markiert',
-  'app.event.ward.removed': 'durchgestrichen',
   'app.event.ward.santaFor': 'Du bist der Wichtel für',
   'app.event.ward.wasSantaFor': 'Du warst der Wichtel für',
   'app.event.ward.letterTitle': 'Wunschzettel deines Wichtelkinds',

@@ -357,19 +357,9 @@
     });
 
     const text = d.ward.wishlist || '';
-    let letter;
-    if (!text.trim()) {
-      letter = h('div', { class: 'ds-text-muted' }, t(finished() ? 'app.event.ward.noLetterFinished' : 'app.event.ward.noLetter'));
-    } else if (d.previous !== null && d.previous !== undefined) {
-      // «выделено» и «зачёркнуто» — элементы внутри фразы словаря: подстановки-метки заменяются ими, порядок — как в языке
-      const marks = { '\u0001': h('mark', { class: 'ds-diff-add' }, t('app.event.ward.added')), '\u0002': h('del', { class: 'ds-diff-del' }, t('app.event.ward.removed')) };
-      const notice = t('app.event.ward.changed', { added: '\u0001', removed: '\u0002' }).split(/([\u0001\u0002])/).map((s) => marks[s] || s);
-      letter = h('div', { class: 'ds-stack' },
-        h('div', { class: 'ds-notice ds-text-sm' }, notice),
-        postcard(d.ward.card, renderDiff(d.previous, text)));
-    } else {
-      letter = postcard(d.ward.card, h('div', { class: 'ds-letter' }, text));
-    }
+    const letter = text.trim()
+      ? postcard(d.ward.card, h('div', { class: 'ds-letter' }, text))
+      : h('div', { class: 'ds-text-muted' }, t(finished() ? 'app.event.ward.noLetterFinished' : 'app.event.ward.noLetter'));
 
     main.replaceChildren(...[
       finishedNotice(),

@@ -60,7 +60,7 @@ export default {
   'app.event.card.removed': 'Kartka usunięta',
   // Santa's name in chat hints
   'app.event.santa': 'Tajemniczy Mikołaj',
-  // "Giftee"; in ward.changed {added} and {removed} are replaced with ward.added and ward.removed, highlighted
+  // "Giftee"
   'app.event.ward.noDrawTitle': 'Losowanie jeszcze się nie odbyło',
   'app.event.ward.noDrawText': 'Po losowaniu pojawi się tu imię i list Twojego podopiecznego. Bot wyśle powiadomienie.',
   'app.event.ward.lateTitle': 'Wkrótce trafisz do losowania',
@@ -69,9 +69,6 @@ export default {
   'app.event.ward.showName': '👀 Pokaż imię',
   'app.event.ward.noLetter': 'Podopieczny jeszcze nic nie napisał. Możesz go zapytać na czacie — przycisk poniżej 👇',
   'app.event.ward.noLetterFinished': 'Podopieczny nie napisał listu.',
-  'app.event.ward.changed': '✨ List zmienił się od Twojej ostatniej wizyty: nowe — {added}, usunięte — {removed}.',
-  'app.event.ward.added': 'wyróżnione',
-  'app.event.ward.removed': 'przekreślone',
   'app.event.ward.santaFor': 'Jesteś Tajemniczym Mikołajem dla osoby',
   'app.event.ward.wasSantaFor': 'Byłeś(-aś) Tajemniczym Mikołajem dla osoby',
   'app.event.ward.letterTitle': 'List podopiecznego',

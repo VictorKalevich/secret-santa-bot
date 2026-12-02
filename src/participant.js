@@ -229,7 +229,6 @@ export async function wardView(ctx, ev) {
       card: wardMember.card,
       updated_at: wardMember.wishlist_updated_at,
     },
-    previous: prev === null || prev === wardMember.wishlist ? null : prev,
     first_view: prev === null,
   };
 }

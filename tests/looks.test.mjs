@@ -87,7 +87,7 @@ describe('открытка для письма (038, US2)', () => {
     assert.equal((await w.api(santa, 'ward.get', { event: E })).ward.card, 'night');
     await w.api(anya, 'wishlist.save', { event: E, text: 'Хочу книгу про горы и шарф' });
     const d = await w.api(santa, 'ward.get', { event: E });
-    assert.ok(d.previous);
+    assert.equal(d.ward.wishlist, 'Хочу книгу про горы и шарф');
     assert.equal(d.ward.card, 'night');
     assert.equal((await w.api(adm, 'admin.wishlist', { event: E, id: anya.id })).card, 'night');
   });

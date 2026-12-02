@@ -203,8 +203,10 @@ test('сквозной сценарий: эвенты, жеребьёвка, п�
     assert.match(note.params.text, /Семья 2026/);
     assert.ok(!note.params.text.includes(wardOfOwner.name));
     assert.ok(note.params.reply_markup.inline_keyboard[0][0].web_app.url.includes('event=' + ev.A));
+    // 072: Санта видит новое письмо как есть, прежний текст не приходит
     const d = await api(owner, 'ward.get', { event: ev.A });
-    assert.notEqual(d.previous, null);
+    assert.equal(d.ward.wishlist, 'Новое письмо: тёплые варежки. СЕКРЕТ-' + wardOfOwner.id);
+    assert.ok(!('previous' in d));
   });
 
   await t.test('003: переписка в эвенте', async () => {

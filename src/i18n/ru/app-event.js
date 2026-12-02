@@ -60,7 +60,7 @@ export default {
   'app.event.card.removed': 'Открытка убрана',
   // Имя Санты в подсказках переписки
   'app.event.santa': 'Тайный Санта',
-  // «Подопечный»; в ward.changed на месте {added} и {removed} встают слова ward.added и ward.removed с подсветкой
+  // «Подопечный»
   'app.event.ward.noDrawTitle': 'Жеребьёвка ещё не проведена',
   'app.event.ward.noDrawText': 'После жеребьёвки здесь появится имя и письмо твоего подопечного. Бот пришлёт уведомление.',
   'app.event.ward.lateTitle': 'Скоро тебя добавят',
@@ -69,9 +69,6 @@ export default {
   'app.event.ward.showName': '👀 Показать имя',
   'app.event.ward.noLetter': 'Подопечный пока ничего не написал. Можно спросить его в переписке — кнопка ниже 👇',
   'app.event.ward.noLetterFinished': 'Подопечный так и не написал письмо.',
-  'app.event.ward.changed': '✨ Письмо изменилось с твоего прошлого просмотра: новое {added}, удалённое {removed}.',
-  'app.event.ward.added': 'выделено',
-  'app.event.ward.removed': 'зачёркнуто',
   'app.event.ward.santaFor': 'Ты — Тайный Санта для',
   'app.event.ward.wasSantaFor': 'Ты был(а) Тайным Сантой для',
   'app.event.ward.letterTitle': 'Письмо подопечного',

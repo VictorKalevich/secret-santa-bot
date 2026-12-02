@@ -60,7 +60,7 @@ export default {
   'app.event.card.removed': '已移除贺卡',
   // Santa's name in chat hints
   'app.event.santa': '神秘圣诞老人',
-  // "Giftee"; in ward.changed, {added} and {removed} become the highlighted words ward.added and ward.removed
+  // "Giftee"
   'app.event.ward.noDrawTitle': '还没有抽签',
   'app.event.ward.noDrawText': '抽签后，这里会显示你的收礼人的名字和心愿信。机器人会通知你。',
   'app.event.ward.lateTitle': '你很快会被加入抽签',
@@ -69,9 +69,6 @@ export default {
   'app.event.ward.showName': '👀 显示名字',
   'app.event.ward.noLetter': '收礼人还什么都没写。可以在聊天中问问，按钮在下面 👇',
   'app.event.ward.noLetterFinished': '收礼人一直没写心愿信。',
-  'app.event.ward.changed': '✨ 自你上次查看后，心愿信有改动：新增的内容{added}显示，删除的内容{removed}显示。',
-  'app.event.ward.added': '高亮',
-  'app.event.ward.removed': '划线',
   'app.event.ward.santaFor': '你是这位的神秘圣诞老人：',
   'app.event.ward.wasSantaFor': '你曾是这位的神秘圣诞老人：',
   'app.event.ward.letterTitle': '收礼人的心愿信',

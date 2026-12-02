@@ -421,7 +421,8 @@ test('дизайн-система: токены, компонент печати
   assert.ok(/ds-notice--letter[^>]*>\s*<div class="ds-row ds-row--between"><strong>[^<]+<\/strong><div class="ds-stamp ds-stamp--inline"/.test(preview),
     'витрина: печать в строке плашки');
   assert.match(dsReadme, /`--inline`/);
-  assert.match(dsReadme, /Версия 1\.15\.0/);
+  const [major, minor] = /Версия (\d+)\.(\d+)\.\d+/.exec(dsReadme).slice(1).map(Number);
+  assert.ok(major > 1 || minor >= 15, 'версия дизайн-системы не ниже 1.15.0');
 });
 
 test('слово печати на каждом языке — одно слово заглавными', () => {

@@ -60,7 +60,7 @@ export default {
   'app.event.card.removed': 'Postal quitada',
   // Santa's name in chat hints
   'app.event.santa': 'Santa secreto',
-  // Giftee tab; in ward.changed, {added} and {removed} become ward.added and ward.removed with highlighting
+  // Giftee tab
   'app.event.ward.noDrawTitle': 'Todavía no se ha hecho el sorteo',
   'app.event.ward.noDrawText': 'Después del sorteo aquí aparecerán el nombre y la carta de tu destinatario. El bot te avisará.',
   'app.event.ward.lateTitle': 'Pronto te añadirán',
@@ -69,9 +69,6 @@ export default {
   'app.event.ward.showName': '👀 Mostrar nombre',
   'app.event.ward.noLetter': 'Tu destinatario todavía no ha escrito nada. Puedes preguntarle en el chat con el botón de abajo 👇',
   'app.event.ward.noLetterFinished': 'Tu destinatario no llegó a escribir su carta.',
-  'app.event.ward.changed': '✨ La carta cambió desde tu última visita: lo nuevo está {added} y lo eliminado, {removed}.',
-  'app.event.ward.added': 'resaltado',
-  'app.event.ward.removed': 'tachado',
   'app.event.ward.santaFor': 'Eres el Santa secreto de',
   'app.event.ward.wasSantaFor': 'Fuiste el Santa secreto de',
   'app.event.ward.letterTitle': 'Carta de tu destinatario',
