@@ -1396,7 +1396,8 @@ addEventListener('message', (e) => {
       await expect(page, 'отменённое касание', LETTER_FIELD, ['#main .ds-section-title', 'Письмо'], { cancel: true }, true);
       await expect(page, 'тап по кнопке «Сохранить»', LETTER_FIELD, ['#main .ds-btn', 'Сохранить'], {}, true);
       await expect(page, 'тап по самому полю', LETTER_FIELD, [LETTER_FIELD, ''], {}, true);
-      await expect(page, 'тап по подсказке карточки', LETTER_FIELD, ['#main .ds-hint', 'Письмо увидит'], {}, false);
+      // 071: подсказки над письмом нет — касание счётчика символов той же карточки
+      await expect(page, 'тап по счётчику карточки', LETTER_FIELD, ['#main .ds-counter', ''], {}, false);
     });
 
     // 063: «‹» — к «Моим событиям», ⚙️ — «Настройки» с «Профилем»

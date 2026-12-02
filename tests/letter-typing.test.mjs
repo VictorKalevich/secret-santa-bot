@@ -1,6 +1,7 @@
 // 069 (specs/069-letter-typing/, контракт — contracts/letter-typing.md): набираемая строка длинного письма видна.
 // autosize из склейки на поддельных узлах — сжатие поля на время замера не сдвигает прокрутку предков; правило
-// дизайн-системы «место под липкими плашкой и кнопкой черновика» и запись его высот — только редактором черновика.
+// дизайн-системы «место под липкой кнопкой черновика» и запись её высоты — только редактором черновика (071: плашка
+// статуса не липнет — места сверху нет).
 // Расписание черновика (DRAFT_GAP) — в poll-drafts.test.mjs; поведение в Chrome — letter-typing.ui.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -97,18 +98,19 @@ export function stickyCss(css, tok) {
   const rule = /:root:has\(\.ds-card--draft\)\s*\{([^}]*)\}/.exec(strip(css));
   if (!rule) return ['нет правила :root:has(.ds-card--draft)'];
   const prop = (name) => new RegExp(`${name}:\\s*([^;]+);`).exec(rule[1])?.[1] || '';
-  const top = prop('scroll-padding-top'), bottom = prop('scroll-padding-bottom');
-  if (!/var\(--ds-letter-sticky-top\)/.test(top)) found.push('scroll-padding-top — не по --ds-letter-sticky-top');
+  const bottom = prop('scroll-padding-bottom');
+  if (/scroll-padding-top\s*:/.test(rule[1])) found.push('scroll-padding-top — сверху ничего не липнет');
   if (!/var\(--ds-letter-sticky-bottom\)/.test(bottom) || !/var\(--ds-safe-bottom\)/.test(bottom)) {
     found.push('scroll-padding-bottom — не по --ds-letter-sticky-bottom и --ds-safe-bottom');
   }
-  for (const name of ['--ds-letter-sticky-top', '--ds-letter-sticky-bottom']) {
-    if (!new RegExp(`${name}:\\s*0px;`).test(strip(tok))) found.push(`токен ${name} не 0px по умолчанию`);
-  }
+  if (!/--ds-letter-sticky-bottom:\s*0px;/.test(strip(tok))) found.push('токен --ds-letter-sticky-bottom не 0px по умолчанию');
+  if (/--ds-letter-sticky-top/.test(strip(tok)) || /--ds-letter-sticky-top/.test(strip(css))) found.push('токен --ds-letter-sticky-top остался');
+  const notice = /\.ds-notice--letter\s*\{([^}]*)\}/.exec(strip(css));
+  if (notice && /position:\s*sticky/.test(notice[1])) found.push('плашка статуса черновика липнет');
   return found;
 }
 
-// Высоты пишет только редактор черновика: наблюдатель размеров плашки status и кнопки publish, отцепленный — без записи
+// Высоту пишет только редактор черновика: наблюдатель размеров кнопки publish, отцепленный — без записи
 export function stickyWrites(text) {
   const found = [];
   const all = text.split('\n');
@@ -119,27 +121,33 @@ export function stickyWrites(text) {
   });
   if (!ed) return [...found, [1, 'нет letterDraftEditor']];
   const body = ed.text;
-  if (!/setProperty\('--ds-letter-sticky-top', status\.offsetHeight \+ 'px'\)/.test(body)) found.push([ed.line, 'верх — не высота плашки status']);
+  if (/--ds-letter-sticky-top/.test(code(body))) found.push([ed.line, 'пишет высоту плашки — она не липнет']);
   if (!/setProperty\('--ds-letter-sticky-bottom', publish\.offsetHeight \+ 'px'\)/.test(body)) found.push([ed.line, 'низ — не высота кнопки publish']);
-  if (!/new ResizeObserver\(/.test(body) || !/\.observe\(status\)/.test(body) || !/\.observe\(publish\)/.test(body)) {
-    found.push([ed.line, 'высоты не следят за размерами status и publish (ResizeObserver)']);
+  if (!/new ResizeObserver\(/.test(body) || !/\.observe\(publish\)/.test(body)) {
+    found.push([ed.line, 'высота не следит за размером publish (ResizeObserver)']);
   }
-  if (!/if \(!status\.isConnected\) \{ \w+\.disconnect\(\); return; \}/.test(body)) found.push([ed.line, 'сменённый редактор пишет свои высоты']);
+  if (!/if \(!status\.isConnected\) \{ \w+\.disconnect\(\); return; \}/.test(body)) found.push([ed.line, 'сменённый редактор пишет свою высоту']);
   return found;
 }
 
-test('дизайн-система: пока черновик на экране, прокрутка оставляет место под плашку и кнопку', () => {
+test('дизайн-система: пока черновик на экране, прокрутка оставляет место под кнопку, плашка не липнет', () => {
   assert.deepEqual(stickyCss(components, tokens), []);
 });
 
-test('склейка: высоты плашки и кнопки пишет только редактор черновика по их размерам', () => {
+test('склейка: высоту кнопки пишет только редактор черновика по её размеру', () => {
   assert.deepEqual(stickyWrites(APP), [], report(stickyWrites(APP)));
 });
 
-test('от противного: правило без места снизу, токен с запасом и запись высот вне редактора находятся', () => {
-  const css = ':root:has(.ds-card--draft) { scroll-padding-top: calc(var(--ds-letter-sticky-top) + var(--ds-space-2)); }';
-  assert.deepEqual(stickyCss(css, ':root { --ds-letter-sticky-top: 90px; --ds-letter-sticky-bottom: 0px; }'),
-    ['scroll-padding-bottom — не по --ds-letter-sticky-bottom и --ds-safe-bottom', 'токен --ds-letter-sticky-top не 0px по умолчанию']);
+test('от противного: место сверху, липкая плашка, токен верха, запись высот вне редактора находятся', () => {
+  const css = lines(
+    ':root:has(.ds-card--draft) { scroll-padding-top: calc(var(--ds-letter-sticky-top) + var(--ds-space-2)); }',
+    '.ds-notice--letter { position: sticky; top: 0; }');
+  assert.deepEqual(stickyCss(css, ':root { --ds-letter-sticky-top: 90px; --ds-letter-sticky-bottom: 0px; }'), [
+    'scroll-padding-top — сверху ничего не липнет',
+    'scroll-padding-bottom — не по --ds-letter-sticky-bottom и --ds-safe-bottom',
+    'токен --ds-letter-sticky-top остался',
+    'плашка статуса черновика липнет',
+  ]);
   assert.deepEqual(stickyCss('.ds-card--draft { scroll-padding-top: 0; }', tokens), ['нет правила :root:has(.ds-card--draft)']);
   const bad = lines(
     '  function letterDraftEditor(m, markDirty) {',

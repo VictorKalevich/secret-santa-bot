@@ -3,7 +3,8 @@
 // тем же временем); новая публикация снимает признак, черновик и открытка — нет; запись прочтения — только той же пары
 // и не назад; организаторам признак не отдаётся. Приложение (по склейке): состояние печати — только stampState, печать —
 // только letterStamp, признак приложение лишь снимает после новой публикации. Дизайн-система: токены, компонент, витрина,
-// README; контраст слова и края печати на всех рамках открыток и фонах тем. Вид в Chrome — letter-stamp.ui.mjs.
+// README; контраст слова и края печати на всех рамках открыток и фонах тем. 071: без пояснений о видимости письма, кнопка
+// открытки над главной кнопкой, печать черновика — в строке плашки. Вид в Chrome — letter-stamp.ui.mjs.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -302,6 +303,60 @@ test('от противного: печать в обход и самодель�
   assert.deepEqual(stampRules(bad).map(([n]) => n), [7, 8]);
 });
 
+// 071: пояснений «Письмо увидит твой Санта…» и «Это письмо доступно твоему Санте.» нет; «Раскрасить письмо» — прямо над
+// главной кнопкой письма в обоих редакторах; в редакторе черновика печать — в строке заголовка плашки (letterStamp без
+// содержимого), письмо — без обёртки печати
+const REMOVED_KEYS = ['app.event.letter.hint', 'app.event.draft.seesLetter'];
+function layoutRules(lines) {
+  const found = [];
+  lines.map(code).forEach((l, i) => {
+    for (const k of REMOVED_KEYS) if (l.includes(`'${k}'`)) found.push([i + 1, `пояснение ${k} вернулось`]);
+  });
+  const part = (name) => {
+    const r = topBlock(lines, name);
+    return r ? { at: r[0] + 1, text: lines.slice(r[0], r[1] + 1).map(code).join('\n') } : { at: 1, text: '' };
+  };
+  const my = part('renderMy'), ed = part('letterDraftEditor');
+  if (!/ui\.card\(letter\.node, [^;]*, cardBtn, saveBtn\)\);/.test(my.text)) {
+    found.push([my.at, 'renderMy: «Раскрасить письмо» — не прямо над «Сохранить» внизу карточки']);
+  }
+  if (!/, card, publish\);/.test(ed.text)) found.push([ed.at, 'letterDraftEditor: «Раскрасить письмо» — не прямо над «Опубликовать»']);
+  const own = /const (\w+) = letterStamp\(\);/.exec(ed.text);
+  if (!own || !new RegExp(`'ds-row ds-row--between' \\}, title, ${own[1]}\\.node\\)`).test(ed.text)) {
+    found.push([ed.at, 'letterDraftEditor: печать — не в строке заголовка плашки']);
+  }
+  if (/letterStamp\(\w/.test(ed.text)) found.push([ed.at, 'letterDraftEditor: письмо в обёртке печати']);
+  return found;
+}
+
+test('071: без пояснений о видимости письма, кнопка открытки внизу, печать черновика — в строке плашки', () => {
+  assert.deepEqual(layoutRules(appLines).map(([n, why]) => `${where(n)}: ${why}`), []);
+  for (const lang of LANGUAGES) {
+    for (const k of REMOVED_KEYS) assert.ok(!(k in DICTIONARIES[lang].app), `${lang}: ${k}`);
+  }
+});
+
+test('от противного: пояснение, кнопка открытки сверху и печать вокруг письма черновика находятся', () => {
+  const bad = [
+    '  function renderMy() {',
+    "    nodes.push(ui.hint(t('app.event.letter.hint')));",
+    '    nodes.push(ui.card(cardBtn, letter.node, counter, saveBtn));',
+    '  }',
+    '  function letterDraftEditor(m, markDirty) {',
+    '    const letter = letterStamp(paper);',
+    "    const status = h('div', {}, title, detail);",
+    '    return h(\'div\', {}, status, card, letter.node, publish);',
+    '  }',
+  ];
+  assert.deepEqual(layoutRules(bad).map(([n, why]) => [n, why.split(':')[0]]), [
+    [2, 'пояснение app.event.letter.hint вернулось'],
+    [1, 'renderMy'],
+    [5, 'letterDraftEditor'],
+    [5, 'letterDraftEditor'],
+    [5, 'letterDraftEditor'],
+  ]);
+});
+
 // ---------- дизайн-система и контраст ----------
 
 const token = (name) => new RegExp(`--${name}:\\s*([^;]+);`).exec(tokens)?.[1].trim();
@@ -358,7 +413,15 @@ test('дизайн-система: токены, компонент печати
   assert.match(rule('.ds-stamped--on:has(.ds-postcard)'), /--ds-stamp-overlap/);
   assert.ok(preview.includes('ds-stamp ds-stamp--faded') && /ds-stamped--on">\s*<div class="ds-letter"/.test(preview), 'витрина: бледная и без открытки');
   assert.match(dsReadme, /\| Печать письма \| `ds-stamped`/);
-  assert.match(dsReadme, /Версия 1\.14\.0/);
+  // 071: печать в строке плашки черновика — в потоке, не сжимается; плашка не липнет
+  assert.match(rule('.ds-stamp--inline'), /position:\s*static/);
+  assert.match(rule('.ds-stamp--inline'), /flex:\s*none/);
+  assert.match(rule('.ds-stamp--inline'), /margin-block:\s*var\(--ds-stamp-room\)/, 'запас на наклон: углы не задевают пояснение');
+  assert.doesNotMatch(rule('.ds-notice--letter'), /sticky/);
+  assert.ok(/ds-notice--letter[^>]*>\s*<div class="ds-row ds-row--between"><strong>[^<]+<\/strong><div class="ds-stamp ds-stamp--inline"/.test(preview),
+    'витрина: печать в строке плашки');
+  assert.match(dsReadme, /`--inline`/);
+  assert.match(dsReadme, /Версия 1\.15\.0/);
 });
 
 test('слово печати на каждом языке — одно слово заглавными', () => {

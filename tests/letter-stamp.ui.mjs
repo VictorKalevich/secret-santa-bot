@@ -4,7 +4,10 @@
 // нажатие проходит сквозь неё; слово каждого из 11 языков — одной строкой в ширине письма. Поведение: правка — бледная с
 // подписью, вернули текст — яркая; «Сохранить» и «Опубликовать изменения» — печати нет до нового открытия Сантой;
 // черновик изменений после повторного входа — бледная, подпись в плашке; событие завершено — яркая.
-// Снимки печати для глаз — test-results/070-*.png.
+// 071 (specs/071-letter-editor-layout/): письмо без черновиков — над письмом ничего, «Раскрасить письмо» прямо над
+// «Сохранить»; редактор черновика — печать в строке плашки на высоте «Опубликовано» / «Черновик изменений» (11 языков ×
+// 320 px: в плашке, не на заголовке и пояснении, одной строкой), обёртки печати вокруг письма нет, пояснения «доступно
+// Санте» нет, плашка при прокрутке уходит вверх. Снимки печати для глаз — test-results/070-*.png, 071-*.png.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
@@ -91,7 +94,7 @@ async function openAnya(t, browser, z, { dark = false, width = 320 } = {}) {
     await page.goto(`https://w.test/app?event=${z.event}&visit=${++visit}#tgWebAppData=` + encodeURIComponent(initData(z.anya)));
     // После жеребьёвки при непустом письме открывается «Подопечный»; первая вкладка — «Письмо»
     await page.locator('#tabs .ds-tab').first().click();
-    await page.locator('.ds-stamped').waitFor();
+    await page.locator('.ds-stamp').waitFor({ state: 'attached' });
     await sleep(50); // requestAnimationFrame(update) редактора
   };
   await open();
@@ -136,7 +139,62 @@ function measure(page) {
   });
 }
 
+// 071: печать в строке плашки черновика, заголовок и пояснение (у пояснения — строки текста, не блок)
+function measureInline(page) {
+  return page.evaluate(() => {
+    const box = (r) => r && { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+    const notice = document.querySelector('.ds-notice--letter');
+    const stamp = notice.querySelector('.ds-stamp');
+    const title = notice.querySelector('strong');
+    const word = stamp.querySelector('.ds-stamp__word');
+    const cs = getComputedStyle(stamp);
+    const r = stamp.getBoundingClientRect();
+    const hit = stamp.hidden ? null : document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+    const lines = [...notice.querySelectorAll('.ds-hint')].filter((e) => !e.hidden && e.textContent).flatMap((e) => {
+      const range = document.createRange();
+      range.selectNodeContents(e);
+      return [...range.getClientRects()].map(box);
+    });
+    return {
+      hidden: stamp.hidden || cs.display === 'none',
+      inline: stamp.classList.contains('ds-stamp--inline'),
+      wrapped: document.querySelectorAll('.ds-stamped').length,
+      stamps: document.querySelectorAll('.ds-stamp').length,
+      lang: document.documentElement.lang,
+      faded: stamp.classList.contains('ds-stamp--faded'),
+      opacity: Number(cs.opacity),
+      stamp: box(r), title: box(title.getBoundingClientRect()), notice: box(notice.getBoundingClientRect()), lines,
+      titleText: title.textContent, position: getComputedStyle(notice).position,
+      height: stamp.offsetHeight, size: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ds-size-stamp')),
+      word: word.textContent, wordOver: word.scrollWidth > word.clientWidth + 0.5,
+      bg: cs.backgroundColor, color: cs.color, label: stamp.getAttribute('aria-label'),
+      passes: hit !== null && !stamp.contains(hit),
+      text: notice.textContent,
+    };
+  });
+}
+
 const meets = (a, b) => !!a && !!b && a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+
+// Печать в плашке черновика — на высоте заголовка, справа от него, внутри плашки, одной строкой, ничего не закрывает
+function assertInline(m, what) {
+  assert.equal(m.hidden, false, `${what}: печать видна`);
+  assert.ok(m.inline, `${what}: печать в строке плашки`);
+  assert.equal(m.stamps, 1, `${what}: одна печать`);
+  assert.equal(m.wrapped, 0, `${what}: письмо без обёртки печати`);
+  assert.equal(m.bg, 'rgb(255, 250, 240)', `${what}: бумага печати`);
+  assert.equal(m.color, 'rgb(142, 27, 22)', `${what}: чернила печати`);
+  assert.equal(m.height, m.size, `${what}: слово в одну строку (высота ${m.height})`);
+  assert.equal(m.wordOver, false, `${what}: слово «${m.word}» помещается`);
+  const mid = (b) => (b.top + b.bottom) / 2;
+  assert.ok(Math.abs(mid(m.stamp) - mid(m.title)) <= 1, `${what}: на высоте заголовка (${mid(m.stamp)} и ${mid(m.title)})`);
+  assert.ok(m.stamp.left >= m.title.right - 0.5, `${what}: справа от заголовка`);
+  assert.ok(m.stamp.left >= m.notice.left - 0.5 && m.stamp.right <= m.notice.right + 0.5
+    && m.stamp.top >= m.notice.top - 0.5 && m.stamp.bottom <= m.notice.bottom + 0.5,
+  `${what}: внутри плашки ${JSON.stringify([m.stamp, m.notice])}`);
+  for (const l of m.lines) assert.ok(!meets(m.stamp, l), `${what}: пояснение открыто ${JSON.stringify([m.stamp, l])}`);
+  assert.ok(m.passes, `${what}: нажатие проходит сквозь печать`);
+}
 
 // Яркая печать стоит на своём месте и ничего не закрывает
 function assertPlaced(m, what) {
@@ -159,6 +217,7 @@ function assertPlaced(m, what) {
 }
 
 const shot = (page, name) => page.locator('.ds-stamped').screenshot({ path: fileURLToPath(new URL(`070-${name}.png`, OUT)) });
+const shotNotice = (page, name) => page.locator('.ds-notice--letter').screenshot({ path: fileURLToPath(new URL(`071-${name}.png`, OUT)) });
 
 test('070: печать на 15 открытках и без открытки, светлая и тёмная тема, 320 px', async (t) => {
   const browser = await launch(t);
@@ -212,6 +271,14 @@ test('070: правка — бледная с подписью, вернули �
   const p = await openAnya(t, browser, z);
   const field = p.page.locator('textarea.ds-input--letter');
   assert.equal((await measure(p.page)).faded, false);
+  // 071: над письмом в карточке ничего нет, «Раскрасить письмо» — прямо над «Сохранить», последней
+  const layout = await p.page.evaluate((labels) => {
+    const kids = [...document.querySelector('.ds-stamped').parentElement.children];
+    const btn = (text) => kids.findIndex((e) => e.tagName === 'BUTTON' && e.textContent === text);
+    return { first: kids[0].classList.contains('ds-stamped'), card: btn(labels[0]), save: btn(labels[1]), last: kids.length - 1 };
+  }, [ru['app.event.card.button'], ru['app.core.save']]);
+  assert.ok(layout.first, 'письмо — первым в карточке');
+  assert.deepEqual([layout.card, layout.save], [layout.last - 1, layout.last], JSON.stringify(layout));
   await field.focus();
   await p.page.keyboard.press('End');
   await p.page.keyboard.press('Control+End');
@@ -241,28 +308,87 @@ test('070: правка — бледная с подписью, вернули �
   assert.deepEqual(p.errors, []);
 });
 
-test('070: черновики — черновик изменений бледная и подпись в плашке, «Опубликовать изменения» — без печати', async (t) => {
+test('070, 071: черновики — печать в строке плашки: бледная у черновика изменений, «Опубликовать изменения» — без печати', async (t) => {
   const browser = await launch(t);
   const z = await stampWorld({ drafts: true });
   const ru = DICTIONARIES.ru.app;
   await z.draft(LETTER + '\nИ носки.');
   const p = await openAnya(t, browser, z);
-  let m = await measure(p.page);
-  assertPlaced(m, 'черновик изменений');
-  assert.ok(m.faded, 'бледная');
-  assert.ok(m.notice.includes(ru['app.event.letter.readPrevious']), `плашка: ${m.notice}`);
-  assert.ok(!m.notice.includes(ru['app.event.draft.seesPrevious']));
-  await shot(p.page, 'draft-faded');
+  let m = await measureInline(p.page);
+  assertInline(m, 'черновик изменений');
+  assert.equal(m.titleText, ru['app.event.draft.changes']);
+  assert.ok(m.faded && m.opacity < 1, 'бледная');
+  assert.equal(m.label, ru['app.event.letter.readPrevious']);
+  assert.ok(m.text.includes(ru['app.event.letter.readPrevious']), `плашка: ${m.text}`);
+  assert.ok(!m.text.includes(ru['app.event.draft.seesPrevious']));
+  await shotNotice(p.page, 'draft-faded');
+  // «Раскрасить письмо» — прямо над «Опубликовать изменения», последней
+  const order = await p.page.evaluate((label) => {
+    const publish = document.querySelector('.ds-btn--letter-publish');
+    return [publish.previousElementSibling?.textContent === label, publish.nextElementSibling === null];
+  }, ru['app.event.card.button']);
+  assert.deepEqual(order, [true, true], 'кнопка открытки над публикацией');
   await p.page.locator('.ds-btn--letter-publish').click();
   await p.page.waitForFunction(() => document.querySelector('.ds-stamp').hidden);
-  m = await measure(p.page);
-  assert.ok(m.hidden && !m.on, 'после публикации изменений — печати нет');
-  assert.ok(m.notice.includes(ru['app.event.draft.seesLetter']), `плашка: ${m.notice}`);
+  m = await measureInline(p.page);
+  assert.ok(m.hidden, 'после публикации изменений — печати нет');
+  assert.equal(m.titleText, ru['app.event.draft.published']);
+  assert.deepEqual(m.lines, [], `пояснения «доступно Санте» нет: ${m.text}`);
   assert.equal(await z.isRead(), false);
-  // Публикация без изменений печать не снимает: Санта открыл, черновик вернули к письму и опубликовали
+  // Санта открыл опубликованное — «✅ Опубликовано» и яркая печать в одной строке, пояснения нет
   await z.santaOpens();
   await p.open();
-  assert.equal((await measure(p.page)).faded, false);
+  m = await measureInline(p.page);
+  assertInline(m, 'опубликовано, прочитано');
+  assert.equal(m.titleText, ru['app.event.draft.published']);
+  assert.ok(!m.faded && m.opacity === 1, 'яркая');
+  assert.equal(m.label, ru['app.event.letter.stampRead']);
+  assert.deepEqual(m.lines, []);
+  await shotNotice(p.page, 'published-read');
+  assert.deepEqual(p.errors, []);
+});
+
+test('071: печать в плашке на 11 языках × 320 px — «Опубликовано» и «Черновик изменений», светлая и тёмная тема', async (t) => {
+  const browser = await launch(t);
+  const z = await stampWorld({ drafts: true });
+  for (const dark of [false, true]) {
+    const p = await openAnya(t, browser, z, { dark });
+    for (const lang of LANGUAGES) {
+      const app = DICTIONARIES[lang].app;
+      await z.w.api(z.anya, 'lang.set', { lang });
+      for (const [key, faded] of [['app.event.draft.published', false], ['app.event.draft.changes', true]]) {
+        if (faded) await z.draft(LETTER + '\nИ носки.'); else await z.draft(LETTER);
+        await p.open();
+        const m = await measureInline(p.page);
+        const what = `${lang}, ${key.slice(16)}${dark ? ' (тёмная)' : ''}`;
+        assert.equal(m.lang, lang, what);
+        assert.equal(m.titleText, app[key], what);
+        assert.equal(m.word, app['app.event.letter.stamp'], what);
+        assert.equal(m.faded, faded, what);
+        assertInline(m, what);
+        if (!dark) await shotNotice(p.page, `${lang}-${faded ? 'faded' : 'read'}`);
+      }
+    }
+    await z.w.api(z.anya, 'lang.set', { lang: 'ru' });
+    assert.deepEqual(p.errors, []);
+  }
+});
+
+test('071: плашка черновика не липнет — при прокрутке уходит вверх вместе с письмом', async (t) => {
+  const browser = await launch(t);
+  const z = await stampWorld({ drafts: true });
+  const long = Array.from({ length: 40 }, (_, i) => `Строка ${i + 1}: шарф, варежки и книга`).join('\n');
+  await z.publish(long);
+  await z.santaOpens();
+  const p = await openAnya(t, browser, z);
+  const before = await measureInline(p.page);
+  assertInline(before, 'длинное письмо до прокрутки');
+  assert.notEqual(before.position, 'sticky');
+  await p.page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await sleep(50);
+  const after = await measureInline(p.page);
+  assert.ok(after.notice.bottom <= 0, `плашка ушла вверх: низ ${after.notice.bottom}`);
+  assert.ok(await p.page.evaluate(() => scrollY > 500), 'страница прокручена');
   assert.deepEqual(p.errors, []);
 });
 

@@ -33,7 +33,6 @@ export default {
   'app.event.letter.readPrevious': "Babbo Natale vede la versione precedente e l'ha già letta.",
   'app.event.letter.saved': "✅ Letterina salvata",
   'app.event.letter.savedSanta': "✅ Salvata. Se Babbo Natale ha le notifiche attive, lo saprà tra qualche minuto",
-  'app.event.letter.hint': "La letterina la vedrà il tuo Babbo Natale. Il proprietario e gli amministratori possono aprirla, ma ogni apertura viene registrata. Puoi modificarla finché l'evento è in corso. Fino a {max} caratteri: quanti ne stanno in un messaggio di Telegram.",
   // Letter draft (041, 058): state, who sees what, buttons, save errors
   'app.event.draft.label': "Testo della letterina",
   'app.event.draft.changes': "📝 Bozza delle modifiche",
@@ -41,7 +40,6 @@ export default {
   'app.event.draft.published': "✅ Pubblicata",
   'app.event.draft.empty': "La letterina è ancora vuota",
   'app.event.draft.seesPrevious': "Babbo Natale vede la versione precedente.",
-  'app.event.draft.seesLetter': "Questa letterina è visibile al tuo Babbo Natale.",
   'app.event.draft.seesNothing': "Babbo Natale non vede ancora la letterina.",
   'app.event.draft.saving': "Salvataggio…",
   'app.event.draft.preview': "Vedi la versione pubblicata",

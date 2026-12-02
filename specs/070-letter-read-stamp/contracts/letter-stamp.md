@@ -1,5 +1,9 @@
 # Контракт 070: печать «Прочитано»
 
+> 071 ([specs/071-letter-editor-layout/](../../071-letter-editor-layout/spec.md)): в редакторе черновиков печать стоит в
+> строке заголовка плашки справа (`letterStamp()` без содержимого → `ds-stamp--inline`), письмо — без обёртки
+> `ds-stamped`; плашка не липнет; пояснения `app.event.draft.seesLetter` нет. Дизайн-система — 1.15.0.
+
 ## API
 
 ### `event.get`

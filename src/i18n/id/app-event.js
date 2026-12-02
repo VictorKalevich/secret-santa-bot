@@ -33,7 +33,6 @@ export default {
   'app.event.letter.readPrevious': 'Santa melihat versi sebelumnya dan sudah membacanya.',
   'app.event.letter.saved': '✅ Surat tersimpan',
   'app.event.letter.savedSanta': '✅ Tersimpan. Jika notifikasi Santa aktif, dia akan tahu dalam beberapa menit',
-  'app.event.letter.hint': 'Suratmu akan dibaca Santa-mu. Pemilik dan admin bisa membukanya, dan itu tercatat di log. Surat bisa diubah selama acara berlangsung. Maksimal {max} karakter — sebanyak yang muat dalam satu pesan Telegram.',
   // Letter draft: state, who sees what, buttons, saving errors
   'app.event.draft.label': 'Teks surat',
   'app.event.draft.changes': '📝 Draf perubahan',
@@ -41,7 +40,6 @@ export default {
   'app.event.draft.published': '✅ Diterbitkan',
   'app.event.draft.empty': 'Surat masih kosong',
   'app.event.draft.seesPrevious': 'Santa melihat versi sebelumnya.',
-  'app.event.draft.seesLetter': 'Surat ini bisa dibaca Santa-mu.',
   'app.event.draft.seesNothing': 'Santa belum bisa melihat surat.',
   'app.event.draft.saving': 'Menyimpan…',
   'app.event.draft.preview': 'Lihat yang diterbitkan',

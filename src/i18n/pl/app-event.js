@@ -33,7 +33,6 @@ export default {
   'app.event.letter.readPrevious': 'Mikołaj widzi poprzednią wersję i już ją przeczytał.',
   'app.event.letter.saved': '✅ List zapisany',
   'app.event.letter.savedSanta': '✅ Zapisano. Jeśli Mikołaj ma włączone powiadomienia, dowie się o tym w ciągu kilku minut',
-  'app.event.letter.hint': 'List zobaczy Twój Mikołaj. Właściciel i administratorzy mogą go otworzyć — z wpisem w dzienniku. Możesz go zmieniać, dopóki wydarzenie trwa. Do {max} znaków — tyle mieści się w jednej wiadomości Telegrama.',
   // Letter draft (041, 058): state, who sees what, buttons, save errors
   'app.event.draft.label': 'Treść listu',
   'app.event.draft.changes': '📝 Szkic zmian',
@@ -41,7 +40,6 @@ export default {
   'app.event.draft.published': '✅ Opublikowano',
   'app.event.draft.empty': 'List jest jeszcze pusty',
   'app.event.draft.seesPrevious': 'Mikołaj widzi poprzednią wersję.',
-  'app.event.draft.seesLetter': 'Ten list jest dostępny dla Twojego Mikołaja.',
   'app.event.draft.seesNothing': 'Mikołaj jeszcze nie widzi listu.',
   'app.event.draft.saving': 'Zapisywanie…',
   'app.event.draft.preview': 'Zobacz opublikowany',

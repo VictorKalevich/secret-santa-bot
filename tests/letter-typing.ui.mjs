@@ -1,7 +1,8 @@
 // node --test tests/letter-typing.ui.mjs (Chrome или CHROME_PATH); Worker и D1 из локального тестового мира.
 // 069 (specs/069-letter-typing/): длинное письмо в узком окне ПК (как Telegram Desktop — WebView на Chromium). Строка с
-// курсором после каждого нажатия — между низом липкой плашки «Черновик» и верхом липкой кнопки «Опубликовать письмо»;
-// подстройка высоты поля без набора не двигает прокрутку (черновик и прежний редактор); черновик — через 5 с после правки.
+// курсором после каждого нажатия — между верхом окна и верхом липкой кнопки «Опубликовать письмо» (071: плашка статуса не
+// липнет — уходит вверх вместе с письмом); подстройка высоты поля без набора не двигает прокрутку (черновик и прежний
+// редактор); черновик — через 5 с после правки.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
@@ -52,6 +53,9 @@ async function openLetter(t, browser, { w, owner, event }) {
   await page.goto(`https://w.test/app?event=${event}#tgWebAppData=` + encodeURIComponent(initData(owner)));
   const field = page.locator('textarea.ds-input--letter');
   await field.waitFor();
+  // Высоту липкой кнопки редактор черновика пишет после первой отрисовки (ResizeObserver) — до неё человек не печатает
+  await page.waitForFunction(() => !document.querySelector('.ds-card--draft')
+    || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ds-letter-sticky-bottom')) > 0);
   return { page, field, errors, count: (action) => requests.filter((r) => r === action).length };
 }
 
@@ -73,9 +77,11 @@ function caretLine(page) {
     const top = ta.getBoundingClientRect().top + mark.offsetTop - ta.scrollTop;
     mirror.remove();
     const bottom = top + parseFloat(cs.lineHeight);
-    const above = document.querySelector('.ds-notice--letter')?.getBoundingClientRect().bottom ?? 0;
+    const above = 0;
     const below = document.querySelector('.ds-btn--letter-publish')?.getBoundingClientRect().top ?? innerHeight;
-    return { top: Math.round(top), bottom: Math.round(bottom), above: Math.round(above), below: Math.round(below), visible: top >= above - 0.5 && bottom <= below + 0.5 };
+    const notice = document.querySelector('.ds-notice--letter')?.getBoundingClientRect().bottom ?? 0;
+    return { top: Math.round(top), bottom: Math.round(bottom), above, below: Math.round(below), notice: Math.round(notice),
+      visible: top >= above - 0.5 && bottom <= below + 0.5 };
   });
 }
 
@@ -101,6 +107,8 @@ test('069: длинное письмо в узком окне — строка �
     if (key === 'Enter') await p.page.keyboard.press(key); else await p.page.keyboard.type(key);
     await check(`конец письма, «${key}»`);
   }
+  const end = await caretLine(p.page);
+  assert.ok(end.notice <= 0, `плашка статуса ушла вверх вместе с письмом, а не прилипла: низ ${end.notice}`);
   // В середине: курсор выше видимой части (страница внизу) и ниже (страница вверху)
   for (const [where, scroll, at] of [['выше окна', 1e6, 700], ['ниже окна', 0, 2000], ['середина, перенос', 1e6, 1200]]) {
     await p.page.evaluate((y) => scrollTo(0, y), scroll);

@@ -33,7 +33,6 @@ export default {
   'app.event.letter.readPrevious': 'Tu Santa ve la versión anterior y ya la leyó.',
   'app.event.letter.saved': '✅ Carta guardada',
   'app.event.letter.savedSanta': '✅ Guardado. Si tu Santa tiene los avisos activados, se enterará en unos minutos',
-  'app.event.letter.hint': 'Tu carta la verá tu Santa. El propietario y los administradores pueden abrirla, y eso queda en el registro. Puedes cambiarla mientras el evento esté en curso. Hasta {max} caracteres: lo que cabe en un mensaje de Telegram.',
   // Letter draft: state, who sees what, buttons, save errors
   'app.event.draft.label': 'Texto de la carta',
   'app.event.draft.changes': '📝 Borrador de cambios',
@@ -41,7 +40,6 @@ export default {
   'app.event.draft.published': '✅ Publicada',
   'app.event.draft.empty': 'La carta todavía está vacía',
   'app.event.draft.seesPrevious': 'Tu Santa ve la versión anterior.',
-  'app.event.draft.seesLetter': 'Tu Santa puede ver esta carta.',
   'app.event.draft.seesNothing': 'Tu Santa todavía no ve la carta.',
   'app.event.draft.saving': 'Guardando…',
   'app.event.draft.preview': 'Ver la versión publicada',

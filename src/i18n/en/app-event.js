@@ -33,7 +33,6 @@ export default {
   'app.event.letter.readPrevious': 'Santa sees the previous version and has read it.',
   'app.event.letter.saved': '✅ Letter saved',
   'app.event.letter.savedSanta': '✅ Saved. If your Santa has notifications on, they’ll know in a few minutes',
-  'app.event.letter.hint': 'Your Santa will see the letter. The owner and admins can open it, and that goes into the log. You can edit it while the event is ongoing. Up to {max} characters — that’s what fits in one Telegram message.',
   // Letter draft (041, 058): state, who sees what, buttons, save errors
   'app.event.draft.label': 'Letter text',
   'app.event.draft.changes': '📝 Draft of changes',
@@ -41,7 +40,6 @@ export default {
   'app.event.draft.published': '✅ Published',
   'app.event.draft.empty': 'The letter is empty for now',
   'app.event.draft.seesPrevious': 'Santa sees the previous version.',
-  'app.event.draft.seesLetter': 'Your Santa can see this letter.',
   'app.event.draft.seesNothing': 'Santa can’t see the letter yet.',
   'app.event.draft.saving': 'Saving…',
   'app.event.draft.preview': 'View published',

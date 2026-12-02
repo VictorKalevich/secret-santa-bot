@@ -365,10 +365,18 @@
         <div class="ds-letter">Письмо без открытки — печать целиком над ним.</div>
         <div class="ds-stamp" role="img" aria-label="Санта прочитал это письмо"><span class="ds-stamp__word">已读</span></div>
       </div>
+      <div class="ds-notice ds-notice--letter" role="status">
+        <div class="ds-row ds-row--between"><strong>✅ Опубликовано</strong><div class="ds-stamp ds-stamp--inline" role="img" aria-label="Санта прочитал это письмо"><span class="ds-stamp__word">ПРОЧИТАНО</span></div></div>
+      </div>
+      <div class="ds-notice ds-notice--letter" role="status">
+        <div class="ds-row ds-row--between"><strong>📝 Черновик изменений</strong><div class="ds-stamp ds-stamp--inline ds-stamp--faded" role="img" aria-label="Санте видна предыдущая версия — он её прочитал."><span class="ds-stamp__word">ПРОЧИТАНО</span></div></div>
+        <div class="ds-hint">Санте видна предыдущая версия — он её прочитал.</div>
+      </div>
       <div class="ds-hint">Обёртка письма <code>ds-stamped</code> (<code>--on</code> — полоса под печать) и печать
         <code>ds-stamp</code> (<code>__word</code>, <code>--faded</code> — Санта видел прежнюю версию) последним узлом: на
         открытке заходит на рамку, но не на бумагу, без открытки — над письмом; левее наклейки, нажатия проходят насквозь.
-        Цвета печати одни в светлой и тёмной теме.</div>
+        Цвета печати одни в светлой и тёмной теме. В редакторе черновика (071) печать <code>ds-stamp--inline</code> — в
+        строке плашки справа от «Опубликовано».</div>
     </div>
 
     <!-- Всплывающие -->

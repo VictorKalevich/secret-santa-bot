@@ -33,7 +33,6 @@ export default {
   'app.event.letter.readPrevious': 'Dein Wichtel sieht die vorherige Fassung und hat sie gelesen.',
   'app.event.letter.saved': '✅ Wunschzettel gespeichert',
   'app.event.letter.savedSanta': '✅ Gespeichert. Hat dein Wichtel Benachrichtigungen an, erfährt er es in ein paar Minuten',
-  'app.event.letter.hint': 'Deinen Wunschzettel sieht dein Wichtel. Der Inhaber und die Admins können ihn öffnen – mit Eintrag im Protokoll. Ändern kannst du ihn, solange die Runde läuft. Bis zu {max} Zeichen – so viel passt in eine Telegram-Nachricht.',
   // Wish list draft (041, 058): state, who sees what, buttons, save errors
   'app.event.draft.label': 'Text des Wunschzettels',
   'app.event.draft.changes': '📝 Entwurf mit Änderungen',
@@ -41,7 +40,6 @@ export default {
   'app.event.draft.published': '✅ Veröffentlicht',
   'app.event.draft.empty': 'Der Wunschzettel ist noch leer',
   'app.event.draft.seesPrevious': 'Dein Wichtel sieht die vorherige Fassung.',
-  'app.event.draft.seesLetter': 'Dein Wichtel kann diesen Wunschzettel sehen.',
   'app.event.draft.seesNothing': 'Dein Wichtel sieht den Wunschzettel noch nicht.',
   'app.event.draft.saving': 'Wird gespeichert…',
   'app.event.draft.preview': 'Veröffentlichte Fassung ansehen',

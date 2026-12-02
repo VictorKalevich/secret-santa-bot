@@ -33,7 +33,6 @@ export default {
   'app.event.letter.readPrevious': 'Санте видна предыдущая версия — он её прочитал.',
   'app.event.letter.saved': '✅ Письмо сохранено',
   'app.event.letter.savedSanta': '✅ Сохранено. Если у Санты включены уведомления, он узнает об этом через несколько минут',
-  'app.event.letter.hint': 'Письмо увидит твой Санта. Владелец и администраторы могут открыть его с записью в журнал. Менять можно, пока событие идёт. До {max} символов — столько помещается в одно сообщение Telegram.',
   // Черновик письма (041, 058): состояние, кто что видит, кнопки, ошибки сохранения
   'app.event.draft.label': 'Текст письма',
   'app.event.draft.changes': '📝 Черновик изменений',
@@ -41,7 +40,6 @@ export default {
   'app.event.draft.published': '✅ Опубликовано',
   'app.event.draft.empty': 'Письмо пока пустое',
   'app.event.draft.seesPrevious': 'Санте видна предыдущая версия.',
-  'app.event.draft.seesLetter': 'Это письмо доступно твоему Санте.',
   'app.event.draft.seesNothing': 'Санта пока не видит письмо.',
   'app.event.draft.saving': 'Сохраняем…',
   'app.event.draft.preview': 'Посмотреть опубликованное',

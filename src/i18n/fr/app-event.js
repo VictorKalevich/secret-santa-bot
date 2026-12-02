@@ -33,7 +33,6 @@ export default {
   'app.event.letter.readPrevious': "Ton Père Noël voit la version précédente et l'a lue.",
   'app.event.letter.saved': "✅ Lettre enregistrée",
   'app.event.letter.savedSanta': "✅ Enregistré. Si ton Père Noël a activé les notifications, il sera prévenu d'ici quelques minutes",
-  'app.event.letter.hint': "Ton Père Noël verra ta lettre. Le propriétaire et les administrateurs peuvent l'ouvrir, avec une trace dans le journal. Tu peux la modifier tant que l'événement est en cours. Jusqu'à {max} caractères — la taille d'un message Telegram.",
   // Letter draft (041, 058): state, who sees what, buttons, save errors
   'app.event.draft.label': "Texte de la lettre",
   'app.event.draft.changes': "📝 Brouillon des modifications",
@@ -41,7 +40,6 @@ export default {
   'app.event.draft.published': "✅ Publiée",
   'app.event.draft.empty': "La lettre est encore vide",
   'app.event.draft.seesPrevious': "Ton Père Noël voit la version précédente.",
-  'app.event.draft.seesLetter': "Ton Père Noël a accès à cette lettre.",
   'app.event.draft.seesNothing': "Ton Père Noël ne voit pas encore la lettre.",
   'app.event.draft.saving': "Enregistrement…",
   'app.event.draft.preview': "Voir la version publiée",

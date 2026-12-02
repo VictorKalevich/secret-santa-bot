@@ -112,13 +112,12 @@
 .ds-card { background: var(--ds-color-surface); border-radius: var(--ds-radius-lg); padding: var(--ds-space-4); margin-bottom: var(--ds-space-3); }
 .ds-card--flush { padding: 0; overflow: hidden; }
 
-/* В редакторе верхнюю кромку занимает статус письма. */
+/* В редакторе черновика вкладки не липнут (041); плашка статуса тоже не липнет (071). */
 .ds-root:has(.ds-card--draft) .ds-tabs { position: relative; }
 .ds-btn--letter-publish { position: sticky; bottom: var(--ds-safe-bottom); }
-/* Курсор при наборе и любая прокрутка «показать» не уходят под липкие плашку статуса и кнопку публикации черновика
- * (069): браузер прокручивает до края окна, а там они. Высоты — токены, их пишет редактор черновика. */
+/* Курсор при наборе и любая прокрутка «показать» не уходят под липкую кнопку публикации черновика (069): браузер
+ * прокручивает до края окна, а там она. Высота — токен, его пишет редактор черновика. */
 :root:has(.ds-card--draft) {
-  scroll-padding-top: calc(var(--ds-letter-sticky-top) + var(--ds-space-2));
   scroll-padding-bottom: calc(var(--ds-letter-sticky-bottom) + var(--ds-safe-bottom) + var(--ds-space-2));
 }
 
@@ -341,8 +340,10 @@ select.ds-input {
  * Санта видел нынешнюю публикацию письма. Обёртка письма (открытки или письма без неё) ds-stamped, пока печать видна
  * (--on), оставляет сверху полосу; печать — у правого края, левее наклейки открытки. На открытке печать заходит на
  * рамку не глубже --ds-stamp-overlap и с наклоном до бумаги не доходит; без открытки — целиком над письмом. Нажатия
- * проходят сквозь печать; она — последний узел обёртки (поверх письма без z-index, под липкими плашками). --faded — Санта
- * видел прежнюю версию, на экране правки. */
+ * проходят сквозь печать; она — последний узел обёртки (поверх письма без z-index, под липкой кнопкой). --faded — Санта
+ * видел прежнюю версию, на экране правки. --inline (071) — печать в строке плашки черновика рядом с «Опубликовано»: в потоке,
+ * не сжимается (длинный заголовок переносится, печать — одной строкой справа), сверху и снизу — запас на наклон, чтобы
+ * углы не задевали пояснение под строкой. */
 .ds-stamped { position: relative; }
 .ds-stamped--on { padding-top: calc(2 * var(--ds-stamp-room) + var(--ds-size-stamp)); }
 .ds-stamped--on:has(.ds-postcard) { padding-top: calc(var(--ds-stamp-room) + var(--ds-size-stamp) - var(--ds-stamp-overlap)); }
@@ -358,6 +359,7 @@ select.ds-input {
   line-height: 1; white-space: nowrap;
 }
 .ds-stamp--faded { opacity: var(--ds-opacity-stamp-faded); }
+.ds-stamp--inline { position: static; flex: none; margin-block: var(--ds-stamp-room); }
 
 /* ========== Выбор из плиток (038) ==========
  * Сетка кнопок-плиток: значки (--ds-size-choice) и мини-открытки (--cards: «без открытки» — мини-открытка без темы);
@@ -397,7 +399,7 @@ select.ds-input {
 
 /* ========== Плашки ========== */
 .ds-notice { border-radius: var(--ds-radius-md); padding: var(--ds-space-3); background: var(--ds-color-fill); }
-.ds-notice--letter { position: sticky; top: 0; z-index: var(--ds-z-sticky); background: var(--ds-color-surface); }
+.ds-notice--letter { background: var(--ds-color-surface); }
 .ds-notice--error { background: var(--ds-color-warning-soft); color: var(--ds-color-warning); font-size: var(--ds-text-md); }
 .ds-notice--error .ds-bullets { margin-top: var(--ds-space-1-5); }
 

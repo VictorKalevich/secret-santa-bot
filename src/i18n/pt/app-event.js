@@ -33,7 +33,6 @@ export default {
   'app.event.letter.readPrevious': 'O Papai Noel vê a versão anterior e já a leu.',
   'app.event.letter.saved': '✅ Carta salva',
   'app.event.letter.savedSanta': '✅ Salvo. Se o seu Papai Noel tiver as notificações ativadas, ele vai saber disso em alguns minutos',
-  'app.event.letter.hint': 'Seu Papai Noel vai ver a carta. O dono e os administradores podem abri-la, e isso fica no registro. Dá para mudar enquanto o evento estiver em andamento. Até {max} caracteres — o que cabe em uma mensagem do Telegram.',
   // Letter draft (041, 058): state, who sees what, buttons, save errors
   'app.event.draft.label': 'Texto da carta',
   'app.event.draft.changes': '📝 Rascunho de alterações',
@@ -41,7 +40,6 @@ export default {
   'app.event.draft.published': '✅ Publicada',
   'app.event.draft.empty': 'A carta ainda está vazia',
   'app.event.draft.seesPrevious': 'O Papai Noel vê a versão anterior.',
-  'app.event.draft.seesLetter': 'Seu Papai Noel pode ver esta carta.',
   'app.event.draft.seesNothing': 'O Papai Noel ainda não vê a carta.',
   'app.event.draft.saving': 'Salvando…',
   'app.event.draft.preview': 'Ver a versão publicada',

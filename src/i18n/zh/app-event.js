@@ -33,7 +33,6 @@ export default {
   'app.event.letter.readPrevious': '圣诞老人看到的是上一个版本，并且已经读过。',
   'app.event.letter.saved': '✅ 心愿信已保存',
   'app.event.letter.savedSanta': '✅ 已保存。如果圣诞老人开启了通知，几分钟内就会知道',
-  'app.event.letter.hint': '你的圣诞老人会看到这封心愿信。所有者和管理员也可以打开查看，并会记录在日志中。活动进行期间可以随时修改。最多 {max} 个字符，正好能放进一条 Telegram 消息。',
   // Letter draft (041, 058): state, who sees what, buttons, save errors
   'app.event.draft.label': '心愿信内容',
   'app.event.draft.changes': '📝 修改草稿',
@@ -41,7 +40,6 @@ export default {
   'app.event.draft.published': '✅ 已发布',
   'app.event.draft.empty': '心愿信还是空的',
   'app.event.draft.seesPrevious': '圣诞老人看到的是上一个版本。',
-  'app.event.draft.seesLetter': '你的圣诞老人能看到这封心愿信。',
   'app.event.draft.seesNothing': '圣诞老人还看不到心愿信。',
   'app.event.draft.saving': '正在保存…',
   'app.event.draft.preview': '查看已发布的版本',
