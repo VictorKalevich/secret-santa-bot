@@ -71,15 +71,16 @@ export function copies(text) {
 }
 
 // ---------- 4. Отдельные экраны «Управления» (073) ----------
-// Блок со списком ведёт на свой экран: в блоке — panelLink(…, 'экран') и ни списка, ни формы; экран — строка PANEL_PAGES
-// со своей секцией. Точка у заголовка — только у обращений и только при открытых. Список исключений — в шторке, ✕ —
-// на месте (inPlace). Контракт — specs/073-admin-pages/contracts/admin-pages.md
+// Блок со списком ведёт на свой экран: в блоке — panelLink(…, 'экран') и ни списка, ни формы, ни переключателей (075);
+// экран — строка PANEL_PAGES со своей секцией. Точка у заголовка — только у обращений и только при открытых. Список
+// исключений — в шторке, ✕ — на месте (inPlace). Контракт — specs/073-admin-pages/contracts/admin-pages.md
 const LINKS = [
   ['adminSupport', 'support', 'adminSupportPage'],
   ['adminMembers', 'members', 'adminMembersPage'],
   ['adminExclusions', 'exclusions', 'adminExclusionsPage'],
   ['adminOrganizers', 'organizers', 'adminOrganizersPage'],
   ['adminInfo', 'info', 'adminInfoPage'], // 074: «Информация о событии» — форма параметров
+  ['adminInvite', 'invite', 'adminInvitePage'], // 075: «Приглашение» — переключатели, ссылка, заявки, удалённые
 ];
 export function panelPages(text) {
   const lines = text.split('\n');
@@ -93,7 +94,7 @@ export function panelPages(text) {
     const b = part(name);
     if (!b) { found.push([1, `нет ${name}`]); continue; }
     if (!new RegExp(`panelLink\\(t\\('[\\w.]+'\\), '${key}'\\)`).test(b.text)) found.push([b.at, `${name}: нет перехода panelLink(…, '${key}')`]);
-    if (/ds-card--flush|ruleList\(|ruleForm\(|adminMemberMenu\(|openSupportThread\(|xapi\('admin\.game'/.test(b.text)) {
+    if (/ds-card--flush|ruleList\(|ruleForm\(|adminMemberMenu\(|openSupportThread\(|xapi\('admin\.game'|bindToggle\(/.test(b.text)) {
       found.push([b.at, `${name}: список или форма на «Управлении» — им место на экране ${key}`]);
     }
     if (!pages || !new RegExp(`\\b${key}: \\{ title: \\(\\) => t\\('[\\w.]+'\\), section: ${page} \\}`).test(pages.text)) {
@@ -112,14 +113,23 @@ export function panelPages(text) {
   return found;
 }
 
-// ---------- 5. Порядок «Управления» и место закреплённых пар (074) ----------
+// ---------- 5. Порядок «Управления» и секции отдельных экранов (074, 075) ----------
 // Секции «Управления» в renderAdmin — ровно в этом порядке (идущее событие — first, завершённое — firstDone, затем rest);
-// закреплённые пары (adminFixed) — только на экране «Исключения». Контракт — specs/074-admin-info-screen/contracts/admin-info.md
+// закреплённые пары (adminFixed) — только на экране «Исключения»; заявки, удалённые и приглашение из прошлого события —
+// на экране «Приглашение» (заявки — ещё в завершённом событии на «Управлении», они в списке firstDone). Контракты —
+// specs/074-admin-info-screen/contracts/admin-info.md, specs/075-admin-invite-screen/contracts/admin-invite.md
 export const PANEL_ORDER = {
-  first: ['adminInvite', 'adminRequests', 'adminRemoved', 'adminInviteFrom', 'adminInfo', 'adminAnnounce'],
+  first: ['adminAnnounce', 'adminInvite', 'adminInfo'],
   firstDone: ['adminRequests'],
-  rest: ['adminMembers', 'adminSupport', 'adminExclusions', 'adminDraw', 'adminContest', 'adminLog', 'adminSwap', 'adminVault', 'adminOrganizers', 'adminDanger'],
+  rest: ['adminMembers', 'adminSupport', 'adminExclusions', 'adminSwap', 'adminDraw', 'adminContest', 'adminVault', 'adminOrganizers', 'adminLog', 'adminDanger'],
 };
+// [секция, экран, где она стоит (...секция(p)), что не так вне его]
+const ON_PAGE = [
+  ['adminFixed', 'adminExclusionsPage', 'закреплённые пары — только на экране «Исключения»'],
+  ['adminRequests', 'adminInvitePage', 'заявки — на экране «Приглашение» (и в завершённом событии на «Управлении»)'],
+  ['adminRemoved', 'adminInvitePage', 'удалённые — только на экране «Приглашение»'],
+  ['adminInviteFrom', 'adminInvitePage', 'приглашение из прошлого события — только на экране «Приглашение»'],
+];
 export function panelOrder(text) {
   const lines = text.split('\n');
   const found = [];
@@ -135,13 +145,34 @@ export function panelOrder(text) {
   for (const [key, want] of Object.entries(PANEL_ORDER)) {
     if (JSON.stringify(got[key]) !== JSON.stringify(want)) found.push([r[0] + 1, `секции «Управления» (${key}): ${JSON.stringify(got[key])}, ожидалось ${JSON.stringify(want)}`]);
   }
-  let onPage = false;
-  lines.forEach((l, i) => {
-    if (!/(?<!function )\badminFixed\b/.test(code(l))) return;
-    if (ownerOf(lines, i).name === 'adminExclusionsPage' && /\.\.\.adminFixed\(p\)/.test(l)) onPage = true;
-    else found.push([i + 1, 'закреплённые пары — только на экране «Исключения» (...adminFixed(p) в adminExclusionsPage)']);
-  });
-  if (!onPage) found.push([topBlock(lines, 'adminExclusionsPage')?.[0] + 1 || 1, 'на экране «Исключения» нет закреплённых пар (...adminFixed(p))']);
+  // В списках renderAdmin секция может стоять, только если она есть в PANEL_ORDER (списки уже сверены выше)
+  const listed = new Set(Object.values(PANEL_ORDER).flat());
+  for (const [name, home, what] of ON_PAGE) {
+    let onPage = false;
+    lines.forEach((l, i) => {
+      if (!new RegExp(`(?<!function )\\b${name}\\b`).test(code(l))) return;
+      const owner = ownerOf(lines, i).name;
+      if (owner === home && l.includes(`...${name}(p)`)) onPage = true;
+      else if (owner !== 'renderAdmin' || !listed.has(name)) found.push([i + 1, `${what} (...${name}(p) в ${home})`]);
+    });
+    if (!onPage) found.push([topBlock(lines, home)?.[0] + 1 || 1, `на экране ${home} нет ...${name}(p)`]);
+  }
+  return found;
+}
+
+// ---------- 6. Блок «Конкурс» без строки о раздаче ролей (075) ----------
+// Когда розданы роли и сколько человек их знают — только на экране конкурса (contestScreen), не в блоке «Управления»
+export function contestBlock(text) {
+  const lines = text.split('\n');
+  const body = (name) => {
+    const r = topBlock(lines, name);
+    return r ? { at: r[0] + 1, text: lines.slice(r[0], r[1] + 1).map(code).join('\n') } : null;
+  };
+  const found = [];
+  const block = body('adminContest'), screen = body('contestScreen');
+  if (!block) found.push([1, 'нет adminContest']);
+  else if (block.text.includes('app.admin.contest.status')) found.push([block.at, 'блок «Конкурс»: строка о раздаче ролей — только на экране конкурса']);
+  if (!screen || !screen.text.includes("t('app.admin.contest.status'")) found.push([screen?.at || 1, 'на экране конкурса нет строки о раздаче ролей']);
   return found;
 }
 
@@ -150,8 +181,9 @@ const RULES = [
   [`1. функции панели не длиннее ${PANEL_MAX} строк`, longPanelFunctions],
   ['2. переключатель, от которого зависит другая часть панели, обновляет её', togglesUpdate],
   ['3. без копий: заголовок «имя  @username» и возврат к событию после шторки — по одному помощнику', copies],
-  ['4. блоки со списками ведут на свои экраны, точка — у открытых обращений, исключения — в шторке (073)', panelPages],
-  ['5. порядок блоков «Управления», закреплённые пары — на экране «Исключения» (074)', panelOrder],
+  ['4. блоки со списками и переключателями ведут на свои экраны, точка — у открытых обращений, исключения — в шторке (073, 075)', panelPages],
+  ['5. порядок блоков «Управления», закреплённые пары — на экране «Исключения», заявки и удалённые — на экране «Приглашение» (074, 075)', panelOrder],
+  ['6. в блоке «Конкурс» нет строки о раздаче ролей — она на экране конкурса (075)', contestBlock],
 ];
 for (const [name, rule] of RULES) {
   test(name, () => {
@@ -214,7 +246,7 @@ test('от противного 3: копия вне своего помощни
   assert.deepEqual(at(copies(text)), [3, 10]);
 });
 
-test('от противного 4: список на «Управлении», экран не по таблице, лишняя точка и список исключений без шторки находятся', () => {
+test('от противного 4: список и переключатели на «Управлении», экран не по таблице, лишняя точка и список исключений без шторки находятся', () => {
   const ok = [
     '  const PANEL_PAGES = {',
     "    support: { title: () => t('a.support'), section: adminSupportPage },",
@@ -222,6 +254,7 @@ test('от противного 4: список на «Управлении», �
     "    exclusions: { title: () => t('a.ex'), section: adminExclusionsPage },",
     "    organizers: { title: () => t('a.org'), section: adminOrganizersPage },",
     "    info: { title: () => t('a.info'), section: adminInfoPage },",
+    "    invite: { title: () => t('a.invite'), section: adminInvitePage },",
     '  };',
     '  function adminSupport(p) {',
     "    if (openCount) title.append(h('span', { class: 'ds-section-title__dot' }));",
@@ -242,19 +275,23 @@ test('от противного 4: список на «Управлении», �
     '  function adminInfo(p) {',
     "    return [ui.section(t('a.info')), panelLink(t('a.info.open'), 'info')];",
     '  }',
+    '  function adminInvite(p) {',
+    "    return [ui.section(t('a.invite')), panelLink(t('a.invite.open'), 'invite')];",
+    '  }',
   ];
   assert.deepEqual(panelPages(ok.join('\n')), []);
   const bad = [...ok];
   bad[3] = "    exclusions: { title: () => t('a.ex'), section: adminExclusions },";
-  bad[12] = "    const list = h('div', { class: 'ds-card ds-card--flush' }); return [panelLink(t('a.show'), 'members'), list];";
-  bad[15] = "    return [ruleList(p, pairs, {}), panelLink(t('a.ex'), 'exclusions')];";
-  bad[18] = "    nodes.push(ruleList(p, pairs, { del: {} }));";
-  bad[21] = "    return [h('span', { class: 'ds-section-title__dot' }), panelLink(t('a.org'), 'organizers')];";
-  bad[24] = "    await xapi('admin.game', values()); return [panelLink(t('a.info.open'), 'info')];";
-  assert.deepEqual(at(panelPages(bad.join('\n'))), [12, 15, 1, 24, 22, 18]);
+  bad[13] = "    const list = h('div', { class: 'ds-card ds-card--flush' }); return [panelLink(t('a.show'), 'members'), list];";
+  bad[16] = "    return [ruleList(p, pairs, {}), panelLink(t('a.ex'), 'exclusions')];";
+  bad[19] = "    nodes.push(ruleList(p, pairs, { del: {} }));";
+  bad[22] = "    return [h('span', { class: 'ds-section-title__dot' }), panelLink(t('a.org'), 'organizers')];";
+  bad[25] = "    await xapi('admin.game', values()); return [panelLink(t('a.info.open'), 'info')];";
+  bad[28] = "    bindToggle(reg, async (on) => {}); return [panelLink(t('a.invite.open'), 'invite')];";
+  assert.deepEqual(at(panelPages(bad.join('\n'))), [13, 16, 1, 25, 28, 23, 19]);
 });
 
-test('от противного 5: другой порядок блоков и закреплённые пары не на экране «Исключения» находятся', () => {
+test('от противного 5: другой порядок блоков и секции экранов не на своих экранах находятся', () => {
   const list = (a) => a.join(', ');
   const ok = [
     '  const renderAdmin = screen(async () => {',
@@ -266,17 +303,43 @@ test('от противного 5: другой порядок блоков и �
     '  function adminExclusionsPage(p) {',
     '    return [form, ui.card(show), ...adminFixed(p)];',
     '  }',
+    '  function adminInvitePage(p) {',
+    '    return [regCard, ...adminRequests(p), ...adminRemoved(p), ...adminInviteFrom(p)];',
+    '  }',
     '  function adminFixed(p) {',
     '    return [];',
     '  }',
   ];
   assert.deepEqual(panelOrder(ok.join('\n')), []);
   const bad = [...ok];
-  bad[1] = `    const sections = p.done ? [adminRequests, adminSupport] : [${list(PANEL_ORDER.first.filter((x) => x !== 'adminInfo'))}, adminSupport];`;
+  bad[1] = `    const sections = p.done ? [adminRequests, adminSupport] : [${list(PANEL_ORDER.first.filter((x) => x !== 'adminInfo'))}, adminRemoved];`;
   bad[2] = `    for (const section of page ? [page.section] : [...sections, adminFixed, ${list(PANEL_ORDER.rest)}]) {`;
   bad[7] = '    return [form, ui.card(show)];';
+  bad[10] = '    return [regCard, ...adminRequests(p), ...adminInviteFrom(p)];';
   const found = panelOrder(bad.join('\n'));
-  assert.deepEqual(at(found), [1, 1, 1, 3, 7]);
+  assert.deepEqual(at(found), [1, 1, 1, 3, 7, 2, 10]);
   assert.match(found[3][1], /только на экране «Исключения»/);
-  assert.match(found[4][1], /нет закреплённых пар/);
+  assert.match(found[4][1], /adminExclusionsPage нет \.\.\.adminFixed\(p\)/);
+  assert.match(found[5][1], /удалённые — только на экране «Приглашение»/);
+  assert.match(found[6][1], /adminInvitePage нет \.\.\.adminRemoved\(p\)/);
+  // Заявки в списке завершённого события — можно (они в PANEL_ORDER.firstDone)
+  assert.deepEqual(panelOrder(ok.join('\n').replace('return [regCard, ', 'return [regCard, ...adminRequests(p), ')), []);
+});
+
+test('от противного 6: строка о раздаче ролей в блоке «Конкурс» и её отсутствие на экране конкурса находятся', () => {
+  const ok = [
+    '  function adminContest(p) {',
+    "    const status = c && !c.drawn_at ? ui.hint(t('app.admin.contest.notDrawn')) : null;",
+    '  }',
+    '  function contestScreen(c, ev, nav) {',
+    "    const line = c.token ? h('div', {}, t('app.admin.contest.status', { time })) : null;",
+    '  }',
+  ];
+  assert.deepEqual(contestBlock(ok.join('\n')), []);
+  const bad = [...ok];
+  bad[1] = "    const status = ui.hint(c.drawn_at ? t('app.admin.contest.status', { time }) : t('app.admin.contest.notDrawn'));";
+  bad[4] = '    const line = null;';
+  assert.deepEqual(at(contestBlock(bad.join('\n'))), [1, 4]);
+  // В комментарии — не в счёт
+  assert.deepEqual(contestBlock(ok.join('\n').replace("const status", "// было: t('app.admin.contest.status')\n    const status")), []);
 });

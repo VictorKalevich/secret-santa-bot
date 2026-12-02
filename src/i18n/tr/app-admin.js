@@ -4,6 +4,7 @@ export default {
   'app.admin.remindSent': "Hatırlatma gönderildi: {n}",
 
   'app.admin.invite.title': "Davet",
+  'app.admin.invite.open': 'Davetleri ayarla',
   'app.admin.invite.regOpen': "Kayıt açık",
   'app.admin.invite.regClosed': "Kayıt kapalı",
   'app.admin.invite.noLink': "Henüz bağlantı yok: bot sahibinin /setup sayfasını bir kez açması gerekiyor (bkz. README)",

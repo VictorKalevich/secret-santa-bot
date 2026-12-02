@@ -353,7 +353,7 @@ test('приложение: секция только владельцу пос�
   assert.match(body, /s\.draw_done/);
   assert.match(body, /s\.revealed/);
   assert.match(body, /\bdone\b/);
-  assert.match(admin.join('\n'), /adminSwap, adminVault/, 'секция — перед служебным просмотром');
+  assert.match(admin.join('\n'), /adminExclusions, adminSwap, adminDraw/, 'секция — сразу под «Исключениями» (075)');
   const sheet = lines('07-vault-audit.js.txt');
   const open = topBlock(sheet, 'openSwapSheet');
   assert.ok(open, 'нет openSwapSheet в 07-vault-audit');

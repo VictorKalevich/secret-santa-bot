@@ -6,6 +6,7 @@ export default {
 
   // Invitation: registration, link, joining by approval, returning removed people
   'app.admin.invite.title': '邀请',
+  'app.admin.invite.open': '设置邀请',
   'app.admin.invite.regOpen': '报名已开放',
   'app.admin.invite.regClosed': '报名已关闭',
   'app.admin.invite.noLink': '还没有链接：机器人所有者需要先打开一次 /setup（见 README）',

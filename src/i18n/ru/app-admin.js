@@ -7,6 +7,7 @@ export default {
 
   // Приглашение: регистрация, ссылка, вступление по одобрению, возврат удалённых
   'app.admin.invite.title': 'Приглашение',
+  'app.admin.invite.open': 'Настроить приглашения',
   'app.admin.invite.regOpen': 'Регистрация открыта',
   'app.admin.invite.regClosed': 'Регистрация закрыта',
   'app.admin.invite.noLink': 'Ссылки ещё нет: владелец бота должен один раз открыть /setup (см. README)',

@@ -44,15 +44,16 @@
       watch: (key, fn) => (watchers[key] || (watchers[key] = [])).push(fn),
       set: (key, value) => { s[key] = value; for (const fn of watchers[key] || []) fn(); },
     };
-    // Порядок (074): всё, что касается приглашения, затем «Информация о событии», объявление, участники, обращения и
-    // остальное. Завершённый эвент: заявки (только отклонить, 025) — на том же месте, перед участниками
+    // Порядок (075): объявление, приглашение (заявки, удалённые и приглашение из прошлого — на его экране),
+    // «Информация о событии», участники, обращения, исключения, обмен подопечными и остальное; журнал — над опасной
+    // зоной. Завершённый эвент: приглашения нет, заявки (только отклонить, 025) — первыми, перед участниками
     const sections = p.done
       ? [adminRequests]
-      : [adminInvite, adminRequests, adminRemoved, adminInviteFrom, adminInfo, adminAnnounce];
+      : [adminAnnounce, adminInvite, adminInfo];
     // Владелец бота без участия и организаторства — гость (063): по своему ответу, не по state.ev (026)
     const guest = state.botOwner && !d.me_member && !d.organizers.some((u) => u.id === state.me.id);
     const nodes = [guestNotice(guest), finishedNotice(s)];
-    for (const section of page ? [page.section] : [...sections, adminMembers, adminSupport, adminExclusions, adminDraw, adminContest, adminLog, adminSwap, adminVault, adminOrganizers, adminDanger]) {
+    for (const section of page ? [page.section] : [...sections, adminMembers, adminSupport, adminExclusions, adminSwap, adminDraw, adminContest, adminVault, adminOrganizers, adminLog, adminDanger]) {
       nodes.push(...section(p));
     }
     const y = window.scrollY;
@@ -76,6 +77,7 @@
     exclusions: { title: () => t('app.admin.exclusions.title'), section: adminExclusionsPage },
     organizers: { title: () => t('app.admin.admins.title'), section: adminOrganizersPage },
     info: { title: () => t('app.admin.info.title'), section: adminInfoPage },
+    invite: { title: () => t('app.admin.invite.title'), section: adminInvitePage },
   };
   function openPanel(panel) {
     state.panelY = window.scrollY;
@@ -108,9 +110,16 @@
   // Санта не открыл подопечного — «Участники» и шторка обмена (049)
   const unseenChip = () => ui.chip(t('app.admin.unseen'), 'warning');
 
-  // --- приглашение (только для идущего эвента)
+  // --- приглашение (075): на «Управлении» (только в идущем событии) — переход к экрану
   function adminInvite(p) {
-    const { s, d, xapi, again, refresh } = p;
+    if (p.done) return [];
+    return [ui.section(t('app.admin.invite.title')), panelLink(t('app.admin.invite.open'), 'invite')];
+  }
+  // Экран (075): карточка приглашения, под ней заявки, удалённые и приглашение из прошлого события — переключатель
+  // регистрации обновляет их на месте (p.set)
+  function adminInvitePage(p) {
+    const { s, d, done, xapi, again, refresh } = p;
+    if (done) return [];
     const regToggle = h('input', { type: 'checkbox', checked: s.registration_open });
     bindToggle(regToggle, async (on) => {
       await xapi('admin.registration', { open: on });
@@ -166,11 +175,11 @@
       });
       regCard.append(ui.toggleRow(t('app.admin.participate.title'), t('app.admin.participate.hint'), partToggle, 'ds-divided'));
     }
-    return [ui.section(t('app.admin.invite.title')), regCard];
+    return [regCard, ...adminRequests(p), ...adminRemoved(p), ...adminInviteFrom(p)];
   }
 
-  // --- заявки на вступление (008): в идущем эвенте — после приглашения; в завершённом (025) — только «Отклонить»:
-  // принять в него нельзя, а человек ждёт ответа (то же, что кнопка бота)
+  // --- заявки на вступление (008): в идущем эвенте — на экране «Приглашение» (075); в завершённом (025) — на
+  // «Управлении», только «Отклонить»: принять в него нельзя, а человек ждёт ответа (то же, что кнопка бота)
   function adminRequests(p) {
     const { s, d, done, xapi, refresh } = p;
     if (!d.requests.length) return [];
@@ -697,9 +706,8 @@
       await xapi('admin.contest.create');
       openContest();
     })));
-    const status = !c ? null : ui.hint(c.drawn_at
-      ? t('app.admin.contest.status', { time: fmtTime(c.drawn_at), seen: c.roles - c.unseen, roles: c.roles })
-      : t('app.admin.contest.notDrawn'));
+    // 075: когда розданы роли и кто их знает — только на экране конкурса
+    const status = c && !c.drawn_at ? ui.hint(t('app.admin.contest.notDrawn')) : null;
     return [ui.section(t('app.admin.contest.title')), ui.card(ui.hint(t('app.admin.contest.hint')), status, btn)];
   }
 

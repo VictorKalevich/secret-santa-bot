@@ -144,6 +144,7 @@ try {
     exclusions: ['Настроить исключения', 'Исключения'],
     organizers: ['Открыть подробности', 'Владелец и администраторы'],
     info: ['Настроить информацию', 'Информация о событии'], // 074: форма параметров события
+    invite: ['Настроить приглашения', 'Приглашение'], // 075: переключатели, ссылка, заявки, удалённые, приглашение из прошлого
   };
   const panelReady = (page, title) => page.waitForFunction((title) => document.getElementById('tabs').hidden
     && document.getElementById('heroTitle').textContent === title
@@ -646,21 +647,22 @@ try {
     else console.log('✔ недочёты интерфейса (026): панель после «Сохранить» и завершения со стороны, заголовок своей шторки, экран ошибки вместо загрузчика');
   }
 
-  // 030: переключатель «Регистрация открыта» обновляет панель на месте (правило по коду — tests/app-panel.test.mjs).
-  // Событие B — до жеребьёвки: заявка Стёпы, прошлое событие A. В конце регистрация снова открыта.
+  // 030: переключатель «Регистрация открыта» обновляет панель на месте (правило по коду — tests/app-panel.test.mjs);
+  // с 075 — на экране «Приглашение». Событие B — до жеребьёвки: заявка Стёпы, прошлое событие A. В конце регистрация
+  // снова открыта.
   async function checkRegistration() {
     const problems = [];
     const OPEN = 'Пригласить участников прошлого события — например, тех же людей на следующий год.';
     const CLOSED = 'Пригласить участников прошлого события можно, когда регистрация открыта.';
     const REQ = 'Регистрация закрыта — принять заявку можно, когда откроешь её. Отклонить можно сейчас.';
-    // Состояние панели: кнопка приглашения, видимые подсказки, выбор, черновик, прокрутка, та же ли панель (не перестроена)
+    // Состояние экрана: кнопка приглашения, видимые подсказки, выбор, прокрутка, тот же ли экран (не перестроен)
     const look = (page) => page.evaluate(([open, closed, req]) => {
       const btn = [...document.querySelectorAll('#main .ds-btn')].find((b) => b.textContent.includes('Пригласить участников'));
       const shown = (t) => [...document.querySelectorAll('#main .ds-hint')].some((x) => x.textContent === t && x.offsetParent !== null);
       const sel = [...document.querySelectorAll('#main select')].find((s) => s.options[0].text === 'Из какого события…');
       return {
         disabled: btn.disabled, open: shown(open), closed: shown(closed), req: shown(req),
-        picked: sel.value, draft: document.querySelector('#main textarea[placeholder^="Например: собираемся"]').value,
+        picked: sel.value,
         y: Math.round(window.scrollY), same: window.__panel === document.querySelector('#main').firstElementChild,
         loader: !!document.querySelector('#main .ds-loader'),
       };
@@ -673,15 +675,15 @@ try {
     await onPage(problems, 'переключатель регистрации', admin, B, async (page) => {
       await page.locator('.ds-tab', { hasText: 'Управление' }).click();
       await page.locator('.ds-section-title', { hasText: 'Журнал' }).waitFor({ timeout: 5000 });
+      await toPanel(page, 'invite');
       await page.locator('#main select', { has: page.locator('option', { hasText: 'Из какого события…' }) }).selectOption(String(A));
-      await page.locator('#main textarea[placeholder^="Например: собираемся"]').fill('Черновик объявления');
-      // Переключатель — в середине экрана: щелчок не прокручивает страницу сам, сдвиг прокрутки — от панели
+      // Переключатель — в середине экрана: щелчок не прокручивает страницу сам, сдвиг прокрутки — от экрана
       const y = await page.locator('input[aria-label="Регистрация открыта"]').evaluate((e) => {
         e.closest('.ds-row').scrollIntoView({ block: 'center' });
         window.__panel = document.querySelector('#main').firstElementChild;
         return Math.round(window.scrollY);
       });
-      const kept = { picked: String(A), draft: 'Черновик объявления', y, same: true, loader: false };
+      const kept = { picked: String(A), y, same: true, loader: false };
       expect('до щелчка', await look(page), { disabled: false, open: true, closed: false, req: false, ...kept });
 
       await toggle(page);
@@ -702,7 +704,7 @@ try {
     });
 
     if (problems.length) colorProblems.push(...problems.map((x) => 'переключатель регистрации (030): ' + x));
-    else console.log('✔ переключатель регистрации (030): кнопка приглашения и подсказки — сразу, без перестройки; выбор, черновик и прокрутка на месте; отказ — всё прежнее');
+    else console.log('✔ переключатель регистрации (030, 075 — на экране «Приглашение»): кнопка приглашения и подсказки — сразу, без перестройки; выбор и прокрутка на месте; отказ — всё прежнее');
   }
 
   // 032: политика страницы в браузере (контракт — specs/032-app-csp/contracts/app-csp.md). «От противного» — внедрённое
@@ -1332,6 +1334,11 @@ addEventListener('message', (e) => {
 
     await onPage(problems, 'шторка обмена', admin, E, async (page) => {
       await openSwap(page);
+      // 075: «Обмен подопечными» — сразу под «Исключениями», «Журнал» — над «Опасной зоной»
+      const titles = await page.locator('#main .ds-section-title').allTextContents();
+      const ex = titles.indexOf('Исключения');
+      if (ex < 0 || titles[ex + 1] !== 'Обмен подопечными') problems.push(`«Обмен подопечными» не под «Исключениями»: ${titles.join(', ')}`);
+      if (titles.slice(-2).join('|') !== 'Журнал|Опасная зона') problems.push(`«Журнал» не над «Опасной зоной»: ${titles.join(', ')}`);
       const s = sheet(page);
       const rows = await s.locator('label.ds-list-item .ds-grow > div:first-child').allTextContents();
       if (rows.join('|') !== 'Арина|Борис|Вера|Дина|Ефим|Дмитрий (ты)'.split('|').sort((x, y) => x.localeCompare(y, 'ru')).join('|')) problems.push(`список: ${rows.join(', ')}`);
@@ -1399,11 +1406,14 @@ addEventListener('message', (e) => {
       await page.locator('.ds-tab', { hasText: 'Управление' }).click();
       await page.locator('.ds-section-title', { hasText: 'Журнал' }).waitFor({ timeout: 5000 });
       if (await page.locator('.ds-section-title', { hasText: 'Обмен подопечными' }).count()) problems.push('админ видит «Обмен подопечными»');
+      // 075: у администратора опасной зоны нет — «Журнал» последним
+      const titles = await page.locator('#main .ds-section-title').allTextContents();
+      if (titles[titles.length - 1] !== 'Журнал') problems.push(`у администратора последний блок — ${titles[titles.length - 1]}, ожидался «Журнал»`);
     });
     await w.api(admin, 'admin.role.revoke', { event: E, id: boris.id });
 
     if (problems.length) colorProblems.push(...problems.map((x) => 'управление жеребьёвкой (048, 049): ' + x));
-    else console.log('✔ управление жеребьёвкой (048, 049): секция только владельцу, шторка без пар с плашкой участнику и метками «не открыл подопечного»; нарушение — плашка, «Подробнее» свёрнуто, обмен только с галочкой; невозможный — без кнопки; обмен — окно с именами, пары поменялись, сообщение только открывшей, метка у обоих');
+    else console.log('✔ управление жеребьёвкой (048, 049, 075): секция только владельцу, под «Исключениями»; «Журнал» — над «Опасной зоной», у администратора последним; шторка без пар с плашкой участнику и метками «не открыл подопечного»; нарушение — плашка, «Подробнее» свёрнуто, обмен только с галочкой; невозможный — без кнопки; обмен — окно с именами, пары поменялись, сообщение только открывшей, метка у обоих');
   }
 
   async function checkKeyboard() {
@@ -1593,11 +1603,14 @@ addEventListener('message', (e) => {
       await expectBlock(page, 'исключения', 'Исключения', { title: 'Исключения', dot: false, nodes: ['Настроить исключения'] });
       await expectBlock(page, 'организаторы', 'Владелец и администраторы', { title: 'Владелец и администраторы', dot: false, nodes: ['Открыть подробности'] });
       await expectBlock(page, 'информация о событии', 'Информация о событии', { title: 'Информация о событии', dot: false, nodes: ['Настроить информацию'] });
-      // 074: порядок блоков; «Параметров» и «Закреплённых пар» на «Управлении» нет
+      await expectBlock(page, 'приглашение', 'Приглашение', { title: 'Приглашение', dot: false, nodes: ['Настроить приглашения'] });
+      // 074, 075: порядок блоков; «Параметров», «Закреплённых пар» и переключателей приглашения на «Управлении» нет
       const titles = await page.locator('#main .ds-section-title').allTextContents();
-      const want = ['Приглашение', 'Информация о событии', 'Объявление', 'Участники', 'Обращения участников · 1', 'Исключения', 'Жеребьёвка', 'Конкурс', 'Журнал', 'Служебный просмотр', 'Владелец и администраторы', 'Опасная зона'];
+      const want = ['Объявление', 'Приглашение', 'Информация о событии', 'Участники', 'Обращения участников · 1', 'Исключения', 'Жеребьёвка', 'Конкурс', 'Служебный просмотр', 'Владелец и администраторы', 'Журнал', 'Опасная зона'];
       if (titles.join('|') !== want.join('|')) problems.push(`порядок блоков: ${titles.join(', ')}`);
       if (await page.locator('#main .ds-field', { hasText: 'Название' }).count()) problems.push('на «Управлении» осталась форма параметров');
+      if (await page.locator('#main input[aria-label="Регистрация открыта"], #main input[aria-label="Вступление по одобрению"], #main input[aria-label="Я участвую"]').count()) problems.push('на «Управлении» остались переключатели приглашения');
+      if (await page.locator('#main .ds-btn', { hasText: 'Пригласить участников' }).count()) problems.push('на «Управлении» осталось приглашение из прошлого события');
       // Точка — как у вкладок: круг --ds-size-dot цвета --ds-color-warning, в строке заголовка после текста
       const dot = await page.evaluate(() => {
         const el = document.querySelector('#main .ds-section-title__dot');
@@ -1617,8 +1630,18 @@ addEventListener('message', (e) => {
       if (!dot.inLine || !dot.after) problems.push(`точка не в строке после текста: ${JSON.stringify(dot)}`);
     });
 
-    // Четыре экрана: блок в середине экрана → кнопка → экран → «‹» — «Управление» на прежнем месте
+    // Шесть экранов: кнопка блока у верха окна → экран → «‹» — «Управление» на прежнем месте
     const SCREENS = [
+      // 075: от «Регистрация открыта» до «📨 Пригласить участников» (прошлые события у владельца есть)
+      ['invite', async (page) => {
+        const kids = await page.evaluate(() => [...document.getElementById('main').children].filter((el) => !el.hidden).map((el) => el.textContent));
+        if (!kids.length || !kids[0].startsWith('Регистрация открыта')) return `первым не «Регистрация открыта»: ${kids[0]}`;
+        for (const x of ['Копировать', 'Вступление по одобрению', 'Удалённые могут вернуться по ссылке', 'Я участвую']) {
+          if (!kids[0].includes(x)) return `в карточке приглашения нет «${x}»`;
+        }
+        if (!kids[kids.length - 1].endsWith('📨 Пригласить участников')) return `последним не «📨 Пригласить участников»: ${kids[kids.length - 1]}`;
+        return '';
+      }],
       ['info', async (page) => {
         if (!(await page.locator('#main .ds-field', { hasText: 'Название' }).count())) return 'нет формы параметров';
         if (await page.locator('#main', { hasText: 'Черновики писем' }).count()) return 'есть «Черновики писем»';
@@ -1650,11 +1673,14 @@ addEventListener('message', (e) => {
       await toAdmin(page);
       for (const [key, content] of SCREENS) {
         const [button, title] = PANEL[key];
+        // 075: блоки «Приглашение» и «Информация о событии» — у верха «Управления»: в центре окна страница не
+        // прокручена бы и возврат к месту ничего не проверял бы. Кнопка — на 200 px ниже верха окна: под липкими
+        // вкладками Playwright докрутил бы страницу сам перед нажатием
         const y = await page.locator('#main .ds-btn', { hasText: new RegExp(`^${button}$`) }).evaluate((el) => {
-          el.scrollIntoView({ block: 'center' });
+          window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 200);
           return Math.round(window.scrollY);
         });
-        if (y < 50 && key !== 'support') problems.push(`${key}: «Управление» не прокручено (${y}) — возврат к месту ничего не значит`);
+        if (y < 50) problems.push(`${key}: «Управление» не прокручено (${y}) — возврат к месту ничего не значит`);
         await toPanel(page, key);
         const hero = await page.evaluate(() => ({ sub: document.getElementById('heroSub').textContent, back: !document.getElementById('heroBack').hidden }));
         if (hero.sub !== 'Экраны' || !hero.back) problems.push(`${key}: шапка ${JSON.stringify(hero)}`);
@@ -1736,8 +1762,8 @@ addEventListener('message', (e) => {
       await expectBlock(page, 'закрытое обращение', 'Обращения участников', { title: 'Обращения участников', dot: false, nodes: ['Открыть обращения'] });
     });
 
-    if (problems.length) colorProblems.push(...problems.map((x) => 'экраны «Управления» (073, 074): ' + x));
-    else console.log('✔ экраны «Управления» (073, 074): порядок блоков, точка у открытых обращений, пять экранов («Информация о событии» — форма параметров) и возврат к месту, закреплённые пары на экране «Исключения», ссылка на обращение, шторка исключений по содержимому — ✕ на месте и «Исключений нет…», «Черновиков писем» нет');
+    if (problems.length) colorProblems.push(...problems.map((x) => 'экраны «Управления» (073, 074, 075): ' + x));
+    else console.log('✔ экраны «Управления» (073, 074, 075): порядок блоков (объявление первым, журнал над опасной зоной), точка у открытых обращений, шесть экранов («Приглашение» — от «Регистрация открыта» до «Пригласить участников», «Информация о событии» — форма параметров) и возврат к месту, закреплённые пары на экране «Исключения», ссылка на обращение, шторка исключений по содержимому — ✕ на месте и «Исключений нет…», «Черновиков писем» нет');
   }
 
   // 063: «Владелец и администраторы» — секция панели события (до 063 — главный экран комнаты; контракт
@@ -2265,10 +2291,17 @@ addEventListener('message', (e) => {
       });
       if (!bottom.same) problems.push('кнопки «Сохранить», «Раздать заново», «Удалить конкурс» — не в одной карточке');
       if (bottom.gaps.some((g) => g < 8)) problems.push(`между кнопками нет отступа: ${bottom.gaps.join(', ')}`);
+      // 075: когда розданы роли и сколько их знают — на экране конкурса, в блоке «Конкурс» на «Управлении» — нет
+      if (!(await page.locator('#main .ds-notice', { hasText: /^Роли разданы .+\. Знают свою роль: 0 из 2\.$/ }).count())) problems.push('на экране конкурса нет строки о раздаче ролей');
       await page.waitForTimeout(300);
       await page.screenshot({ path: snapPath('67-contest'), fullPage: true });
       await page.locator('#heroBack').click();
       await page.locator('#main .ds-section-title', { hasText: 'Участники' }).waitFor({ timeout: 5000 });
+      const contestBlock = await page.evaluate(() => {
+        const head = [...document.querySelectorAll('#main .ds-section-title')].find((x) => x.textContent === 'Конкурс');
+        return head?.nextElementSibling?.textContent ?? null;
+      });
+      if (!contestBlock?.endsWith('🎭 Открыть конкурс') || /Роли разданы|Знают свою роль/.test(contestBlock)) problems.push(`блок «Конкурс» после раздачи: ${contestBlock}`);
       await toPanel(page, 'members');
       for (const u of [lena, misha, nina]) {
         const chip = page.locator('#main .ds-list-item', { hasText: u.name }).locator('.ds-chip', { hasText: 'не знает свою роль' });
@@ -2323,7 +2356,7 @@ addEventListener('message', (e) => {
     await shot(misha, '67-contest-info-open', { event: E, tab: 'Инфо', fullPage: false, before: (p) => p.locator('#main .ds-ward-card__name').first().click() });
 
     if (problems.length) colorProblems.push(...problems.map((x) => 'конкурс (067): ' + x));
-    else console.log('✔ конкурс (067): экран — поле за полем, очищенное исчезает, «Не учитывать» без потери черновика, раздача — роли играющим, сообщение без роли; в «Участниках» метка «не знает свою роль», «Показать роль» — своя роль без отметки; на «Инфо» первым — обращение и размытая роль, касание открывает и снимает метку');
+    else console.log('✔ конкурс (067, 075): экран — поле за полем, очищенное исчезает, «Не учитывать» без потери черновика, раздача — роли играющим, сообщение без роли, строка о раздаче — только на экране конкурса; в «Участниках» метка «не знает свою роль», «Показать роль» — своя роль без отметки; на «Инфо» первым — обращение и размытая роль, касание открывает и снимает метку');
   }
 
   async function checkDonate() {
@@ -2582,7 +2615,7 @@ addEventListener('message', (e) => {
   // 010: запрет возврата и список «Удалённые» в эвенте B
   await w.api(admin, 'admin.game', { event: B, rejoin: false });
   await w.api(admin, 'admin.remove', { event: B, id: people[1].id });
-  await shot(admin, '22-removed-list', { event: B, tab: 'Управление' });
+  await shot(admin, '22-removed-list', { event: B, tab: 'Управление', before: (p) => toPanel(p, 'invite') }); // 075: на экране «Приглашение»
   await checkDateFields(admin, B);
   // 027: свой календарь автожеребьёвки — дата не задана: текущий месяц, ничего не выделено, «Готово» недоступна
   const openAutoDraw = async (p) => {

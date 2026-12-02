@@ -6,6 +6,7 @@ export default {
 
   // Invitation: registration, link, joining with approval, return of removed people
   'app.admin.invite.title': 'Einladung',
+  'app.admin.invite.open': 'Einladungen einrichten',
   'app.admin.invite.regOpen': 'Anmeldung offen',
   'app.admin.invite.regClosed': 'Anmeldung geschlossen',
   'app.admin.invite.noLink': 'Noch kein Link: Der Bot-Inhaber muss einmal /setup öffnen (siehe README)',

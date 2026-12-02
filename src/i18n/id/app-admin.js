@@ -6,6 +6,7 @@ export default {
 
   // Invitation: registration, link, joining by approval, return of removed people
   'app.admin.invite.title': 'Undangan',
+  'app.admin.invite.open': 'Atur undangan',
   'app.admin.invite.regOpen': 'Pendaftaran dibuka',
   'app.admin.invite.regClosed': 'Pendaftaran ditutup',
   'app.admin.invite.noLink': 'Tautan belum ada: pemilik bot harus membuka /setup sekali (lihat README)',

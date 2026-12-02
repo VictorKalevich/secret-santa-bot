@@ -152,7 +152,7 @@ function appRules(app) {
     const b = topBlock(lines, name);
     return b ? lines.slice(b[0], b[1] + 1).map(code).join('\n') : '';
   };
-  const invite = body('adminInvite');
+  const invite = body('adminInvitePage'); // 075: карточка приглашения — на своём экране
   return {
     removed: lines.flatMap((l, i) => FORBIDDEN.filter((f) => code(l).includes(f)).map((f) => `${where(i + 1)}: ${f}`)),
     invite: [
