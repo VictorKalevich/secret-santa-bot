@@ -21,18 +21,10 @@ export default {
   'app.event.chat.wardHint': 'Hai una domanda?',
   // "Letter"
   'app.event.letter.title': "Letterina a Babbo Natale",
-  'app.event.letter.leftEmpty': "La letterina è rimasta vuota.",
-  'app.event.letter.lastChange': "Ultima modifica: {time}",
-  'app.event.letter.placeholder': "Caro Babbo Natale, quest'anno vorrei tanto…\n\nScrivi cosa ti piacerebbe ricevere, cosa ami, le taglie, i colori preferiti e cosa proprio non vuoi.",
   'app.event.letter.placeholderShort': "Caro Babbo Natale, quest'anno vorrei tanto…",
-  'app.event.letter.counter': "{length} / {max} caratteri",
-  'app.event.letter.unsaved': "Ci sono modifiche non salvate",
-  'app.event.letter.savedAt': "Salvata: {time}",
   'app.event.letter.stamp': "LETTA",
   'app.event.letter.stampRead': "Il tuo Babbo Natale ha letto questa letterina",
   'app.event.letter.readPrevious': "Babbo Natale vede la versione precedente e l'ha già letta.",
-  'app.event.letter.saved': "✅ Letterina salvata",
-  'app.event.letter.savedSanta': "✅ Salvata. Se Babbo Natale ha le notifiche attive, lo saprà tra qualche minuto",
   // Letter draft (041, 058): state, who sees what, buttons, save errors
   'app.event.draft.label': "Testo della letterina",
   'app.event.draft.changes': "📝 Bozza delle modifiche",

@@ -1,7 +1,6 @@
 // Texts of app part 03-home (060): the "My events" home screen and the "New event" sheet (063)
 export default {
   // Leaving an event or a tab (058): asks only about what is not saved by itself
-  'app.home.unsaved': '心愿信还没保存。不保存就离开吗？',
   // Error screen on an event, back to the list
   'app.home.toEvents': '返回活动列表',
   // Shared labels (also on the event screen)

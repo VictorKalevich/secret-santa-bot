@@ -1,8 +1,8 @@
 // node --test tests/letter-typing.ui.mjs (Chrome или CHROME_PATH); Worker и D1 из локального тестового мира.
 // 069 (specs/069-letter-typing/): длинное письмо в узком окне ПК (как Telegram Desktop — WebView на Chromium). Строка с
 // курсором после каждого нажатия — между верхом окна и верхом липкой кнопки «Опубликовать письмо» (071: плашка статуса не
-// липнет — уходит вверх вместе с письмом); подстройка высоты поля без набора не двигает прокрутку (черновик и прежний
-// редактор); черновик — через 5 с после правки.
+// липнет — уходит вверх вместе с письмом); подстройка высоты поля без набора не двигает прокрутку; черновик — через 5 с
+// после правки. 073: обычного редактора нет — только черновик.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
@@ -13,7 +13,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const LONG = Array.from({ length: 40 }, (_, i) => `Строка письма ${i + 1}: шарф, варежки и что-нибудь ещё к празднику`).join('\n');
 
 // Событие до жеребьёвки: владелец бота участвует, ещё двое — письмо можно править
-async function letterWorld({ drafts }) {
+async function letterWorld() {
   const w = await startWorld({});
   const owner = { id: 6901, name: 'Олег' };
   await w.say(owner, '/start ' + (await w.setup()).adminCode);
@@ -22,7 +22,6 @@ async function letterWorld({ drafts }) {
   const code = /start=(inv_[a-z0-9]+)/.exec((await w.api(owner, 'admin.state', { event })).settings.invite_link)[1];
   for (const u of [{ id: 6911, name: 'Аня' }, { id: 6912, name: 'Боря' }]) { await w.say(u, '/start ' + code); await w.say(u, u.name); }
   await w.api(owner, 'admin.participate', { event, on: true });
-  if (drafts) await w.api(owner, 'admin.game', { event, letter_drafts: true });
   return { w, owner, event };
 }
 
@@ -93,7 +92,7 @@ const put = (page, at) => page.evaluate((at) => {
 
 test('069: длинное письмо в узком окне — строка с курсором видна после каждого нажатия', async (t) => {
   const browser = await launch(t);
-  const p = await openLetter(t, browser, await letterWorld({ drafts: true }));
+  const p = await openLetter(t, browser, await letterWorld());
   await p.field.fill(LONG);
   await p.field.focus();
   const check = async (what) => {
@@ -125,31 +124,29 @@ test('069: длинное письмо в узком окне — строка �
   assert.deepEqual(p.errors, []);
 });
 
-test('069: подстройка высоты без набора не двигает прокрутку — черновик и прежний редактор', async (t) => {
+test('069: подстройка высоты без набора не двигает прокрутку', async (t) => {
   const browser = await launch(t);
-  for (const drafts of [true, false]) {
-    const p = await openLetter(t, browser, await letterWorld({ drafts }));
-    await p.field.fill(LONG);
-    await sleep(100);
-    const y = await p.page.evaluate(() => { scrollTo(0, Math.round(document.documentElement.scrollHeight / 2)); return scrollY; });
-    assert.ok(y > 500, 'страница прокручена к середине письма');
-    // Программная правка («Восстановить» — так же): браузер к курсору не прокручивает — прокрутка прежняя
-    const after = await p.page.evaluate(() => {
-      const ta = document.querySelector('textarea.ds-input--letter');
-      ta.dispatchEvent(new Event('input'));
-      const same = scrollY;
-      ta.value += '\nещё строка';
-      ta.dispatchEvent(new Event('input'));
-      return [same, scrollY];
-    });
-    assert.deepEqual(after, [y, y], `${drafts ? 'черновик' : 'прежний редактор'}: прокрутка ${y} → ${after}`);
-    assert.deepEqual(p.errors, []);
-  }
+  const p = await openLetter(t, browser, await letterWorld());
+  await p.field.fill(LONG);
+  await sleep(100);
+  const y = await p.page.evaluate(() => { scrollTo(0, Math.round(document.documentElement.scrollHeight / 2)); return scrollY; });
+  assert.ok(y > 500, 'страница прокручена к середине письма');
+  // Программная правка («Восстановить» — так же): браузер к курсору не прокручивает — прокрутка прежняя
+  const after = await p.page.evaluate(() => {
+    const ta = document.querySelector('textarea.ds-input--letter');
+    ta.dispatchEvent(new Event('input'));
+    const same = scrollY;
+    ta.value += '\nещё строка';
+    ta.dispatchEvent(new Event('input'));
+    return [same, scrollY];
+  });
+  assert.deepEqual(after, [y, y], `прокрутка ${y} → ${after}`);
+  assert.deepEqual(p.errors, []);
 });
 
 test('069: одна правка черновика — сохранение через 5 с, не раньше', async (t) => {
   const browser = await launch(t);
-  const p = await openLetter(t, browser, await letterWorld({ drafts: true }));
+  const p = await openLetter(t, browser, await letterWorld());
   await sleep(300);
   const before = p.count('wishlist.draft');
   await p.field.fill('Дорогой Санта!');

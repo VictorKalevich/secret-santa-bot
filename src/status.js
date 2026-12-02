@@ -23,7 +23,7 @@ export function publicEvent(ev) {
     draw_done: !!ev.draw_done,
     revealed: !!ev.revealed,
     ring: !!ev.ring,
-    letter_drafts: !!ev.letter_drafts,
+    letter_drafts: true, // 073: черновики всегда; страница прежней версии в кэше Telegram выбирает по признаку редактор
     approval: !!ev.approval,
     rejoin: !!ev.rejoin, // 010: удалённые организатором могут вернуться по ссылке
     draw_auto_date: ev.draw_auto_date, // 037: участникам — строка «Автожеребьёвка» на «Инфо»

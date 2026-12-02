@@ -21,18 +21,10 @@ export default {
   'app.event.chat.wardHint': 'Masz pytanie?',
   // "Letter"
   'app.event.letter.title': 'List do Tajemniczego Mikołaja',
-  'app.event.letter.leftEmpty': 'List pozostał pusty.',
-  'app.event.letter.lastChange': 'Ostatnia zmiana: {time}',
-  'app.event.letter.placeholder': 'Drogi Mikołaju! W tym roku marzę o…\n\nNapisz, co chcesz dostać, co lubisz, rozmiary ubrań, ulubione kolory — i czego na pewno nie chcesz.',
   'app.event.letter.placeholderShort': 'Drogi Mikołaju! W tym roku marzę o…',
-  'app.event.letter.counter': '{length} / {max} znaków',
-  'app.event.letter.unsaved': 'Są niezapisane zmiany',
-  'app.event.letter.savedAt': 'Zapisano {time}',
   'app.event.letter.stamp': 'PRZECZYTANY',
   'app.event.letter.stampRead': 'Twój Mikołaj przeczytał ten list',
   'app.event.letter.readPrevious': 'Mikołaj widzi poprzednią wersję i już ją przeczytał.',
-  'app.event.letter.saved': '✅ List zapisany',
-  'app.event.letter.savedSanta': '✅ Zapisano. Jeśli Mikołaj ma włączone powiadomienia, dowie się o tym w ciągu kilku minut',
   // Letter draft (041, 058): state, who sees what, buttons, save errors
   'app.event.draft.label': 'Treść listu',
   'app.event.draft.changes': '📝 Szkic zmian',

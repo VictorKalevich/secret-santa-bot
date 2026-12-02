@@ -32,7 +32,6 @@ async function stampWorld({ drafts = false } = {}) {
   const code = /start=(inv_[a-z0-9]+)/.exec((await w.api(owner, 'admin.state', { event: E })).settings.invite_link)[1];
   const people = NAMES.map((name, i) => ({ id: 7101 + i, name }));
   for (const u of people) { await w.say(u, '/start ' + code); await w.say(u, u.name); }
-  if (drafts) await w.api(owner, 'admin.game', { event: E, letter_drafts: true });
   const api = (u, action, body = {}) => w.api(u, action, { event: E, ...body });
   const byId = new Map([owner, ...people].map((u) => [u.id, u]));
   const santaOf = (u) => byId.get(w.query('SELECT santa FROM pairs WHERE event_id = ? AND ward = ?', E, u.id)[0].santa);
@@ -285,7 +284,7 @@ test('печать строит только letterStamp, признак при�
   assert.deepEqual(found.map(([n, why]) => `${where(n)}: ${why}`), []);
   const [a, b] = partLines('05-event.js.txt');
   const sets = appLines.slice(a, b + 1).filter((l) => /letter_read = false/.test(l));
-  assert.equal(sets.length, 2, 'после «Сохранить» и после «Опубликовать»');
+  assert.equal(sets.length, 1, 'после «Опубликовать» (073: обычного редактора с «Сохранить» нет)');
 });
 
 test('от противного: печать в обход и самодельный признак находятся', () => {
@@ -304,8 +303,8 @@ test('от противного: печать в обход и самодель�
 });
 
 // 071: пояснений «Письмо увидит твой Санта…» и «Это письмо доступно твоему Санте.» нет; «Раскрасить письмо» — прямо над
-// главной кнопкой письма в обоих редакторах; в редакторе черновика печать — в строке заголовка плашки (letterStamp без
-// содержимого), письмо — без обёртки печати
+// главной кнопкой письма; в редакторе черновика печать — в строке заголовка плашки (letterStamp без содержимого), письмо —
+// без обёртки печати. 073: «Письмо» — только редактор черновика
 const REMOVED_KEYS = ['app.event.letter.hint', 'app.event.draft.seesLetter'];
 function layoutRules(lines) {
   const found = [];
@@ -317,8 +316,8 @@ function layoutRules(lines) {
     return r ? { at: r[0] + 1, text: lines.slice(r[0], r[1] + 1).map(code).join('\n') } : { at: 1, text: '' };
   };
   const my = part('renderMy'), ed = part('letterDraftEditor');
-  if (!/ui\.card\(letter\.node, [^;]*, cardBtn, saveBtn\)\);/.test(my.text)) {
-    found.push([my.at, 'renderMy: «Раскрасить письмо» — не прямо над «Сохранить» внизу карточки']);
+  if (!/nodes\.push\(letterDraftEditor\(m, /.test(my.text) || /\b(saveBtn|cardBtn|letterStamp)\b/.test(my.text)) {
+    found.push([my.at, 'renderMy: письмо — не только редактор черновика (073)']);
   }
   if (!/, card, publish\);/.test(ed.text)) found.push([ed.at, 'letterDraftEditor: «Раскрасить письмо» — не прямо над «Опубликовать»']);
   const own = /const (\w+) = letterStamp\(\);/.exec(ed.text);

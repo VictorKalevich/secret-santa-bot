@@ -56,6 +56,7 @@ export default {
   // Participant requests
   'app.admin.support.titleCount': 'Anliegen der Teilnehmer · {n}',
   'app.admin.support.title': 'Anliegen der Teilnehmer',
+  'app.admin.support.open': 'Anliegen öffnen',
   'app.admin.support.empty': 'Noch keine Anliegen.',
   'app.admin.support.closed': '✅ geschlossen',
   'app.admin.support.waiting': '🆕 wartet auf Antwort',
@@ -102,6 +103,7 @@ export default {
 
   // Participants: list, marks, insertion, reminder
   'app.admin.members.title': 'Teilnehmer',
+  'app.admin.showList': 'Liste anzeigen',
   'app.admin.members.letters': 'Wunschzettel geschrieben: {filled} von {total}.',
   'app.admin.members.registering': 'meldet sich an…',
   'app.admin.members.letter': '✉️ Wunschzettel da',
@@ -123,6 +125,7 @@ export default {
   'app.admin.rules.different': 'Es braucht zwei verschiedene Personen',
   // Exclusions
   'app.admin.exclusions.title': 'Ausschlüsse',
+  'app.admin.exclusions.open': 'Ausschlüsse einrichten',
   'app.admin.exclusions.empty': 'Keine Ausschlüsse – jeder kann jeden beschenken.',
   'app.admin.exclusions.both': '{giver} und {receiver} beschenken sich nicht gegenseitig',
   'app.admin.exclusions.one': '{giver} beschenkt {receiver} nicht',
@@ -191,7 +194,6 @@ export default {
   'app.admin.params.deadline': 'Wunschzettel schreiben bis',
   'app.admin.params.notes': 'Notizen für alle',
   'app.admin.params.notesPlaceholder': 'Beliebige Regeln und Details für alle',
-  'app.admin.params.letterDrafts': 'Wunschzettel-Entwürfe',
   'app.admin.params.autoDraw': 'Auto-Auslosung',
   'app.admin.params.autoDrawHint': 'Am gewählten Tag lost der Bot selbst aus – zur Zeit der täglichen Erinnerungen.',
   'app.admin.params.revealAuto': 'Wichtel am Tag nach der Bescherung aufdecken',
@@ -224,6 +226,7 @@ export default {
   'app.admin.danger.canceled': '↩️ Auslosung aufgehoben. Paare gelöscht: {n}',
   // Owner and admins of the event (063; before 063 - on the home screen)
   'app.admin.admins.title': 'Inhaber und Admins',
+  'app.admin.admins.open': 'Details öffnen',
   'app.admin.admins.none': 'Noch keine Admins.',
   'app.admin.admins.transfer': 'Inhaberrechte der Runde übertragen',
   'app.admin.admins.transferConfirm': '«{name}» zum Inhaber der Runde machen? Admins ernennen und entfernen, Paare ansehen und die Runde löschen kann dann nur diese Person. Der bisherige Inhaber bleibt Admin.',

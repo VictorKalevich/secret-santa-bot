@@ -21,18 +21,10 @@ export default {
   'app.event.chat.wardHint': 'Ada pertanyaan?',
   // "Letter"
   'app.event.letter.title': 'Surat untuk Secret Santa',
-  'app.event.letter.leftEmpty': 'Surat dibiarkan kosong.',
-  'app.event.letter.lastChange': 'Terakhir diubah {time}',
-  'app.event.letter.placeholder': 'Santa yang baik! Tahun ini aku ingin sekali…\n\nTulis apa yang ingin kamu terima, apa yang kamu suka, ukuran baju, warna favorit — dan apa yang pasti tidak kamu mau.',
   'app.event.letter.placeholderShort': 'Santa yang baik! Tahun ini aku ingin sekali…',
-  'app.event.letter.counter': '{length} / {max} karakter',
-  'app.event.letter.unsaved': 'Ada perubahan yang belum disimpan',
-  'app.event.letter.savedAt': 'Tersimpan {time}',
   'app.event.letter.stamp': 'DIBACA',
   'app.event.letter.stampRead': 'Santa-mu sudah membaca surat ini',
   'app.event.letter.readPrevious': 'Santa melihat versi sebelumnya dan sudah membacanya.',
-  'app.event.letter.saved': '✅ Surat tersimpan',
-  'app.event.letter.savedSanta': '✅ Tersimpan. Jika notifikasi Santa aktif, dia akan tahu dalam beberapa menit',
   // Letter draft: state, who sees what, buttons, saving errors
   'app.event.draft.label': 'Teks surat',
   'app.event.draft.changes': '📝 Draf perubahan',

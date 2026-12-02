@@ -56,6 +56,7 @@ export default {
   // Participant support requests
   'app.admin.support.titleCount': 'Tiket peserta · {n}',
   'app.admin.support.title': 'Tiket peserta',
+  'app.admin.support.open': 'Buka tiket',
   'app.admin.support.empty': 'Belum ada tiket.',
   'app.admin.support.closed': '✅ ditutup',
   'app.admin.support.waiting': '🆕 menunggu balasan',
@@ -102,6 +103,7 @@ export default {
 
   // Participants: list, marks, inserting, reminder
   'app.admin.members.title': 'Peserta',
+  'app.admin.showList': 'Tampilkan daftar',
   'app.admin.members.letters': 'Surat ditulis: {filled} dari {total}.',
   'app.admin.members.registering': 'sedang mendaftar…',
   'app.admin.members.letter': '✉️ ada surat',
@@ -123,6 +125,7 @@ export default {
   'app.admin.rules.different': 'Harus dua orang yang berbeda',
   // Exclusions
   'app.admin.exclusions.title': 'Pengecualian',
+  'app.admin.exclusions.open': 'Atur pengecualian',
   'app.admin.exclusions.empty': 'Tidak ada pengecualian — siapa pun bisa memberi kado ke siapa pun.',
   'app.admin.exclusions.both': '{giver} dan {receiver} tidak saling memberi kado',
   'app.admin.exclusions.one': '{giver} tidak memberi kado ke {receiver}',
@@ -189,7 +192,6 @@ export default {
   'app.admin.params.deadline': 'Tulis surat paling lambat',
   'app.admin.params.notes': 'Catatan untuk semua',
   'app.admin.params.notesPlaceholder': 'Aturan dan detail apa pun untuk semua',
-  'app.admin.params.letterDrafts': 'Draf surat',
   'app.admin.params.autoDraw': 'Undian otomatis',
   'app.admin.params.autoDrawHint': 'Pada hari yang dipilih, bot akan melakukan undian sendiri — pada jam pengingat harian.',
   'app.admin.params.revealAuto': 'Ungkap para Santa sehari setelah tukar kado',
@@ -222,6 +224,7 @@ export default {
   'app.admin.danger.canceled': '↩️ Undian dibatalkan. Pasangan dihapus: {n}',
   // Event owner and admins (063; before 063 - on the home screen)
   'app.admin.admins.title': 'Pemilik dan admin',
+  'app.admin.admins.open': 'Buka detail',
   'app.admin.admins.none': 'Belum ada admin.',
   'app.admin.admins.transfer': 'Serahkan kepemilikan acara',
   'app.admin.admins.transferConfirm': 'Jadikan «{name}» pemilik acara? Hanya dia yang bisa menunjuk dan mencopot admin, membuka pasangan, dan menghapus acara. Pemilik sebelumnya tetap menjadi admin.',

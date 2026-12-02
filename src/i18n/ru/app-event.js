@@ -21,18 +21,10 @@ export default {
   'app.event.chat.wardHint': 'Есть вопрос?',
   // «Письмо»
   'app.event.letter.title': 'Письмо Тайному Санте',
-  'app.event.letter.leftEmpty': 'Письмо осталось пустым.',
-  'app.event.letter.lastChange': 'Последнее изменение {time}',
-  'app.event.letter.placeholder': 'Дорогой Санта! В этом году я мечтаю о…\n\nНапиши, что хочешь получить, что любишь, размеры одежды, любимые цвета — и чего точно не надо.',
   'app.event.letter.placeholderShort': 'Дорогой Санта! В этом году я мечтаю о…',
-  'app.event.letter.counter': '{length} / {max} символов',
-  'app.event.letter.unsaved': 'Есть несохранённые изменения',
-  'app.event.letter.savedAt': 'Сохранено {time}',
   'app.event.letter.stamp': 'ПРОЧИТАНО',
   'app.event.letter.stampRead': 'Санта прочитал это письмо',
   'app.event.letter.readPrevious': 'Санте видна предыдущая версия — он её прочитал.',
-  'app.event.letter.saved': '✅ Письмо сохранено',
-  'app.event.letter.savedSanta': '✅ Сохранено. Если у Санты включены уведомления, он узнает об этом через несколько минут',
   // Черновик письма (041, 058): состояние, кто что видит, кнопки, ошибки сохранения
   'app.event.draft.label': 'Текст письма',
   'app.event.draft.changes': '📝 Черновик изменений',

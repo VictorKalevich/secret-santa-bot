@@ -56,6 +56,7 @@ export default {
   // Participant tickets
   'app.admin.support.titleCount': 'Richieste dei partecipanti · {n}',
   'app.admin.support.title': 'Richieste dei partecipanti',
+  'app.admin.support.open': 'Apri le richieste',
   'app.admin.support.empty': "Ancora nessun ticket.",
   'app.admin.support.closed': "✅ chiuso",
   'app.admin.support.waiting': "🆕 in attesa di risposta",
@@ -102,6 +103,7 @@ export default {
 
   // Participants: list, marks, inserting, reminder
   'app.admin.members.title': 'Partecipanti',
+  'app.admin.showList': 'Mostra elenco',
   'app.admin.members.letters': 'Letterine scritte: {filled} su {total}.',
   'app.admin.members.registering': "iscrizione in corso…",
   'app.admin.members.letter': "✉️ letterina scritta",
@@ -123,6 +125,7 @@ export default {
   'app.admin.rules.different': "Servono due persone diverse",
   // Exclusions
   'app.admin.exclusions.title': "Esclusioni",
+  'app.admin.exclusions.open': 'Configura esclusioni',
   'app.admin.exclusions.empty': "Nessuna esclusione: chiunque può fare il regalo a chiunque.",
   'app.admin.exclusions.both': "{giver} e {receiver} non si fanno regali a vicenda",
   'app.admin.exclusions.one': "{giver} non fa il regalo a {receiver}",
@@ -191,7 +194,6 @@ export default {
   'app.admin.params.deadline': "Letterina entro il",
   'app.admin.params.notes': "Note per tutti",
   'app.admin.params.notesPlaceholder': "Regole e dettagli per tutti",
-  'app.admin.params.letterDrafts': "Bozze delle letterine",
   'app.admin.params.autoDraw': "Sorteggio automatico",
   'app.admin.params.autoDrawHint': "Nel giorno scelto il bot farà il sorteggio da solo, all'ora dei promemoria giornalieri.",
   'app.admin.params.revealAuto': "Rivela i Babbi Natale il giorno dopo lo scambio",
@@ -224,6 +226,7 @@ export default {
   'app.admin.danger.canceled': "↩️ Sorteggio annullato. Coppie eliminate: {n}",
   // Event owner and admins (063; before 063 - on the home screen)
   'app.admin.admins.title': "Proprietario e amministratori",
+  'app.admin.admins.open': 'Apri dettagli',
   'app.admin.admins.none': "Non ci sono ancora amministratori.",
   'app.admin.admins.transfer': "Cedi la proprietà dell'evento",
   'app.admin.admins.transferConfirm': "Rendere «{name}» proprietario dell'evento? Solo il nuovo proprietario potrà nominare e revocare gli amministratori, vedere le coppie ed eliminare l'evento. L'attuale proprietario resterà amministratore.",

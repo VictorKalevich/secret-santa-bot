@@ -21,18 +21,10 @@ export default {
   'app.event.chat.wardHint': '¿Tienes una pregunta?',
   // Letter
   'app.event.letter.title': 'Carta a tu Santa secreto',
-  'app.event.letter.leftEmpty': 'La carta quedó vacía.',
-  'app.event.letter.lastChange': 'Último cambio: {time}',
-  'app.event.letter.placeholder': 'Querido Santa: este año sueño con…\n\nEscribe qué te gustaría recibir, qué te gusta, tu talla de ropa, tus colores favoritos y qué no quieres de ninguna manera.',
   'app.event.letter.placeholderShort': 'Querido Santa: este año sueño con…',
-  'app.event.letter.counter': '{length} / {max} caracteres',
-  'app.event.letter.unsaved': 'Hay cambios sin guardar',
-  'app.event.letter.savedAt': 'Guardado: {time}',
   'app.event.letter.stamp': 'LEÍDA',
   'app.event.letter.stampRead': 'Tu Santa ha leído esta carta',
   'app.event.letter.readPrevious': 'Tu Santa ve la versión anterior y ya la leyó.',
-  'app.event.letter.saved': '✅ Carta guardada',
-  'app.event.letter.savedSanta': '✅ Guardado. Si tu Santa tiene los avisos activados, se enterará en unos minutos',
   // Letter draft: state, who sees what, buttons, save errors
   'app.event.draft.label': 'Texto de la carta',
   'app.event.draft.changes': '📝 Borrador de cambios',

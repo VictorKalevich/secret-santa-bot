@@ -1,7 +1,6 @@
 // Texts of app part 03-home (060): the "My events" home screen and the "New event" sheet (063)
 export default {
   // Leaving an event or a tab (058): asks only about what will not save by itself
-  'app.home.unsaved': 'A carta não foi salva. Sair sem salvar?',
   // Error screen on an event — back to the list
   'app.home.toEvents': 'Voltar para a lista de eventos',
   // Shared labels (also on the event screen)

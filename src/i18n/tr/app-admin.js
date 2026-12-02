@@ -49,6 +49,7 @@ export default {
 
   'app.admin.support.titleCount': 'Katılımcı talepleri · {n}',
   'app.admin.support.title': 'Katılımcı talepleri',
+  'app.admin.support.open': 'Talepleri aç',
   'app.admin.support.empty': "Henüz talep yok.",
   'app.admin.support.closed': "✅ kapatıldı",
   'app.admin.support.waiting': "🆕 yanıt bekliyor",
@@ -90,6 +91,7 @@ export default {
   'app.admin.transfer.done': "🔁 Katılım taşındı",
 
   'app.admin.members.title': 'Katılımcılar',
+  'app.admin.showList': 'Listeyi göster',
   'app.admin.members.letters': 'Mektup yazan: {filled}/{total}.',
   'app.admin.members.registering': "kayıt oluyor…",
   'app.admin.members.letter': "✉️ mektup var",
@@ -109,6 +111,7 @@ export default {
   'app.admin.rules.pickTwo': "İki kişi seç",
   'app.admin.rules.different': "İki farklı kişi gerekli",
   'app.admin.exclusions.title': "İstisnalar",
+  'app.admin.exclusions.open': 'İstisnaları ayarla',
   'app.admin.exclusions.empty': "İstisna yok — herkes herkese hediye verebilir.",
   'app.admin.exclusions.both': "{giver} ve {receiver} birbirine hediye vermez",
   'app.admin.exclusions.one': "{giver}, {receiver} için Noel Baba olamaz",
@@ -169,7 +172,6 @@ export default {
   'app.admin.params.deadline': "Mektup için son tarih",
   'app.admin.params.notes': "Herkes için notlar",
   'app.admin.params.notesPlaceholder': "Herkes için her türlü kural ve ayrıntı",
-  'app.admin.params.letterDrafts': "Mektup taslakları",
   'app.admin.params.autoDraw': "Otomatik çekiliş",
   'app.admin.params.autoDrawHint': "Seçilen gün bot çekilişi kendisi yapar — günlük hatırlatmaların saatinde.",
   'app.admin.params.revealAuto': "Hediyeleşmenin ertesi günü Noel Babaları açıkla",
@@ -200,6 +202,7 @@ export default {
   'app.admin.danger.canceled': "↩️ Çekiliş iptal edildi. Silinen eşleşme: {n}",
   // Event owner and admins (063; before 063 - on the home screen)
   'app.admin.admins.title': "Sahip ve yöneticiler",
+  'app.admin.admins.open': 'Ayrıntıları aç',
   'app.admin.admins.none': "Henüz yönetici yok.",
   'app.admin.admins.transfer': "Etkinlik sahipliğini devret",
   'app.admin.admins.transferConfirm': "«{name}» etkinliğin sahibi olsun mu? Yönetici atayıp çıkarmayı, eşleşmeleri açmayı ve etkinliği silmeyi yalnızca o yapabilecek. Önceki sahip yönetici olarak kalır.",

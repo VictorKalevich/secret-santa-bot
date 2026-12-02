@@ -1,13 +1,14 @@
 
   // ---------- состояние ----------
-  // view: 'home' (мои события, 063), 'settings' («Настройки», 063), 'event' (вкладки одного эвента) или 'contest' (экран
-  // конкурса события из «Управления», 067).
+  // view: 'home' (мои события, 063), 'settings' («Настройки», 063), 'event' (вкладки одного эвента), 'contest' (экран
+  // конкурса события из «Управления», 067) или 'panel' (отдельный экран «Управления», 073: panel — какой, panelY —
+  // прокрутка «Управления», к которой вернуться).
   // botOwner — владелец бота (me.is_owner; в событии state.me.is_owner — «владелец этого события», enterEvent); open —
   // открытый бот; create — можно ли создавать события (063: { bot } владельцу бота, { left, limit, next } по лимиту).
   // nav — номер экрана (009): растёт при каждом переходе; ответ сервера для прежнего экрана не рисуется.
   // drafts[evId] — несохранённые объявление и параметры эвента (переживают перерисовку панели).
-  // dirty — несохранённое на «Письме» (вопрос Telegram при закрытии, точка на вкладке): true — адрес или письмо без
-  // черновиков, перед уходом спросить; 'draft' — только черновик письма, при уходе он сохранится сам (058).
+  // dirty — несохранённое на «Письме» (вопрос Telegram при закрытии, точка на вкладке): 'draft' — черновик письма, при
+  // уходе он сохранится сам (058; другого несохранённого с 073 нет — письмо только в редакторе черновика).
   // wardCache — последний ответ ward.get: после закрытия переписки «Подопечный» перерисовывается без нового запроса и
   // загрузчика.
   const state = {
@@ -17,6 +18,7 @@
     support: null, supportAdmin: null, // 012: обращения — участнику его статус, админу — ничьи и непрочитанные
     roster: null, // 037: участники на «Инфо»
     contest: null, contestShown: '', // 067: своя роль в конкурсе; contestShown — раздача (token), роль которой открыта
+    panel: null, panelY: null, // 073: отдельный экран «Управления» и место прокрутки «Управления»
     looks: { postcards: [] }, // набор открыток — с сервера (me)
     botOwner: false, open: false, create: null,
     lang: 'ru', textsVersion: '', // 060: язык и версия словаря приложения (ответ me)
@@ -27,10 +29,9 @@
   const heroSub = document.getElementById('heroSub');
   const heroBack = document.getElementById('heroBack');
   const heroAction = document.getElementById('heroAction');
-  // Уход с события или вкладки (058): черновик письма — сохранить сразу, спросить — только о том, что само не сохранится
+  // Уход с события или вкладки (058): черновик письма — сохранить сразу, без вопроса (073: другого несохранённого нет)
   async function mayLeave() {
     if (saveLetterNow) saveLetterNow();
-    if (state.dirty === true && !(await confirmBox(t('app.home.unsaved')))) return false;
     if (state.dirty) setDirty(false);
     return true;
   }
@@ -38,9 +39,11 @@
     if (!(await mayLeave())) return;
     await goHome();
   }
-  // «‹» и системная «Назад» (063): из события и «Настроек» — к списку событий; с экрана конкурса (067) — в «Управление»
+  // «‹» и системная «Назад» (063): из события и «Настроек» — к списку событий; с экрана конкурса (067) и отдельного
+  // экрана «Управления» (073) — в «Управление»
   function goBack() {
     if (state.view === 'contest') return closeContest();
+    if (state.view === 'panel') return closePanel();
     if (state.view === 'event') return leaveEvent();
     if (state.view === 'settings') return goHome();
   }
@@ -130,6 +133,7 @@
       if (state.view === 'home') renderHome();
       else if (state.view === 'settings') renderSettings();
       else if (state.view === 'contest') renderContest();
+      else if (state.view === 'panel') renderAdmin();
       else {
         renderHero();
         renderTabs();
@@ -163,6 +167,7 @@
     state.wardCache = null;
     state.wardNameShown = false;
     state.contestShown = '';
+    state.panel = state.panelY = null;
     syncBack();
     showLoader();
     try { await reloadEvent(id); } catch (e) { if (nav === state.nav) showError(e, () => openEvent(id, tab, chat, support)); return; }
@@ -176,15 +181,17 @@
     if (tab === 'my' && !m) tab = 'info';
     state.tab = tab || (state.me.is_admin ? (m ? 'my' : 'admin')
       : m ? (state.ev.draw_done && m.has_ward && m.wishlist.trim() ? 'ward' : 'my') : 'info');
+    // 073: обращение в панели — шторкой на экране обращений
+    if (supportThread) { state.view = 'panel'; state.panel = 'support'; }
     render();
     if (chat === 'santa' && m && m.has_santa) openChat('santa');
     if (chat === 'ward' && m && m.has_ward) openChat('ward');
     if (support === 'my' && m) openSupport();
-    if (supportThread) openSupportThread(supportThread, id, () => (state.evId === id && state.tab === 'admin' ? render() : undefined));
+    if (supportThread) openSupportThread(supportThread, id, () => (state.evId === id && state.panel === 'support' ? render() : undefined));
   }
 
   // Системная кнопка «Назад» Telegram (009): закрывает шторку, иначе — как «‹» (063: из события и «Настроек» — к списку;
-  // 067: с экрана конкурса — в «Управление»)
+  // 067, 073: с экрана конкурса и отдельного экрана «Управления» — в «Управление»)
   function syncBack() {
     try {
       if (!tg || !ver('6.1')) return;

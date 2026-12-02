@@ -253,23 +253,17 @@ export function draftRules(text) {
   return found;
 }
 
-// 4. Уход: вопрос о несохранённом (060: текст словаря app.home.unsaved) — только в mayLeave, после saveLetterNow и только
-// при state.dirty === true; уходят через mayLeave
-const ASK = "confirmBox(t('app.home.unsaved'))";
+// 4. Уход (073): вопроса о несохранённом нет — письмо только в редакторе черновика, черновик при уходе сохраняется сам
+// (mayLeave → saveLetterNow, 058); уходят через mayLeave
 const ASK_RE = /confirmBox\(t\('app\.home\.unsaved'\)\)/;
 export function leaveRules(text) {
   const found = [];
-  const all = text.split('\n');
-  const may = block(text, 'mayLeave');
-  all.forEach((l, i) => {
-    if (ASK_RE.test(code(l)) && !(may && i + 1 >= may.line && i + 1 < may.line + may.text.split('\n').length)) {
-      found.push([i + 1, 'вопрос о несохранённом мимо mayLeave: черновик письма при уходе сохраняется сам']);
-    }
+  text.split('\n').forEach((l, i) => {
+    if (ASK_RE.test(code(l))) found.push([i + 1, 'вопрос о несохранённом: письмо только в редакторе черновика, черновик при уходе сохраняется сам (073)']);
   });
+  const may = block(text, 'mayLeave');
   if (!may) return [...found, [1, 'нет mayLeave']];
-  const save = may.text.indexOf('saveLetterNow()'), ask = may.text.indexOf(ASK);
-  if (save < 0 || ask < 0 || save > ask) found.push([may.line, 'mayLeave: сначала saveLetterNow(), потом вопрос']);
-  if (!new RegExp(String.raw`state\.dirty === true && !\(await ${ASK_RE.source}\)`).test(may.text)) found.push([may.line, "mayLeave: спрашивать только при state.dirty === true ('draft' сохранится сам)"]);
+  if (!may.text.includes('saveLetterNow()')) found.push([may.line, 'mayLeave: черновик не сохраняется сразу (saveLetterNow)']);
   for (const name of ['leaveEvent', 'renderTabs']) {
     const b = block(text, name);
     if (!b || !/await mayLeave\(\)/.test(b.text)) found.push([b?.line || 1, `${name}: уход не через mayLeave`]);
@@ -360,5 +354,5 @@ test('от противного: черновик по 450 мс мимо оче�
     '  function renderTabs() {',
     '    onclick: async () => { if (!(await mayLeave())) return; }',
     '  }');
-  assert.deepEqual(at(leaveRules(leave)), [6, 1, 1, 5]);
+  assert.deepEqual(at(leaveRules(leave)), [2, 6, 1, 5]);
 });

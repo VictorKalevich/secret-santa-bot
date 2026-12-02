@@ -10,8 +10,8 @@ import { initData } from './support/auth.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Событие после жеребьёвки: владелец бота и два игрока, без кольцевой
-async function drawnWorld({ open = false, drafts = false } = {}) {
+// Событие после жеребьёвки: владелец бота и два игрока, без кольцевой; draw: false — без жеребьёвки (письмо правится)
+async function drawnWorld({ open = false, draw = true } = {}) {
   const w = await startWorld({ open });
   const owner = { id: 5801, name: 'Олег' };
   const [a, b] = [{ id: 5811, name: 'Аня' }, { id: 5812, name: 'Боря' }];
@@ -22,8 +22,7 @@ async function drawnWorld({ open = false, drafts = false } = {}) {
   for (const u of [a, b]) { await w.say(u, '/start ' + code); await w.say(u, u.name); }
   await w.api(owner, 'admin.participate', { event, on: true });
   await w.api(owner, 'admin.ring', { event, on: false });
-  if (drafts) await w.api(owner, 'admin.game', { event, letter_drafts: true });
-  else await w.api(owner, 'admin.draw', { event });
+  if (draw) await w.api(owner, 'admin.draw', { event });
   return { w, owner, a, b, event };
 }
 
@@ -151,7 +150,7 @@ test('058: опрос переписки — закрытый бот раз в 6
 
 test('058: черновик — набор не чаще раза в 5 с, свернули — сразу, «Инфо» — сразу и без вопроса, быстрое возвращение — без отказа', async (t) => {
   const browser = await launch(t);
-  const { w, owner, event } = await drawnWorld({ drafts: true });
+  const { w, owner, event } = await drawnWorld({ draw: false });
   const p = await openApp(t, browser, w, owner, `event=${event}`);
   const field = p.page.getByLabel('Текст письма');
   const status = p.page.getByRole('status');

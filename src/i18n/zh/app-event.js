@@ -21,18 +21,10 @@ export default {
   'app.event.chat.wardHint': '有问题？',
   // "Letter"
   'app.event.letter.title': '给神秘圣诞老人的心愿信',
-  'app.event.letter.leftEmpty': '心愿信一直是空的。',
-  'app.event.letter.lastChange': '最后修改于 {time}',
-  'app.event.letter.placeholder': '亲爱的圣诞老人！今年我最想要的是…\n\n写下你想收到什么、喜欢什么、衣服尺码、喜欢的颜色，以及绝对不想要的东西。',
   'app.event.letter.placeholderShort': '亲爱的圣诞老人！今年我最想要的是…',
-  'app.event.letter.counter': '{length} / {max} 字',
-  'app.event.letter.unsaved': '有未保存的修改',
-  'app.event.letter.savedAt': '已于 {time} 保存',
   'app.event.letter.stamp': '已读',
   'app.event.letter.stampRead': '你的圣诞老人已读过这封心愿信',
   'app.event.letter.readPrevious': '圣诞老人看到的是上一个版本，并且已经读过。',
-  'app.event.letter.saved': '✅ 心愿信已保存',
-  'app.event.letter.savedSanta': '✅ 已保存。如果圣诞老人开启了通知，几分钟内就会知道',
   // Letter draft (041, 058): state, who sees what, buttons, save errors
   'app.event.draft.label': '心愿信内容',
   'app.event.draft.changes': '📝 修改草稿',

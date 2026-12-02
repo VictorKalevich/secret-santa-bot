@@ -21,18 +21,10 @@ export default {
   'app.event.chat.wardHint': 'Eine Frage?',
   // "Wish list"
   'app.event.letter.title': 'Wunschzettel für deinen Wichtel',
-  'app.event.letter.leftEmpty': 'Der Wunschzettel ist leer geblieben.',
-  'app.event.letter.lastChange': 'Zuletzt geändert: {time}',
-  'app.event.letter.placeholder': 'Lieber Wichtel! Dieses Jahr wünsche ich mir …\n\nSchreib, was du dir wünschst, was du magst, deine Kleidergrößen, Lieblingsfarben – und was du auf keinen Fall willst.',
   'app.event.letter.placeholderShort': 'Lieber Wichtel! Dieses Jahr wünsche ich mir …',
-  'app.event.letter.counter': '{length} / {max} Zeichen',
-  'app.event.letter.unsaved': 'Es gibt ungespeicherte Änderungen',
-  'app.event.letter.savedAt': 'Gespeichert: {time}',
   'app.event.letter.stamp': 'GELESEN',
   'app.event.letter.stampRead': 'Dein Wichtel hat diesen Wunschzettel gelesen',
   'app.event.letter.readPrevious': 'Dein Wichtel sieht die vorherige Fassung und hat sie gelesen.',
-  'app.event.letter.saved': '✅ Wunschzettel gespeichert',
-  'app.event.letter.savedSanta': '✅ Gespeichert. Hat dein Wichtel Benachrichtigungen an, erfährt er es in ein paar Minuten',
   // Wish list draft (041, 058): state, who sees what, buttons, save errors
   'app.event.draft.label': 'Text des Wunschzettels',
   'app.event.draft.changes': '📝 Entwurf mit Änderungen',

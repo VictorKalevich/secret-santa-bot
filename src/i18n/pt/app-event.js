@@ -21,18 +21,10 @@ export default {
   'app.event.chat.wardHint': 'Tem alguma dúvida?',
   // "Letter"
   'app.event.letter.title': 'Carta ao Papai Noel secreto',
-  'app.event.letter.leftEmpty': 'A carta ficou vazia.',
-  'app.event.letter.lastChange': 'Última alteração: {time}',
-  'app.event.letter.placeholder': 'Querido Papai Noel! Este ano eu sonho com…\n\nEscreva o que você quer ganhar, do que gosta, tamanhos de roupa, cores favoritas — e o que não quer de jeito nenhum.',
   'app.event.letter.placeholderShort': 'Querido Papai Noel! Este ano eu sonho com…',
-  'app.event.letter.counter': '{length} / {max} caracteres',
-  'app.event.letter.unsaved': 'Há alterações não salvas',
-  'app.event.letter.savedAt': 'Salvo: {time}',
   'app.event.letter.stamp': 'LIDA',
   'app.event.letter.stampRead': 'Seu Papai Noel leu esta carta',
   'app.event.letter.readPrevious': 'O Papai Noel vê a versão anterior e já a leu.',
-  'app.event.letter.saved': '✅ Carta salva',
-  'app.event.letter.savedSanta': '✅ Salvo. Se o seu Papai Noel tiver as notificações ativadas, ele vai saber disso em alguns minutos',
   // Letter draft (041, 058): state, who sees what, buttons, save errors
   'app.event.draft.label': 'Texto da carta',
   'app.event.draft.changes': '📝 Rascunho de alterações',

@@ -1,11 +1,13 @@
 // node --test tests/letter-drafts.ui.mjs (Chrome или CHROME_PATH); Worker и D1 из локального тестового мира.
+// 041: редактор черновика на телефоне; 073: черновики всегда — без галочки, публикация без черновика (wishlist.save,
+// прежняя страница) оставляет черновик для восстановления.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { startWorld, restoreFetch } from './support/world.mjs';
 import { initData } from './support/auth.mjs';
 
-test('041: редактор на телефоне, закрытие при вводе и переключение режима', async (t) => {
+test('041, 073: редактор черновика на телефоне — сразу, без переключения режима; восстановление и повтор сохранения', async (t) => {
   const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
   t.after(() => browser.close());
   const w = await startWorld();
@@ -27,25 +29,21 @@ test('041: редактор на телефоне, закрытие при вв�
   await page.goto('https://w.test/app?event=' + event + '#tgWebAppData=' + encodeURIComponent(initData(owner)));
   const btn = name => page.getByRole('button', { name, exact: true });
   const management = page.getByRole('button', { name: /🛠 Управление/ });
-  const setFlag = async (enabled) => {
-    await management.click();
-    await page.getByLabel('Черновики писем').setChecked(enabled);
-    const saved = page.waitForResponse(r => r.url().endsWith('/api/event.get'));
-    await btn('Сохранить').click();
-    await saved;
-    await page.getByRole('button', { name: /✉️ Письмо/ }).click();
-  };
-  await btn('Сохранить').waitFor();
-  assert.equal(await page.getByRole('status').count(), 0);
+  const field = page.getByLabel('Текст письма'), status = page.getByRole('status');
+  await field.waitFor();
+  await status.getByText('Письмо пока пустое', { exact: true }).waitFor();
+  assert.equal(await btn('Сохранить').count(), 0, 'обычного редактора нет');
   await page.setViewportSize({ width: 320, height: 640 });
   await page.getByRole('button', { name: /ℹ️ Инфо/ }).click();
   const info = page.locator('.ds-info-grid');
   assert.equal(await info.getByText('Владелец', { exact: true }).locator('xpath=following-sibling::dd[1]').textContent(), owner.name);
   assert.equal(await info.getByText('Администраторы', { exact: true }).count(), 0);
   assert.ok(await management.locator('.ds-tab__label').evaluate((label) => label.scrollWidth <= label.clientWidth));
+  await management.click();
+  await page.locator('.ds-section-title', { hasText: 'Параметры' }).waitFor();
+  assert.equal(await page.getByLabel('Черновики писем').count(), 0, 'галочки «Черновики писем» нет');
   await page.setViewportSize({ width: 390, height: 640 });
-  await setFlag(true);
-  const field = page.getByLabel('Текст письма'), status = page.getByRole('status');
+  await page.getByRole('button', { name: /✉️ Письмо/ }).click();
   await field.fill('Хочу чай');
   await page.reload();
   await field.waitFor();
@@ -56,19 +54,13 @@ test('041: редактор на телефоне, закрытие при вв�
   const saved = page.waitForResponse(r => r.url().endsWith('/api/wishlist.draft'));
   await field.fill(long);
   await saved;
-  await page.evaluate(() => window.scrollTo(0, 460));
-  const box = await status.boundingBox();
-  assert.ok(box.y >= 0 && box.y + box.height <= 640);
   await btn('Посмотреть опубликованное').click();
   await page.getByText('Хочу чай', { exact: true }).waitFor();
   await page.getByTitle('Закрыть', { exact: true }).click();
-  await setFlag(false);
-  const legacy = page.locator('textarea.ds-input--letter');
-  assert.equal(await legacy.inputValue(), 'Хочу чай');
-  await legacy.fill('Теперь кофе');
-  await btn('Сохранить').click();
-  await page.getByText(/^Сохранено сегодня в /).waitFor();
-  await setFlag(true);
+  // Публикация без черновика (страница прежней версии): письмо новое, черновик — для восстановления
+  await w.api(owner, 'wishlist.save', { event, text: 'Теперь кофе' });
+  await page.reload();
+  await field.waitFor();
   assert.equal(await field.inputValue(), 'Теперь кофе');
   await btn('Восстановить прежний черновик').click();
   assert.equal(await field.inputValue(), long);

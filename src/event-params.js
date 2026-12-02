@@ -11,7 +11,6 @@
 import { ISO_DATE } from './format.js';
 
 export const EVENT_PARAMS = {
-  letter_drafts: { kind: 'flag', default: 0 },
   budget: { kind: 'text', max: 100, default: '', template: true },
   place: { kind: 'text', max: 200, default: '', template: true },
   notes: { kind: 'text', max: 2000, default: '', template: true },
@@ -36,9 +35,9 @@ export const EVENT_STATE_RESET = {
 };
 export const EVENT_SERVICE = ['id', 'company_id', 'owner_id', 'title', 'created_at', 'created_by', 'invite_code', ...Object.keys(EVENT_STATE_RESET)];
 // Колонки, которые код больше не читает и не пишет (062: «Учитывать семьи» — семьи стали исключениями событий; 064: адрес
-// доставки, «участники могут писать друг другу», автозавершение — оно теперь у каждого события с датой). Остаются в схеме,
-// пока возможен откат на прежний код (docs/todo.md).
-export const EVENT_RETIRED = ['families_on', 'delivery_on', 'contacts_on', 'finish_auto'];
+// доставки, «участники могут писать друг другу», автозавершение — оно теперь у каждого события с датой; 073: черновики писем —
+// в каждом событии). Остаются в схеме, пока возможен откат на прежний код (docs/todo.md).
+export const EVENT_RETIRED = ['families_on', 'delivery_on', 'contacts_on', 'finish_auto', 'letter_drafts'];
 
 // Значение параметра из тела запроса — как его хранит база
 export function paramValue(spec, raw) {

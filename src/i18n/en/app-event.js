@@ -21,18 +21,10 @@ export default {
   'app.event.chat.wardHint': 'Got a question?',
   // "Letter"
   'app.event.letter.title': 'Letter to Secret Santa',
-  'app.event.letter.leftEmpty': 'The letter was left empty.',
-  'app.event.letter.lastChange': 'Last changed {time}',
-  'app.event.letter.placeholder': 'Dear Santa! This year I’m dreaming of…\n\nWrite what you’d like to get, what you love, clothing sizes, favorite colors — and what you definitely don’t want.',
   'app.event.letter.placeholderShort': 'Dear Santa! This year I’m dreaming of…',
-  'app.event.letter.counter': '{length} / {max} characters',
-  'app.event.letter.unsaved': 'You have unsaved changes',
-  'app.event.letter.savedAt': 'Saved {time}',
   'app.event.letter.stamp': 'READ',
   'app.event.letter.stampRead': 'Your Santa has read this letter',
   'app.event.letter.readPrevious': 'Santa sees the previous version and has read it.',
-  'app.event.letter.saved': '✅ Letter saved',
-  'app.event.letter.savedSanta': '✅ Saved. If your Santa has notifications on, they’ll know in a few minutes',
   // Letter draft (041, 058): state, who sees what, buttons, save errors
   'app.event.draft.label': 'Letter text',
   'app.event.draft.changes': '📝 Draft of changes',

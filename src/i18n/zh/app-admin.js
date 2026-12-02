@@ -56,6 +56,7 @@ export default {
   // Participant requests
   'app.admin.support.titleCount': '参与者求助 · {n}',
   'app.admin.support.title': '参与者求助',
+  'app.admin.support.open': '打开求助',
   'app.admin.support.empty': '还没有求助。',
   'app.admin.support.closed': '✅ 已关闭',
   'app.admin.support.waiting': '🆕 等待回复',
@@ -102,6 +103,7 @@ export default {
 
   // Participants: list, marks, inserting, reminder
   'app.admin.members.title': '参与者',
+  'app.admin.showList': '显示列表',
   'app.admin.members.letters': '已写心愿信：{filled}/{total}。',
   'app.admin.members.registering': '报名中…',
   'app.admin.members.letter': '✉️ 已写心愿信',
@@ -123,6 +125,7 @@ export default {
   'app.admin.rules.different': '需要两个不同的人',
   // Exclusions
   'app.admin.exclusions.title': '排除规则',
+  'app.admin.exclusions.open': '设置排除规则',
   'app.admin.exclusions.empty': '没有排除规则：任何人都可以送礼给任何人。',
   'app.admin.exclusions.both': '{giver} 和 {receiver} 互不送礼',
   'app.admin.exclusions.one': '{giver} 不送礼给 {receiver}',
@@ -189,7 +192,6 @@ export default {
   'app.admin.params.deadline': '心愿信截止日期',
   'app.admin.params.notes': '给所有人的备注',
   'app.admin.params.notesPlaceholder': '给所有人的规则和细节',
-  'app.admin.params.letterDrafts': '心愿信草稿',
   'app.admin.params.autoDraw': '自动抽签',
   'app.admin.params.autoDrawHint': '机器人会在选定的那天自动抽签，时间与每日提醒相同。',
   'app.admin.params.revealAuto': '送礼日期次日揭晓圣诞老人',
@@ -222,6 +224,7 @@ export default {
   'app.admin.danger.canceled': '↩️ 抽签已取消。已删除配对：{n}',
   // Event owner and admins (063; before 063 - on the home screen)
   'app.admin.admins.title': '所有者和管理员',
+  'app.admin.admins.open': '查看详情',
   'app.admin.admins.none': '还没有管理员。',
   'app.admin.admins.transfer': '转让活动所有者身份',
   'app.admin.admins.transferConfirm': '让“{name}”成为活动所有者？之后只有对方能任命和撤销管理员、查看配对和删除活动。原所有者将保留管理员身份。',

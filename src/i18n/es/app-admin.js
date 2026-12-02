@@ -56,6 +56,7 @@ export default {
   // Participant support requests
   'app.admin.support.titleCount': 'Consultas de los participantes · {n}',
   'app.admin.support.title': 'Consultas de los participantes',
+  'app.admin.support.open': 'Abrir consultas',
   'app.admin.support.empty': 'Todavía no hay consultas.',
   'app.admin.support.closed': '✅ cerrada',
   'app.admin.support.waiting': '🆕 esperando respuesta',
@@ -102,6 +103,7 @@ export default {
 
   // Participants: list, marks, adding to the draw, reminder
   'app.admin.members.title': 'Participantes',
+  'app.admin.showList': 'Mostrar lista',
   'app.admin.members.letters': 'Cartas escritas: {filled} de {total}.',
   'app.admin.members.registering': 'registrándose…',
   'app.admin.members.letter': '✉️ con carta',
@@ -123,6 +125,7 @@ export default {
   'app.admin.rules.different': 'Tienen que ser dos personas distintas',
   // Exclusions
   'app.admin.exclusions.title': 'Exclusiones',
+  'app.admin.exclusions.open': 'Configurar exclusiones',
   'app.admin.exclusions.empty': 'No hay exclusiones: cualquiera puede regalar a cualquiera.',
   'app.admin.exclusions.both': '{giver} y {receiver} no se regalan entre sí',
   'app.admin.exclusions.one': '{giver} no regala a {receiver}',
@@ -191,7 +194,6 @@ export default {
   'app.admin.params.deadline': 'Plazo para escribir la carta',
   'app.admin.params.notes': 'Notas para todos',
   'app.admin.params.notesPlaceholder': 'Cualquier regla o detalle para todos',
-  'app.admin.params.letterDrafts': 'Borradores de cartas',
   'app.admin.params.autoDraw': 'Sorteo automático',
   'app.admin.params.autoDrawHint': 'El día elegido, el bot hará el sorteo solo, a la hora de los recordatorios diarios.',
   'app.admin.params.revealAuto': 'Revelar a los Santas al día siguiente del intercambio',
@@ -224,6 +226,7 @@ export default {
   'app.admin.danger.canceled': '↩️ Sorteo cancelado. Asignaciones eliminadas: {n}',
   // Owner and admins of the event (063; before 063 — on the home screen)
   'app.admin.admins.title': 'Propietario y administradores',
+  'app.admin.admins.open': 'Ver detalles',
   'app.admin.admins.none': 'Todavía no hay administradores.',
   'app.admin.admins.transfer': 'Transferir la propiedad del evento',
   'app.admin.admins.transferConfirm': '¿Hacer a «{name}» propietario del evento? Solo esa persona podrá nombrar y quitar administradores, ver las asignaciones y eliminar el evento. El propietario anterior seguirá como administrador.',

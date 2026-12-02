@@ -1,7 +1,6 @@
 // Texts of app part 03-home (060): the "My events" home screen and the "New event" sheet (063)
 export default {
   // Leaving an event or tab (058): asks only about what will not be saved by itself
-  'app.home.unsaved': 'La letterina non è salvata. Uscire senza salvare?',
   // Error screen on an event - back to the list
   'app.home.toEvents': "Torna agli eventi",
   // Common labels (also on the event screen)

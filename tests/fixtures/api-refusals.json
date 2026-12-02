@@ -4178,11 +4178,11 @@
   },
   "041 member wishlist.draft": {
    "status": 400,
-   "error": "Черновики выключены. Открой письмо заново."
+   "error": "Передай текст письма."
   },
   "041 member wishlist.publish": {
    "status": 400,
-   "error": "Черновики выключены. Открой письмо заново."
+   "error": "Передай текст письма."
   },
   "041 admin wishlist.draft": {
    "status": 403,

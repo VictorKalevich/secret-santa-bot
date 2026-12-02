@@ -103,7 +103,6 @@ test('US1: режимы «выключено» и «без звука», пуб�
   await w.api(a, 'card.set', { event: ev, card: 'snow' });
   assert.equal(mark(a), 0, 'сохранение без изменений и открытка — без отметки');
   // Черновики (041): черновик — без отметки, публикация изменённого — отметка и уведомление, неизменённого — без
-  await w.api(boss, 'admin.game', { event: ev, letter_drafts: true });
   const draft = async () => (await w.api(a, 'event.get', { event: ev })).member.draft;
   const write = async (action, text) => {
     const d = await draft();

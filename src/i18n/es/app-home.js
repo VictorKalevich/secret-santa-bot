@@ -1,7 +1,6 @@
 // Spanish: app part 03-home (the "My events" home screen and the "New event" sheet).
 export default {
   // Leaving an event or a tab: asks only about what will not be saved by itself
-  'app.home.unsaved': 'La carta no está guardada. ¿Salir sin guardar?',
   // Error screen on an event: back to the list
   'app.home.toEvents': 'Volver a los eventos',
   // Common labels

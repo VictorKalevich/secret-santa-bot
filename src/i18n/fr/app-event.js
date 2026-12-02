@@ -21,18 +21,10 @@ export default {
   'app.event.chat.wardHint': 'Une question ?',
   // "Letter"
   'app.event.letter.title': "Lettre au Père Noël secret",
-  'app.event.letter.leftEmpty': "La lettre est restée vide.",
-  'app.event.letter.lastChange': "Dernière modification : {time}",
-  'app.event.letter.placeholder': "Cher Père Noël, cette année, je rêve de…\n\nÉcris ce que tu aimerais recevoir, ce que tu aimes, tes tailles de vêtements, tes couleurs préférées — et ce dont tu ne veux surtout pas.",
   'app.event.letter.placeholderShort': "Cher Père Noël, cette année, je rêve de…",
-  'app.event.letter.counter': "{length} / {max} caractères",
-  'app.event.letter.unsaved': "Modifications non enregistrées",
-  'app.event.letter.savedAt': "Enregistré : {time}",
   'app.event.letter.stamp': "LUE",
   'app.event.letter.stampRead': "Ton Père Noël a lu cette lettre",
   'app.event.letter.readPrevious': "Ton Père Noël voit la version précédente et l'a lue.",
-  'app.event.letter.saved': "✅ Lettre enregistrée",
-  'app.event.letter.savedSanta': "✅ Enregistré. Si ton Père Noël a activé les notifications, il sera prévenu d'ici quelques minutes",
   // Letter draft (041, 058): state, who sees what, buttons, save errors
   'app.event.draft.label': "Texte de la lettre",
   'app.event.draft.changes': "📝 Brouillon des modifications",

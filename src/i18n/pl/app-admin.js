@@ -56,6 +56,7 @@ export default {
   // Participant requests
   'app.admin.support.titleCount': 'Zgłoszenia uczestników · {n}',
   'app.admin.support.title': 'Zgłoszenia uczestników',
+  'app.admin.support.open': 'Otwórz zgłoszenia',
   'app.admin.support.empty': 'Nie ma jeszcze zgłoszeń.',
   'app.admin.support.closed': '✅ zamknięte',
   'app.admin.support.waiting': '🆕 czeka na odpowiedź',
@@ -102,6 +103,7 @@ export default {
 
   // Participants: list, marks, inserting, reminder
   'app.admin.members.title': 'Uczestnicy',
+  'app.admin.showList': 'Pokaż listę',
   'app.admin.members.letters': 'Napisane listy: {filled} z {total}.',
   'app.admin.members.registering': 'rejestruje się…',
   'app.admin.members.letter': '✉️ jest list',
@@ -123,6 +125,7 @@ export default {
   'app.admin.rules.different': 'Potrzebne są dwie różne osoby',
   // Exclusions
   'app.admin.exclusions.title': 'Wykluczenia',
+  'app.admin.exclusions.open': 'Ustaw wykluczenia',
   'app.admin.exclusions.empty': 'Brak wykluczeń — każdy może obdarować każdego.',
   'app.admin.exclusions.both': '{giver} i {receiver} nie obdarowują się nawzajem',
   'app.admin.exclusions.one': '{giver} nie obdarowuje osoby {receiver}',
@@ -195,7 +198,6 @@ export default {
   'app.admin.params.deadline': 'Termin napisania listu',
   'app.admin.params.notes': 'Notatki dla wszystkich',
   'app.admin.params.notesPlaceholder': 'Dowolne zasady i szczegóły dla wszystkich',
-  'app.admin.params.letterDrafts': 'Szkice listów',
   'app.admin.params.autoDraw': 'Losowanie automatyczne',
   'app.admin.params.autoDrawHint': 'W wybranym dniu bot sam przeprowadzi losowanie — o godzinie codziennych przypomnień.',
   'app.admin.params.revealAuto': 'Ujawnij Mikołajów dzień po wręczeniu',
@@ -228,6 +230,7 @@ export default {
   'app.admin.danger.canceled': '↩️ Losowanie anulowane. Usunięto par: {n}',
   // Event owner and admins (063; before 063 - on the home screen)
   'app.admin.admins.title': 'Właściciel i administratorzy',
+  'app.admin.admins.open': 'Otwórz szczegóły',
   'app.admin.admins.none': 'Nie ma jeszcze administratorów.',
   'app.admin.admins.transfer': 'Przekaż prawa właściciela wydarzenia',
   'app.admin.admins.transferConfirm': 'Mianować „{name}” właścicielem wydarzenia? Tylko ta osoba będzie mogła mianować i odwoływać administratorów, odkrywać pary i usunąć wydarzenie. Dotychczasowy właściciel zostanie administratorem.',

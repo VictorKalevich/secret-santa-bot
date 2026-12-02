@@ -1,7 +1,6 @@
 // Texts of app part 03-home (060): the "My events" home screen and the "New event" sheet (063)
 export default {
   // Leaving an event or a tab: asks only about what is not saved by itself
-  'app.home.unsaved': 'Surat belum disimpan. Keluar tanpa menyimpan?',
   // Error screen of an event — back to the list
   'app.home.toEvents': 'Ke daftar acara',
   // Shared labels (also on the event screen)

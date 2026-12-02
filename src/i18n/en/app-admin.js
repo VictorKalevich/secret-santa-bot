@@ -56,6 +56,7 @@ export default {
   // Participant support requests
   'app.admin.support.titleCount': 'Participant requests · {n}',
   'app.admin.support.title': 'Participant requests',
+  'app.admin.support.open': 'Open requests',
   'app.admin.support.empty': 'No support requests yet.',
   'app.admin.support.closed': '✅ closed',
   'app.admin.support.waiting': '🆕 waiting for a reply',
@@ -102,6 +103,7 @@ export default {
 
   // Participants: list, marks, adding to the draw, reminder
   'app.admin.members.title': 'Participants',
+  'app.admin.showList': 'Show list',
   'app.admin.members.letters': 'Letters written: {filled} of {total}.',
   'app.admin.members.registering': 'signing up…',
   'app.admin.members.letter': '✉️ has a letter',
@@ -123,6 +125,7 @@ export default {
   'app.admin.rules.different': 'Two different people are needed',
   // Exclusions
   'app.admin.exclusions.title': 'Exclusions',
+  'app.admin.exclusions.open': 'Set up exclusions',
   'app.admin.exclusions.empty': 'No exclusions — anyone can give to anyone.',
   'app.admin.exclusions.both': '{giver} and {receiver} don’t give to each other',
   'app.admin.exclusions.one': '{giver} doesn’t give to {receiver}',
@@ -191,7 +194,6 @@ export default {
   'app.admin.params.deadline': 'Write a letter by',
   'app.admin.params.notes': 'Notes for everyone',
   'app.admin.params.notesPlaceholder': 'Any rules and details for everyone',
-  'app.admin.params.letterDrafts': 'Letter drafts',
   'app.admin.params.autoDraw': 'Auto draw',
   'app.admin.params.autoDrawHint': 'On the chosen day the bot will run the draw itself — at the time of the daily reminders.',
   'app.admin.params.revealAuto': 'Reveal the Santas the day after the gift exchange',
@@ -224,6 +226,7 @@ export default {
   'app.admin.danger.canceled': '↩️ Draw canceled. Pairs deleted: {n}',
   // Owner and admins of the event (063; before 063 — on the home screen)
   'app.admin.admins.title': 'Owner and admins',
+  'app.admin.admins.open': 'Open details',
   'app.admin.admins.none': 'No admins yet.',
   'app.admin.admins.transfer': 'Transfer event ownership',
   'app.admin.admins.transferConfirm': 'Make “{name}” the owner of the event? Only they will be able to assign and remove admins, open the pairs and delete the event. The previous owner will stay an admin.',

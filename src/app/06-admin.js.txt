@@ -1,28 +1,33 @@
 
   // ---------- вкладка «Управление» ----------
   // Панель по секциям (030): renderAdmin читает ответ своего события и собирает объект панели p, секции — функции
-  // adminXxx(p) → узлы. Контракт — specs/030-admin-panel-parts/contracts/admin-panel.md
+  // adminXxx(p) → узлы. Контракт — specs/030-admin-panel-parts/contracts/admin-panel.md. Отдельные экраны «Управления»
+  // (073: state.view = 'panel') строит он же — секцией экрана из PANEL_PAGES по тому же ответу; контракт —
+  // specs/073-admin-pages/contracts/admin-pages.md
   const renderAdmin = screen(async ({ quiet = false } = {}) => {
     // Экран строится для эвента evId (009): все действия — над ним; ответ для покинутого экрана не рисуется.
     // Событие — только из своего ответа d (026): не из state.ev, которое могло устареть.
     // quiet (026) — тихая перестройка: без загрузчика, прежняя панель на экране до ответа, прокрутка сохраняется
     const nav = state.nav, evId = state.evId;
+    const page = state.view === 'panel' ? PANEL_PAGES[state.panel] : null;
     const live = () => nav === state.nav;
     const xapi = (action, body) => api(action, { ...(body || {}), event: evId });
     const again = (opts) => (live() ? renderAdmin(opts) : undefined);
+    if (page && !quiet) panelHero(page, '');
     if (!quiet) showLoader();
     let d;
     try { d = await xapi('admin.state'); } catch (e) { if (live()) showError(e); return; }
     if (!live()) return;
     const s = d.settings;
+    if (page) panelHero(page, s.title);
     const refresh = async (opts) => {
       if (!live()) return;
       await reloadMe().catch(() => {});
       await reloadEvent(evId).catch(() => {});
       if (!live()) return;
-      renderHero();
       if (!state.member && (state.tab === 'my' || state.tab === 'ward')) state.tab = 'admin';
-      renderTabs();
+      // На отдельном экране шапку ставит его перестройка (panelHero), вкладок там нет
+      if (!page) { renderHero(); renderTabs(); }
       syncBack();
       await again(opts);
     };
@@ -47,13 +52,55 @@
     // Владелец бота без участия и организаторства — гость (063): по своему ответу, не по state.ev (026)
     const guest = state.botOwner && !d.me_member && !d.organizers.some((u) => u.id === state.me.id);
     const nodes = [guestNotice(guest), finishedNotice(s)];
-    for (const section of [...sections, adminMembers, adminExclusions, adminFixed, adminDraw, adminContest, adminParams, adminLog, adminSwap, adminVault, adminOrganizers, adminDanger]) {
+    for (const section of page ? [page.section] : [...sections, adminMembers, adminExclusions, adminFixed, adminDraw, adminContest, adminParams, adminLog, adminSwap, adminVault, adminOrganizers, adminDanger]) {
       nodes.push(...section(p));
     }
     const y = window.scrollY;
+    // Возврат с отдельного экрана (073): «Управление» — к месту, с которого на него ушли
+    const back = page ? null : state.panelY;
+    if (!page) state.panelY = null;
     main.replaceChildren(...nodes.filter(Boolean));
     if (quiet) window.scrollTo(0, y);
+    else if (back !== null) {
+      // Поля подстраивают высоту в следующем кадре (autosize): у низа страницы место до него обрезалось бы
+      window.scrollTo(0, back);
+      requestAnimationFrame(() => window.scrollTo(0, back));
+    }
   });
+
+  // Отдельные экраны «Управления» (073): state.view = 'panel', state.panel — ключ; заголовок — как у блока, секция
+  // получает тот же объект панели p. «‹» и «Назад» — closePanel (goBack)
+  const PANEL_PAGES = {
+    support: { title: () => t('app.admin.support.title'), section: adminSupportPage },
+    members: { title: () => t('app.admin.members.title'), section: adminMembersPage },
+    exclusions: { title: () => t('app.admin.exclusions.title'), section: adminExclusionsPage },
+    organizers: { title: () => t('app.admin.admins.title'), section: adminOrganizersPage },
+  };
+  function openPanel(panel) {
+    state.panelY = window.scrollY;
+    state.view = 'panel';
+    state.panel = panel;
+    render();
+  }
+  function closePanel() {
+    state.view = 'event';
+    state.tab = 'admin';
+    state.panel = null;
+    render();
+  }
+  // Шапка экрана: «‹», заголовок экрана, название события — из ответа экрана (026); вкладок нет
+  function panelHero(page, title) {
+    heroBack.hidden = false;
+    heroTitle.textContent = page.title();
+    heroSub.textContent = title;
+    document.getElementById('tabs').hidden = true;
+  }
+  // Блок «Управления», ведущий на отдельный экран: одна второстепенная кнопка в карточке
+  function panelLink(label, panel) {
+    const btn = ui.btn(label, 'secondary', 'ds-btn--block');
+    btn.addEventListener('click', () => openPanel(panel));
+    return ui.card(btn);
+  }
 
   // Заголовок строки списка: имя и @username (заявки, удалённые, участники)
   const personTitle = (u) => h('div', { class: 'ds-list-item__title' }, u.name || t('app.core.noName'), u.username ? h('span', { class: 'ds-hint ds-text-regular' }, '  @' + u.username) : null);
@@ -202,11 +249,18 @@
     return [ui.card(hint, sel, inv)];
   }
 
-  // --- обращения участников (012): без текстов; переписка — в шторке обращения
+  // --- обращения участников (012): на «Управлении» — переход к списку (073); точка у заголовка — есть открытые обращения
   function adminSupport(p) {
+    const sup = p.d.support || { threads: [] };
+    const openCount = sup.threads.filter((th) => th.status === 'open').length;
+    const title = ui.section(openCount ? t('app.admin.support.titleCount', { n: openCount }) : t('app.admin.support.title'));
+    if (openCount) title.append(h('span', { class: 'ds-section-title__dot' }));
+    return [title, panelLink(t('app.admin.support.open'), 'support')];
+  }
+  // Экран обращений (073): без текстов; переписка — в шторке обращения, её закрытие перестраивает экран
+  function adminSupportPage(p) {
     const { d, me, evId, again } = p;
     const sup = d.support || { threads: [] };
-    const openCount = sup.threads.filter((th) => th.status === 'open').length;
     const list = h('div', { class: 'ds-card ds-card--flush' });
     if (!sup.threads.length) list.append(h('div', { class: 'ds-list-item ds-text-muted' }, t('app.admin.support.empty')));
     for (const th of sup.threads) {
@@ -221,7 +275,7 @@
         th.unread ? h('span', { class: 'ds-badge' }, String(th.unread)) : null,
         h('span', { class: 'ds-list-item__chevron' }, '›')));
     }
-    return [ui.section(openCount ? t('app.admin.support.titleCount', { n: openCount }) : t('app.admin.support.title')), list];
+    return [list];
   }
 
   // --- объявление (007); черновик переживает перерисовку панели (009)
@@ -328,10 +382,27 @@
       sel, go]);
   }
 
-  // --- участники
+  // --- участники: на «Управлении» — сколько написали письма, переход к списку (073) и «Напомнить…»
   function adminMembers(p) {
-    const { s, users, players, me, done, xapi, again } = p;
+    const { players, done, xapi } = p;
     const filled = players.filter((u) => u.has_wishlist).length;
+    const nodes = [
+      ui.section(t('app.admin.members.title')),
+      ui.hint(t('app.admin.members.letters', { filled, total: players.length }), 'ds-hint--inset'),
+      panelLink(t('app.admin.showList'), 'members')];
+    if (!done && players.length > filled) {
+      const remindBtn = ui.btn(t('app.admin.members.remind'), 'secondary', 'ds-btn--block');
+      remindBtn.addEventListener('click', () => busy(remindBtn, async () => {
+        const r = await xapi('admin.remind.unfilled');
+        toast(r.count ? t('app.admin.remindSent', { n: r.count }) : t('app.admin.members.allWrote'));
+      }));
+      nodes.push(remindBtn);
+    }
+    return nodes;
+  }
+  // Экран участников (073): метки, «⋯» — меню участника, вписывание после жеребьёвки
+  function adminMembersPage(p) {
+    const { s, users, me, done, xapi, again } = p;
     const list = h('div', { class: 'ds-card ds-card--flush' });
     if (!users.length) list.append(h('div', { class: 'ds-list-item ds-text-muted' }, t('app.event.people.empty')));
     for (const u of users) {
@@ -367,24 +438,16 @@
         }
       }
     }
-    const nodes = [
-      ui.section(t('app.admin.members.title')),
-      ui.hint(t('app.admin.members.letters', { filled, total: players.length }), 'ds-hint--inset'),
-      list];
-    if (!done && players.length > filled) {
-      const remindBtn = ui.btn(t('app.admin.members.remind'), 'secondary', 'ds-btn--block');
-      remindBtn.addEventListener('click', () => busy(remindBtn, async () => {
-        const r = await xapi('admin.remind.unfilled');
-        toast(r.count ? t('app.admin.remindSent', { n: r.count }) : t('app.admin.members.allWrote'));
-      }));
-      nodes.push(remindBtn);
-    }
-    return nodes;
+    return [list];
   }
 
-  // --- владелец и администраторы (063; до 063 — на главном экране комнаты): владельцу — назначить из участников, снять
-  // (✕), передать владение (👑); остальным — кто владелец и что назначает он
-  function adminOrganizers(p) {
+  // --- владелец и администраторы (063; до 063 — на главном экране комнаты): на «Управлении» — переход к экрану (073)
+  function adminOrganizers() {
+    return [ui.section(t('app.admin.admins.title')), panelLink(t('app.admin.admins.open'), 'organizers')];
+  }
+  // Экран (073): владельцу — назначить из участников, снять (✕), передать владение (👑); остальным — кто владелец и что
+  // назначает он
+  function adminOrganizersPage(p) {
     const { d, players, me, xapi, refresh } = p;
     const crown = async (u, btns) => {
       if (!(await confirmBox(t('app.admin.admins.transferConfirm', { name: u.name })))) return;
@@ -406,7 +469,7 @@
         actions));
     }
     if (!d.organizers.length) list.append(h('div', { class: 'ds-list-item ds-text-muted' }, t('app.admin.admins.none')));
-    const nodes = [ui.section(t('app.admin.admins.title')), list];
+    const nodes = [list];
     if (!me.is_owner) {
       const owner = d.organizers.find((u) => u.owner);
       nodes.push(ui.hint(owner ? t('app.admin.admins.onlyOwnerNamed', { name: owner.name }) : t('app.admin.admins.onlyOwner', { owner: ownerWord() }), 'ds-hint--inset'));
@@ -456,15 +519,25 @@
     return t(key, { giver: '\u0001giver\u0001', receiver: '\u0001receiver\u0001' }).split(/\u0001(giver|receiver)\u0001/)
       .map((part, i) => (i % 2 ? h('b', {}, names[part]) : part)).filter((part) => part !== '');
   }
-  // both / one — ключи словаря строки взаимной и односторонней пары; del — кнопка ✕ { title, run(pair) }, без неё
-  // список только для чтения
+  // both / one — ключи словаря строки взаимной и односторонней пары; del — кнопка ✕ { title, run(pair), inPlace }, без
+  // неё список только для чтения. После ✕ панель перестраивается; inPlace (073, список в шторке) — строка уходит на
+  // месте (шторка ниже по содержимому), после последней — строка empty, экран под шторкой перестраивается тихо
   function ruleList(p, pairs, { empty, both, one, del }) {
     const list = h('div', { class: 'ds-card ds-card--flush' });
-    if (!pairs.length) list.append(h('div', { class: 'ds-list-item ds-text-muted' }, empty));
+    const none = () => h('div', { class: 'ds-list-item ds-text-muted' }, empty);
+    if (!pairs.length) list.append(none());
     for (const pair of pairs) {
-      list.append(h('div', { class: 'ds-list-item' },
-        h('div', { class: 'ds-grow' }, rulePairText(p, pair.mutual ? both : one, pair)),
-        del ? h('button', { class: 'ds-icon-btn', title: del.title, onclick: (ev) => busy(ev.currentTarget, async () => { await del.run(pair); await p.again(); }) }, '✕') : null));
+      const row = h('div', { class: 'ds-list-item' }, h('div', { class: 'ds-grow' }, rulePairText(p, pair.mutual ? both : one, pair)));
+      if (del) {
+        row.append(h('button', { class: 'ds-icon-btn', title: del.title, onclick: (ev) => busy(ev.currentTarget, async () => {
+          await del.run(pair);
+          if (!del.inPlace) return p.again();
+          row.remove();
+          if (!list.children.length) list.append(none());
+          await p.again({ quiet: true });
+        }) }, '✕'));
+      }
+      list.append(row);
     }
     return list;
   }
@@ -484,17 +557,22 @@
     return { selA, selB, mutualRow: h('label', { class: 'ds-check' }, mutual, t('app.admin.rules.mutual')), btn };
   }
 
-  // --- исключения
+  // --- исключения: на «Управлении» (только в идущем событии) — переход к экрану (073)
   function adminExclusions(p) {
+    if (p.done) return [];
+    return [ui.section(t('app.admin.exclusions.title')), panelLink(t('app.admin.exclusions.open'), 'exclusions')];
+  }
+  // Экран (073): форма добавления, под ней «Показать список» — список в шторке
+  function adminExclusionsPage(p) {
     const { s, d, me, done, xapi } = p;
-    if (done) return [];
     // 009: после жеребьёвки исключения только для чтения — по заменам можно было бы вычислить пары.
-    // Владелец пары видит и так — для него заморозки нет (010)
-    const exFrozen = s.draw_done && !me.is_owner;
-    const exList = ruleList(p, rulePairs(d.exclusions), {
+    // Владелец пары видит и так — для него заморозки нет (010). Завершённое событие — только для чтения
+    const exFrozen = done || (s.draw_done && !me.is_owner);
+    const show = ui.btn(t('app.admin.showList'), 'secondary', 'ds-btn--block');
+    show.addEventListener('click', () => openSheet(t('app.admin.exclusions.title'), ruleList(p, rulePairs(d.exclusions), {
       empty: t('app.admin.exclusions.empty'), both: 'app.admin.exclusions.both', one: 'app.admin.exclusions.one',
-      del: exFrozen ? null : { title: t('app.admin.exclusions.del'), run: (e) => xapi('admin.exclusion.del', e) },
-    });
+      del: exFrozen ? null : { title: t('app.admin.exclusions.del'), run: (e) => xapi('admin.exclusion.del', e), inPlace: true },
+    })));
     const exForm = exFrozen ? null : ruleForm(p, {
       to: t('app.admin.exclusions.to'), label: t('app.admin.exclusions.add'), mutual: true,
       add: async (giver, receiver, mutual) => {
@@ -503,11 +581,10 @@
       },
     });
     return [
-      ui.section(t('app.admin.exclusions.title')),
-      exList,
       exFrozen ? null : ui.card(
         s.draw_done ? null : ui.hint(t('app.admin.exclusions.hint')),
         exForm.selA, exForm.selB, exForm.mutualRow, exForm.btn),
+      ui.card(show),
     ];
   }
 
@@ -654,7 +731,6 @@
         title: t('app.admin.params.autoDraw'), hint: t('app.admin.params.autoDrawHint') });
     }
     const checks = {
-      letter_drafts: h('input', { type: 'checkbox', checked: val('letter_drafts') }),
       reveal_auto: h('input', { type: 'checkbox', checked: val('reveal_auto') }),
     };
     const saveGame = ui.btn(t('app.core.save'), '', 'ds-btn--block');
@@ -692,7 +768,6 @@
         field(t('app.admin.params.place'), f.place),
         field(t('app.admin.params.deadline'), f.deadline),
         field(t('app.admin.params.notes'), f.notes),
-        h('label', { class: 'ds-check' }, checks.letter_drafts, t('app.admin.params.letterDrafts')),
         f.draw_auto_date ? field(t('app.admin.params.autoDraw'), f.draw_auto_date) : null,
         h('label', { class: 'ds-check' }, checks.reveal_auto, t('app.admin.params.revealAuto')),
         noDate,

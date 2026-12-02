@@ -1,7 +1,6 @@
 // Texts of app part 03-home (060): the "My events" home screen and the "New event" sheet (063)
 export default {
   // Leaving an event or a tab (058): asks only about what will not save by itself
-  'app.home.unsaved': 'List nie został zapisany. Wyjść bez zapisywania?',
   'app.home.toEvents': 'Do listy wydarzeń',
   'app.home.you': '  (ty)',
   // Event state: labels in the list; "active" — also the "Status" row on "Info"

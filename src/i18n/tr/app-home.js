@@ -1,6 +1,5 @@
 // Texts of app part 03-home (060): the "My events" home screen and the "New event" sheet (063)
 export default {
-  'app.home.unsaved': 'Mektup kaydedilmedi. Kaydetmeden çıkılsın mı?',
   'app.home.toEvents': "Etkinlik listesine dön",
   'app.home.you': "  (sen)",
   'app.home.finished': "bitti",

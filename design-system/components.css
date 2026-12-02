@@ -109,6 +109,12 @@
   font-size: var(--ds-text-sm); font-weight: var(--ds-weight-semibold);
   text-transform: uppercase; letter-spacing: var(--ds-tracking-caps);
 }
+/* Точка у заголовка секции (073): в разделе есть то, что ждёт организатора, — вид точки вкладок, но в строке после текста */
+.ds-section-title__dot {
+  display: inline-block; vertical-align: middle; margin-left: var(--ds-space-1-5);
+  width: var(--ds-size-dot); height: var(--ds-size-dot); border-radius: var(--ds-radius-round);
+  background: var(--ds-color-warning);
+}
 .ds-card { background: var(--ds-color-surface); border-radius: var(--ds-radius-lg); padding: var(--ds-space-4); margin-bottom: var(--ds-space-3); }
 .ds-card--flush { padding: 0; overflow: hidden; }
 

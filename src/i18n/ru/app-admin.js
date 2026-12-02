@@ -57,6 +57,7 @@ export default {
   // Обращения участников
   'app.admin.support.titleCount': 'Обращения участников · {n}',
   'app.admin.support.title': 'Обращения участников',
+  'app.admin.support.open': 'Открыть обращения',
   'app.admin.support.empty': 'Обращений пока нет.',
   'app.admin.support.closed': '✅ закрыто',
   'app.admin.support.waiting': '🆕 ждёт ответа',
@@ -103,6 +104,7 @@ export default {
 
   // Участники: список, отметки, вписывание, напоминание
   'app.admin.members.title': 'Участники',
+  'app.admin.showList': 'Показать список',
   'app.admin.members.letters': 'Письма написали {filled} из {total}.',
   'app.admin.members.registering': 'регистрируется…',
   'app.admin.members.letter': '✉️ письмо есть',
@@ -124,6 +126,7 @@ export default {
   'app.admin.rules.different': 'Нужны два разных человека',
   // Исключения
   'app.admin.exclusions.title': 'Исключения',
+  'app.admin.exclusions.open': 'Настроить исключения',
   'app.admin.exclusions.empty': 'Исключений нет — подарить может кто угодно кому угодно.',
   'app.admin.exclusions.both': '{giver} и {receiver} не дарят друг другу',
   'app.admin.exclusions.one': '{giver} не дарит {receiver}',
@@ -194,7 +197,6 @@ export default {
   'app.admin.params.deadline': 'Написать письмо до',
   'app.admin.params.notes': 'Заметки для всех',
   'app.admin.params.notesPlaceholder': 'Любые правила и детали для всех',
-  'app.admin.params.letterDrafts': 'Черновики писем',
   'app.admin.params.autoDraw': 'Автожеребьёвка',
   'app.admin.params.autoDrawHint': 'В выбранный день бот сам проведёт жеребьёвку — в час ежедневных напоминаний.',
   'app.admin.params.revealAuto': 'Раскрыть Сант на следующий день после вручения',
@@ -227,6 +229,7 @@ export default {
   'app.admin.danger.canceled': '↩️ Жеребьёвка отменена. Пар удалено: {n}',
   // Владелец и администраторы события (063; до 063 — на главном экране комнаты)
   'app.admin.admins.title': 'Владелец и администраторы',
+  'app.admin.admins.open': 'Открыть подробности',
   'app.admin.admins.none': 'Администраторов пока нет.',
   'app.admin.admins.transfer': 'Передать владение событием',
   'app.admin.admins.transferConfirm': 'Сделать «{name}» владельцем события? Назначать и снимать администраторов, открывать пары и удалять событие сможет только он(а). Прежний владелец останется администратором.',

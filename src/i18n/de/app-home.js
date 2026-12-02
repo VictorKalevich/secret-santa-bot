@@ -1,7 +1,6 @@
 // Texts of app part 03-home (061, German): the "My rounds" home screen and the "New round" sheet (063)
 export default {
   // Leaving a round or tab (058): asks only about what is not saved by itself
-  'app.home.unsaved': 'Der Wunschzettel ist nicht gespeichert. Ohne Speichern verlassen?',
   // Error screen of a round - back to the list
   'app.home.toEvents': 'Zu den Runden',
   // Shared labels (also on the round screen)

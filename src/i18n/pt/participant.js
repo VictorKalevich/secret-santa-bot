@@ -3,8 +3,6 @@ export default {
   // Postcard: value not from the set
   'participant.noCard': 'Esse cartão não existe — escolha um da lista.',
   // Letter and drafts (041)
-  'participant.draftsOn': 'Os rascunhos foram ativados. Abra a carta de novo para publicar.',
-  'participant.draftsOff': 'Os rascunhos foram desativados. Abra a carta de novo.',
   'participant.settingsChanged': 'As configurações do evento mudaram. Abra a carta de novo.',
   'participant.noText': 'Envie o texto da carta.',
   'participant.emptyLetter': 'Escreva a carta antes de publicar.',

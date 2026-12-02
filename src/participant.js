@@ -109,9 +109,10 @@ export async function eventView(ctx, ev, member) {
     out.member = {
       wishlist: member.wishlist,
       wishlist_updated_at: member.wishlist_updated_at,
-      ...(ev.letter_drafts ? { draft: {
+      // Черновик письма (041) — в каждом событии (073)
+      draft: {
         text: member.draft_text, revision: member.letter_revision, stale: !!member.draft_stale, joined_at: member.joined_at,
-      } } : {}),
+      },
       card: member.card, // 038: открытка письма
       has_ward: !!pair,
       has_santa: !!wardPair,
@@ -162,8 +163,8 @@ export async function setCard(ctx, ev, raw) {
 export const NOTIFY_MARK = `notify_at = CASE WHEN EXISTS (SELECT 1 FROM pairs WHERE pairs.event_id = members.event_id
   AND pairs.ward = members.user_id) THEN ? ELSE notify_at END`;
 
+// Публикация без черновика: кнопки в приложении нет (073), действие осталось; черновик автора помечается устаревшим
 export async function saveWishlist(ctx, ev, member, raw) {
-  if (ev.letter_drafts) return no(tx('participant.draftsOn'));
   const text = String(raw ?? '').replace(/\r\n/g, '\n');
   if (text.length > MAX_CHARS) {
     return no(tooLong(text.length));
@@ -173,16 +174,15 @@ export async function saveWishlist(ctx, ev, member, raw) {
   const now = Math.max(Date.now(), member.wishlist_updated_at + 1);
   const result = await ctx.db.prepare(`UPDATE members SET wishlist = ?, wishlist_updated_at = ?, letter_revision = letter_revision + 1,
       draft_stale = (draft_text IS NOT NULL), ${NOTIFY_MARK} WHERE event_id = ? AND user_id = ?
-      AND EXISTS (SELECT 1 FROM events WHERE id = members.event_id AND letter_drafts = 0 AND status = 'active')`)
+      AND EXISTS (SELECT 1 FROM events WHERE id = members.event_id AND status = 'active')`)
     .bind(text, now, now, ev.id, ctx.me.tg_id).run();
   if (!result.meta.changes) return no(tx('participant.settingsChanged'));
   return { ok: true, updated_at: now };
 }
 
-// Одна условная запись проверяет текущий режим, участие и версию. При публикации
+// Одна условная запись проверяет участие, версию и что событие идёт. При публикации
 // снятие черновика и обновление текста для Санты вступают в силу вместе.
 export async function writeLetterDraft(ctx, ev, member, body, publish) {
-  if (!ev.letter_drafts) return no(tx('participant.draftsOff'));
   if (typeof body.text !== 'string') return no(tx('participant.noText'));
   const text = body.text.replace(/\r\n/g, '\n');
   if (text.length > MAX_CHARS) return no(tooLong(text.length));
@@ -197,7 +197,7 @@ export async function writeLetterDraft(ctx, ev, member, body, publish) {
   const values = !publish ? [text === member.wishlist ? null : text] : changed ? [text, updated, updated] : [];
   const result = await ctx.db.prepare(`UPDATE members SET ${assignment}, draft_stale = 0, letter_revision = letter_revision + 1
     WHERE event_id = ? AND user_id = ? AND letter_revision = ? AND joined_at = ?
-    AND EXISTS (SELECT 1 FROM events WHERE id = members.event_id AND letter_drafts = 1 AND status = 'active')`)
+    AND EXISTS (SELECT 1 FROM events WHERE id = members.event_id AND status = 'active')`)
     .bind(...values, ev.id, ctx.me.tg_id, body.revision, body.joined_at).run();
   return result.meta.changes ? { ok: true, revision: body.revision + 1, updated_at: updated } : no(conflict);
 }

@@ -4,7 +4,7 @@
 // checkRegistration в tests/screenshots.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { APP, where, partLines, indent, code, blockAt, ownerOf } from './support/app-source.mjs';
+import { APP, where, partLines, indent, code, blockAt, ownerOf, topBlock } from './support/app-source.mjs';
 
 const PANEL = partLines('06-admin.js.txt');
 const PANEL_MAX = 100;
@@ -70,11 +70,53 @@ export function copies(text) {
   return found;
 }
 
+// ---------- 4. Отдельные экраны «Управления» (073) ----------
+// Блок со списком ведёт на свой экран: в блоке — panelLink(…, 'экран') и ни списка, ни формы; экран — строка PANEL_PAGES
+// со своей секцией. Точка у заголовка — только у обращений и только при открытых. Список исключений — в шторке, ✕ —
+// на месте (inPlace). Контракт — specs/073-admin-pages/contracts/admin-pages.md
+const LINKS = [
+  ['adminSupport', 'support', 'adminSupportPage'],
+  ['adminMembers', 'members', 'adminMembersPage'],
+  ['adminExclusions', 'exclusions', 'adminExclusionsPage'],
+  ['adminOrganizers', 'organizers', 'adminOrganizersPage'],
+];
+export function panelPages(text) {
+  const lines = text.split('\n');
+  const found = [];
+  const part = (name) => {
+    const r = topBlock(lines, name);
+    return r ? { at: r[0] + 1, text: lines.slice(r[0], r[1] + 1).map(code).join('\n') } : null;
+  };
+  const pages = part('PANEL_PAGES');
+  for (const [name, key, page] of LINKS) {
+    const b = part(name);
+    if (!b) { found.push([1, `нет ${name}`]); continue; }
+    if (!new RegExp(`panelLink\\(t\\('[\\w.]+'\\), '${key}'\\)`).test(b.text)) found.push([b.at, `${name}: нет перехода panelLink(…, '${key}')`]);
+    if (/ds-card--flush|ruleList\(|ruleForm\(|adminMemberMenu\(|openSupportThread\(/.test(b.text)) {
+      found.push([b.at, `${name}: список или форма на «Управлении» — им место на экране ${key}`]);
+    }
+    if (!pages || !new RegExp(`\\b${key}: \\{ title: \\(\\) => t\\('[\\w.]+'\\), section: ${page} \\}`).test(pages.text)) {
+      found.push([pages?.at || 1, `PANEL_PAGES: экран ${key} — не ${page}`]);
+    }
+  }
+  lines.forEach((l, i) => {
+    if (/ds-section-title__dot/.test(code(l)) && (ownerOf(lines, i).name !== 'adminSupport' || !/^\s*if \(openCount\) /.test(l))) {
+      found.push([i + 1, 'точка у заголовка — только у обращений и только при открытых (openCount)']);
+    }
+  });
+  const ex = part('adminExclusionsPage');
+  if (!ex || !/openSheet\(t\('app\.admin\.exclusions\.title'\), ruleList\(/.test(ex.text) || !/inPlace: true/.test(ex.text)) {
+    found.push([ex?.at || 1, 'исключения: список — в шторке, ✕ — на месте (inPlace)']);
+  }
+  return found;
+}
+
 // ---------- тесты ----------
 const RULES = [
   [`1. функции панели не длиннее ${PANEL_MAX} строк`, longPanelFunctions],
   ['2. переключатель, от которого зависит другая часть панели, обновляет её', togglesUpdate],
   ['3. без копий: заголовок «имя  @username» и возврат к событию после шторки — по одному помощнику', copies],
+  ['4. блоки со списками ведут на свои экраны, точка — у открытых обращений, исключения — в шторке (073)', panelPages],
 ];
 for (const [name, rule] of RULES) {
   test(name, () => {
@@ -135,4 +177,39 @@ test('от противного 3: копия вне своего помощни
     '    const own = openSheet(t, [], { onClose: async () => { renderWard({ cached: true }); } });',
     '  }');
   assert.deepEqual(at(copies(text)), [3, 10]);
+});
+
+test('от противного 4: список на «Управлении», экран не по таблице, лишняя точка и список исключений без шторки находятся', () => {
+  const ok = [
+    '  const PANEL_PAGES = {',
+    "    support: { title: () => t('a.support'), section: adminSupportPage },",
+    "    members: { title: () => t('a.members'), section: adminMembersPage },",
+    "    exclusions: { title: () => t('a.ex'), section: adminExclusionsPage },",
+    "    organizers: { title: () => t('a.org'), section: adminOrganizersPage },",
+    '  };',
+    '  function adminSupport(p) {',
+    "    if (openCount) title.append(h('span', { class: 'ds-section-title__dot' }));",
+    "    return [title, panelLink(t('a.open'), 'support')];",
+    '  }',
+    '  function adminMembers(p) {',
+    "    return [panelLink(t('a.show'), 'members')];",
+    '  }',
+    '  function adminExclusions(p) {',
+    "    return [panelLink(t('a.ex'), 'exclusions')];",
+    '  }',
+    '  function adminExclusionsPage(p) {',
+    "    show.addEventListener('click', () => openSheet(t('app.admin.exclusions.title'), ruleList(p, pairs, { del: { inPlace: true } })));",
+    '  }',
+    '  function adminOrganizers() {',
+    "    return [panelLink(t('a.org'), 'organizers')];",
+    '  }',
+  ];
+  assert.deepEqual(panelPages(ok.join('\n')), []);
+  const bad = [...ok];
+  bad[3] = "    exclusions: { title: () => t('a.ex'), section: adminExclusions },";
+  bad[11] = "    const list = h('div', { class: 'ds-card ds-card--flush' }); return [panelLink(t('a.show'), 'members'), list];";
+  bad[14] = "    return [ruleList(p, pairs, {}), panelLink(t('a.ex'), 'exclusions')];";
+  bad[17] = "    nodes.push(ruleList(p, pairs, { del: {} }));";
+  bad[20] = "    return [h('span', { class: 'ds-section-title__dot' }), panelLink(t('a.org'), 'organizers')];";
+  assert.deepEqual(at(panelPages(bad.join('\n'))), [11, 14, 1, 21, 17]);
 });

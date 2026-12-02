@@ -25,7 +25,6 @@ async function letterWorld({ drafts = false } = {}) {
   const invite = /start=(inv_[a-z0-9]+)/.exec((await w.api(owner, 'admin.state', { event: E })).settings.invite_link)[1];
   const people = ['Аня', 'Боря', 'Вера'].map((name, i) => ({ id: 7211 + i, name }));
   for (const u of people) { await w.say(u, '/start ' + invite); await w.say(u, u.name); }
-  if (drafts) await w.api(owner, 'admin.game', { event: E, letter_drafts: true });
   const api = (u, action, body = {}) => w.api(u, action, { event: E, ...body });
   const save = async (u, text) => {
     if (!drafts) return api(u, 'wishlist.save', { text });
