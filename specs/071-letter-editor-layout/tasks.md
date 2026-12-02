@@ -36,7 +36,7 @@
 
 - [X] T009 [P] `README.md` (печать в режиме черновиков — рядом с «Опубликовано»), `CLAUDE.md` (строка 071, описания
   069/070), `specs/070-letter-read-stamp/contracts/letter-stamp.md` (указатель на 071)
-- [ ] T010 `npm test`, Chrome (`letter-stamp.ui.mjs`, `letter-typing.ui.mjs`, `poll-drafts.ui.mjs`), `npm run test:e2e`,
+- [X] T010 `npm test`, Chrome (`letter-stamp.ui.mjs`, `letter-typing.ui.mjs`, `poll-drafts.ui.mjs`), `npm run test:e2e`,
   `npm run screenshots`; коммит, пуш, слияние в `main`, выкат второго, проверка, выкат первого
 
 ## Зависимости
