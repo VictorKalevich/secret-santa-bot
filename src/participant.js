@@ -115,6 +115,7 @@ export async function eventView(ctx, ev, member) {
       card: member.card, // 038: открытка письма
       has_ward: !!pair,
       has_santa: !!wardPair,
+      letter_read: letterRead(member, wardPair), // 070: только автору письма
       unread: pair || wardPair ? unreadFrom(r.unread) : { from_ward: 0, from_santa: 0 },
     };
     out.can = { edit_letter: !isFinished(ev), chat_write: chatWritable(ev) };
@@ -123,6 +124,11 @@ export async function eventView(ctx, ev, member) {
   Object.assign(out, supportCountsView(r.support, { member: !!member, admin: !!me.is_admin }));
   return out;
 }
+
+// 070: Санта видел нынешнюю публикацию письма — тот же текст с тем же временем (время меняет каждое сохранение
+// изменённого текста, поэтому «А → Б → А» — снова не прочитано)
+const letterRead = (member, wardPair) => !!wardPair && !!member.wishlist.trim()
+  && wardPair.seen_text === member.wishlist && wardPair.seen_letter_at === member.wishlist_updated_at;
 
 // Список участников на «Инфо» (037, specs/037-info-people/contracts/info-people.md): имена, роли и до жеребьёвки — сколько
 // написали письма; ни отметок по людям, ни пар. @username — у каждого, у кого он есть (064)
@@ -163,7 +169,8 @@ export async function saveWishlist(ctx, ev, member, raw) {
     return no(tooLong(text.length));
   }
   if (text === member.wishlist) return { ok: true, updated_at: member.wishlist_updated_at };
-  const now = Date.now();
+  // 070: время — версия публикации (печать «Прочитано»), у изменённого текста оно всегда новое
+  const now = Math.max(Date.now(), member.wishlist_updated_at + 1);
   const result = await ctx.db.prepare(`UPDATE members SET wishlist = ?, wishlist_updated_at = ?, letter_revision = letter_revision + 1,
       draft_stale = (draft_text IS NOT NULL), ${NOTIFY_MARK} WHERE event_id = ? AND user_id = ?
       AND EXISTS (SELECT 1 FROM events WHERE id = members.event_id AND letter_drafts = 0 AND status = 'active')`)
@@ -195,7 +202,10 @@ export async function writeLetterDraft(ctx, ev, member, body, publish) {
   return result.meta.changes ? { ok: true, revision: body.revision + 1, updated_at: updated } : no(conflict);
 }
 
-// ward.get: подопечный и его письмо (только Санте); открытие запоминает увиденное письмо
+// ward.get: подопечный и его письмо (только Санте); открытие запоминает увиденное письмо и его время (070). Запись —
+// только той же пары (подопечного могли сменить после чтения) и не назад: запоздавшая запись более раннего открытия не
+// отменяет более позднее. Запомненное время новее нынешнего письма бывает только после слияния участий (письмо нового
+// аккаунта со своим временем, 009) — тогда оно уже не про это письмо и перезаписывается
 export async function wardView(ctx, ev) {
   const { db, me } = ctx;
   if (!ev.draw_done) return { state: 'no_draw' };
@@ -204,8 +214,12 @@ export async function wardView(ctx, ev) {
   const [ward, wardMember] = await Promise.all([getUser(db, pair.ward), getMember(db, ev.id, pair.ward)]);
   if (!ward || !wardMember) return { state: 'waiting' };
   const prev = pair.seen_text;
-  if (prev !== wardMember.wishlist) {
-    await db.prepare('UPDATE pairs SET seen_text = ? WHERE event_id = ? AND santa = ?').bind(wardMember.wishlist, ev.id, me.tg_id).run();
+  const shown = wardMember.wishlist_updated_at;
+  if (prev !== wardMember.wishlist || pair.seen_letter_at !== shown) {
+    await db.prepare(`UPDATE pairs SET seen_text = ?1, seen_letter_at = ?2
+        WHERE event_id = ?3 AND santa = ?4 AND ward = ?5 AND (seen_letter_at <= ?2 OR seen_letter_at >
+          (SELECT m.wishlist_updated_at FROM members m WHERE m.event_id = pairs.event_id AND m.user_id = pairs.ward))`)
+      .bind(wardMember.wishlist, shown, ev.id, me.tg_id, pair.ward).run();
   }
   return {
     state: 'ok',

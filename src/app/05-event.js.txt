@@ -71,6 +71,28 @@
   }
 
   // ---------- вкладка «Письмо» ----------
+  // Печать «Прочитано» (070): Санта видел нынешнюю публикацию письма (letter_read). На экране то же, что он видел, —
+  // печать; правки, которых он не видит, — бледная; новая публикация снимает letter_read до его следующего открытия
+  function stampState(m, shown) {
+    if (!m.letter_read || !m.wishlist.trim()) return '';
+    return shown === m.wishlist ? 'read' : 'faded';
+  }
+  // Обёртка письма с печатью последним узлом (поверх письма, под липкими плашками); set(stampState(…))
+  function letterStamp(...content) {
+    const stamp = h('div', { class: 'ds-stamp', role: 'img', hidden: true },
+      h('span', { class: 'ds-stamp__word', 'aria-hidden': 'true' }, t('app.event.letter.stamp')));
+    const node = h('div', { class: 'ds-stamped' }, ...content, stamp);
+    return {
+      node,
+      set(state) {
+        stamp.hidden = !state;
+        node.classList.toggle('ds-stamped--on', !!state);
+        stamp.classList.toggle('ds-stamp--faded', state === 'faded');
+        stamp.setAttribute('aria-label', t(state === 'faded' ? 'app.event.letter.readPrevious' : 'app.event.letter.stampRead'));
+      },
+    };
+  }
+
   function renderMy() {
     const m = state.member;
     const max = state.limits.chars;
@@ -84,8 +106,10 @@
     if (state.ev.letter_drafts) {
       nodes.push(letterDraftEditor(m, (pending) => { draftPending = pending; recompute(); }));
     } else if (!state.can.edit_letter) {
-      nodes.push(ui.card(
-        m.wishlist.trim() ? postcard(m.card, h('div', { class: 'ds-letter' }, m.wishlist)) : h('div', { class: 'ds-text-muted' }, t('app.event.letter.leftEmpty')),
+      const letter = letterStamp(m.wishlist.trim() ? postcard(m.card, h('div', { class: 'ds-letter' }, m.wishlist))
+        : h('div', { class: 'ds-text-muted' }, t('app.event.letter.leftEmpty')));
+      letter.set(stampState(m, m.wishlist));
+      nodes.push(ui.card(letter.node,
         m.wishlist_updated_at ? ui.hint(t('app.event.letter.lastChange', { time: fmtTime(m.wishlist_updated_at) })) : null));
     } else {
       const ta = ui.textarea({
@@ -96,6 +120,12 @@
       const counter = h('span', { class: 'ds-counter' });
       const saveBtn = ui.btn(t('app.core.save'), '', 'ds-btn--block');
       const status = h('span', { class: 'ds-hint' });
+      // 038: смена открытки не меняет письмо — несохранённый текст остаётся в том же поле (и печать — на месте, 070)
+      const paper = h('div', {}, postcard(m.card, ta));
+      const letter = letterStamp(paper);
+      const readHint = ui.hint(t('app.event.letter.readPrevious'));
+      letter.set(stampState(m, m.wishlist));
+      readHint.hidden = true;
       const update = () => {
         const n = ta.value.length;
         counter.textContent = t('app.event.letter.counter', { length: n, max });
@@ -106,24 +136,26 @@
         recompute();
         status.textContent = changed ? t('app.event.letter.unsaved')
           : m.wishlist_updated_at ? t('app.event.letter.savedAt', { time: fmtTime(m.wishlist_updated_at) }) : '';
+        const stamp = stampState(m, ta.value);
+        letter.set(stamp);
+        readHint.hidden = stamp !== 'faded';
       };
       ta.addEventListener('input', update);
       // Сохранённым считается только отправленный текст: допечатанное во время запроса остаётся несохранённым (009)
       saveBtn.addEventListener('click', () => busy(saveBtn, async () => {
         const text = ta.value;
         const r = await eapi('wishlist.save', { text });
+        if (r.updated_at !== m.wishlist_updated_at) m.letter_read = false;
         m.wishlist = text;
         m.wishlist_updated_at = r.updated_at;
         haptic('success');
         toast(t(m.has_santa ? 'app.event.letter.savedSanta' : 'app.event.letter.saved'));
       }).then(update));
-      // 038: смена открытки не меняет письмо — несохранённый текст остаётся в том же поле
-      const paper = h('div', {}, postcard(m.card, ta));
       const cardBtn = ui.btn(t('app.event.card.button'), 'secondary', 'ds-btn--block');
       cardBtn.addEventListener('click', () => openPostcardSheet((card) => paper.replaceChildren(postcard(card, ta))));
       nodes.push(ui.card(
         ui.hint(t('app.event.letter.hint', { max })),
-        cardBtn, paper, h('div', { class: 'ds-row ds-row--between' }, counter, status), saveBtn));
+        cardBtn, letter.node, h('div', { class: 'ds-row ds-row--between' }, counter, status), readHint, saveBtn));
       requestAnimationFrame(update);
     }
     if (m.has_santa) {
@@ -166,15 +198,19 @@
     const retry = ui.btn(t('app.event.draft.retry'), 'secondary');
     const publish = ui.btn('', '', 'ds-btn--block ds-btn--letter-publish');
     const paper = h('div', {}, postcard(m.card, field));
+    const letter = letterStamp(paper);
     const card = ui.btn(t('app.event.card.button'), 'secondary', 'ds-btn--block');
     card.onclick = () => openPostcardSheet((id) => paper.replaceChildren(postcard(id, field)));
     const counter = ui.hint('');
     function paint() {
       const published = !!m.wishlist.trim(), changed = field.value !== m.wishlist;
+      const stamp = stampState(m, field.value);
+      letter.set(stamp);
       title.textContent = t(changed ? (published ? 'app.event.draft.changes' : 'app.event.draft.draft')
         : published ? 'app.event.draft.published' : 'app.event.draft.empty');
-      const visibility = t(changed && published ? 'app.event.draft.seesPrevious' : published
-        ? 'app.event.draft.seesLetter' : 'app.event.draft.seesNothing');
+      const visibility = t(changed && published
+        ? (stamp === 'faded' ? 'app.event.letter.readPrevious' : 'app.event.draft.seesPrevious')
+        : published ? 'app.event.draft.seesLetter' : 'app.event.draft.seesNothing');
       detail.textContent = visibility + (failure ? ' ' + failure : pending ? ' ' + t('app.event.draft.saving') : '');
       preview.hidden = !published || !changed;
       restore.hidden = recovery === null && !draft.stale;
@@ -232,7 +268,11 @@
           draft.revision = result.revision;
           letterRevisions.set(storageKey, result.revision);
           draft.stale = false;
-          if (publishing) { m.wishlist = text; m.wishlist_updated_at = result.updated_at; }
+          if (publishing) {
+            if (result.updated_at !== m.wishlist_updated_at) m.letter_read = false;
+            m.wishlist = text;
+            m.wishlist_updated_at = result.updated_at;
+          }
           draft.text = text === m.wishlist ? null : text;
           pending = field.value !== text;
           if (pending) remember(field.value); else forget(text, revision);
@@ -268,7 +308,7 @@
     sticky.observe(status);
     sticky.observe(publish);
     if (resume && field.value !== savedText()) edited(); else paint();
-    return h('div', { class: 'ds-card ds-stack ds-card--draft' }, status, preview, restore, paper, counter, retry, card, publish);
+    return h('div', { class: 'ds-card ds-stack ds-card--draft' }, status, preview, restore, letter.node, counter, retry, card, publish);
   }
 
   // ---------- вкладка «Подопечный» ----------

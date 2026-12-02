@@ -337,6 +337,28 @@ select.ds-input {
 .ds-postcard--nordic { --ds-postcard-frame: var(--ds-postcard-nordic-frame); --ds-postcard-paper: var(--ds-postcard-nordic-paper); --ds-postcard-ink: var(--ds-postcard-nordic-ink); --ds-postcard-mark: '🦌'; }
 .ds-postcard--airmail { --ds-postcard-frame: var(--ds-postcard-airmail-frame); --ds-postcard-paper: var(--ds-postcard-airmail-paper); --ds-postcard-ink: var(--ds-postcard-airmail-ink); --ds-postcard-mark: '✉️'; }
 
+/* ========== Печать «Прочитано» (070) ==========
+ * Санта видел нынешнюю публикацию письма. Обёртка письма (открытки или письма без неё) ds-stamped, пока печать видна
+ * (--on), оставляет сверху полосу; печать — у правого края, левее наклейки открытки. На открытке печать заходит на
+ * рамку не глубже --ds-stamp-overlap и с наклоном до бумаги не доходит; без открытки — целиком над письмом. Нажатия
+ * проходят сквозь печать; она — последний узел обёртки (поверх письма без z-index, под липкими плашками). --faded — Санта
+ * видел прежнюю версию, на экране правки. */
+.ds-stamped { position: relative; }
+.ds-stamped--on { padding-top: calc(2 * var(--ds-stamp-room) + var(--ds-size-stamp)); }
+.ds-stamped--on:has(.ds-postcard) { padding-top: calc(var(--ds-stamp-room) + var(--ds-size-stamp) - var(--ds-stamp-overlap)); }
+.ds-stamp {
+  position: absolute; top: var(--ds-stamp-room); right: var(--ds-space-10);
+  display: inline-flex; align-items: center; height: var(--ds-size-stamp); padding: 0 var(--ds-space-2);
+  background: var(--ds-stamp-paper); color: var(--ds-stamp-ink);
+  border: var(--ds-stamp-border) double var(--ds-stamp-ink); border-radius: var(--ds-radius-sm); box-shadow: var(--ds-shadow-sm);
+  transform: rotate(var(--ds-stamp-tilt)); pointer-events: none; user-select: none;
+}
+.ds-stamp__word {
+  font-size: var(--ds-text-xs); font-weight: var(--ds-weight-bold); letter-spacing: var(--ds-stamp-tracking);
+  line-height: 1; white-space: nowrap;
+}
+.ds-stamp--faded { opacity: var(--ds-opacity-stamp-faded); }
+
 /* ========== Выбор из плиток (038) ==========
  * Сетка кнопок-плиток: значки (--ds-size-choice) и мини-открытки (--cards: «без открытки» — мини-открытка без темы);
  * плитки с подписью (--labeled, 040: маски Санты — эмодзи над названием); выбранная — обводка цветом кнопки. */

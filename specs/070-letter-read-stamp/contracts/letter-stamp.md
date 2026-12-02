@@ -13,7 +13,8 @@
 ### `ward.get`
 
 Ответ прежний. Запоминает показанную публикацию: `pairs.seen_text` и `pairs.seen_letter_at` — одной записью при
-изменении, только для той же пары и не назад во времени.
+изменении, только для той же пары и не назад во времени (кроме отметки позже нынешнего времени письма — после слияния
+участия при переносе, research R3).
 
 ### `wishlist.save`
 
@@ -50,9 +51,10 @@
 
 ## Дизайн-система (1.14.0)
 
-- Токены: `--ds-stamp-paper` (#fffaf0), `--ds-stamp-ink` (#8e1b16), `--ds-stamp-tilt` (−6deg), `--ds-size-stamp`
-  (28px), `--ds-stamp-overlap` (половина `--ds-postcard-frame-w`), `--ds-opacity-stamp-faded` (0.4). Цвета одинаковы в
-  обеих темах.
+- Токены: `--ds-stamp-paper` (#fffaf0), `--ds-stamp-ink` (#8e1b16), `--ds-stamp-tilt` (−6deg), `--ds-stamp-border`
+  (3px, двойная рамка), `--ds-stamp-tracking` (0.08em), `--ds-size-stamp` (28px), `--ds-stamp-room` (отступ печати от
+  верха обёртки), `--ds-stamp-overlap` (половина `--ds-postcard-frame-w`), `--ds-opacity-stamp-faded` (0.4). Цвета
+  одинаковы в обеих темах.
 - Компонент `ds-stamp` (+`--faded`), `ds-stamp__word`; обёртка `ds-stamped` (+`--on`): полоса сверху, печать у правого
   края левее наклейки открытки; на открытке заходит на рамку не глубже `--ds-stamp-overlap`, без открытки — целиком над
   письмом; `pointer-events: none`.

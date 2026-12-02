@@ -346,6 +346,31 @@
         <code>ds-choice--selected</code> — выбранная.</div>
     </div>
 
+    <!-- Печать «Прочитано» (070): свои цвета, одинаковые в обеих темах -->
+    <div class="ds-section-title">Печать «Прочитано»</div>
+    <div class="ds-card ds-stack">
+      <div class="ds-stamped ds-stamped--on">
+        <div class="ds-postcard ds-postcard--snow"><div class="ds-postcard__paper ds-letter">Дорогой Санта! Хочу тёплые варежки.</div></div>
+        <div class="ds-stamp" role="img" aria-label="Санта прочитал это письмо"><span class="ds-stamp__word">ПРОЧИТАНО</span></div>
+      </div>
+      <div class="ds-stamped ds-stamped--on">
+        <div class="ds-postcard ds-postcard--aurora"><div class="ds-postcard__paper ds-letter">Тёмная открытка.</div></div>
+        <div class="ds-stamp" role="img" aria-label="Санта прочитал это письмо"><span class="ds-stamp__word">PRZECZYTANE</span></div>
+      </div>
+      <div class="ds-stamped ds-stamped--on">
+        <div class="ds-postcard ds-postcard--sparkle"><div class="ds-postcard__paper"><textarea class="ds-input ds-input--letter">Правка, которую Санта ещё не видел</textarea></div></div>
+        <div class="ds-stamp ds-stamp--faded" role="img" aria-label="Санте видна предыдущая версия — он её прочитал."><span class="ds-stamp__word">ПРОЧИТАНО</span></div>
+      </div>
+      <div class="ds-stamped ds-stamped--on">
+        <div class="ds-letter">Письмо без открытки — печать целиком над ним.</div>
+        <div class="ds-stamp" role="img" aria-label="Санта прочитал это письмо"><span class="ds-stamp__word">已读</span></div>
+      </div>
+      <div class="ds-hint">Обёртка письма <code>ds-stamped</code> (<code>--on</code> — полоса под печать) и печать
+        <code>ds-stamp</code> (<code>__word</code>, <code>--faded</code> — Санта видел прежнюю версию) последним узлом: на
+        открытке заходит на рамку, но не на бумагу, без открытки — над письмом; левее наклейки, нажатия проходят насквозь.
+        Цвета печати одни в светлой и тёмной теме.</div>
+    </div>
+
     <!-- Всплывающие -->
     <div class="ds-section-title">Всплывающие элементы</div>
     <div class="ds-card ds-stack">

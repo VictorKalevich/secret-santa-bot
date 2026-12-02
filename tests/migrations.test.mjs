@@ -691,3 +691,59 @@ test('база с данными «до 0025»: прежние строки те
   // от противного: таблица уже есть — повтор миграции падает (Wrangler применяет её один раз)
   assert.throws(() => w.sql(SQL25), /table contests already exists/);
 });
+
+// ---------- 070: миграция 0026 — печать «Прочитано» (specs/070-letter-read-stamp/data-model.md) ----------
+
+const SQL26 = readFileSync(new URL('0026_letter_seen.sql', MIGRATIONS_DIR), 'utf8');
+const CARRY_SEEN = statementsOf(SQL26).find((s) => s.startsWith('UPDATE pairs'));
+
+test('0026: колонка pairs.seen_letter_at, перенос прочтений по тексту и версия схемы 26', () => {
+  assert.deepEqual(statementsOf(SQL26), [
+    'ALTER TABLE pairs ADD COLUMN seen_letter_at INTEGER NOT NULL DEFAULT 0',
+    CARRY_SEEN,
+    "INSERT INTO settings (key, value) VALUES ('schema', '26') ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+  ]);
+  assert.match(CARRY_SEEN, /^UPDATE pairs SET seen_letter_at = \(SELECT m\.wishlist_updated_at FROM members m .* WHERE seen_text IS NOT NULL AND seen_text = \(SELECT m\.wishlist FROM members m/);
+});
+
+// База «до 0026» с данными «мира»: Санты-игроки открыли подопечных (админ — нет); у Игрока2 письмо после этого изменено
+// прежним кодом. read — подопечный-игрок, чей Санта открыл нынешнее письмо (кто чей Санта — случайно)
+async function before26() {
+  const { w } = await filledWorld();
+  const E = w.query('SELECT id FROM events')[0].id;
+  w.sql(`ALTER TABLE pairs DROP COLUMN seen_letter_at; UPDATE settings SET value = '25' WHERE key = 'schema';
+    UPDATE members SET wishlist = 'Хочу шарф', wishlist_updated_at = wishlist_updated_at + 5 WHERE event_id = ${Number(E)} AND user_id = 101`);
+  const read = w.query('SELECT ward FROM pairs WHERE seen_text IS NOT NULL AND ward BETWEEN 100 AND 105 AND ward != 101 ORDER BY ward')[0].ward;
+  return { w, E, read };
+}
+const readOf = async (w, E, id) => (await w.api({ id, name: 'Игрок' }, 'event.get', { event: E })).member.letter_read;
+
+test('база с данными «до 0026»: время — у пар, где Санта видел нынешний текст, остальное прежнее, версия 26; печать сразу после выката', async () => {
+  const { w, E, read } = await before26();
+  const before = snapshot(w);
+  w.sql(SQL26);
+  const after = snapshot(w);
+  const rows = w.query(`SELECT p.ward, p.seen_text, p.seen_letter_at, m.wishlist, m.wishlist_updated_at FROM pairs p
+    JOIN members m ON m.event_id = p.event_id AND m.user_id = p.ward`);
+  assert.ok(rows.length >= 7);
+  for (const r of rows) {
+    const seen = r.seen_text !== null && r.seen_text === r.wishlist;
+    assert.equal(r.seen_letter_at, seen ? r.wishlist_updated_at : 0, `подопечный ${r.ward}`);
+  }
+  assert.equal(rows.find((r) => r.ward === 101).seen_letter_at, 0, 'письмо изменено после прочтения — не перенесено');
+  assert.ok(rows.some((r) => r.ward !== 101 && r.seen_letter_at > 0), 'прочитанные — перенесены');
+  assert.deepEqual(stripped(after.pairs, 'seen_letter_at'), before.pairs, 'пары — те же значения');
+  const schema = (snap) => snap.settings.map((r) => JSON.parse(r)).find((r) => r.key === 'schema').value;
+  assert.deepEqual([schema(before), schema(after)], ['25', '26']);
+  for (const t of Object.keys(before).filter((t) => !['pairs', 'settings'].includes(t))) assert.deepEqual(after[t], before[t], t);
+  assert.equal(await readOf(w, E, read), true, 'прочитанное письмо — с печатью');
+  assert.equal(await readOf(w, E, 101), false, 'изменённое после прочтения — без печати');
+  // Колонка уже есть — повтор миграции падает (Wrangler применяет её один раз)
+  assert.throws(() => w.sql(SQL26), /duplicate column name: seen_letter_at/);
+});
+
+test('от противного (070): миграция без переноса — прочитанное до выката письмо без печати', async () => {
+  const { w, E, read } = await before26();
+  w.sql(statementsOf(SQL26).filter((st) => st !== CARRY_SEEN).join(';\n'));
+  assert.equal(await readOf(w, E, read), false);
+});

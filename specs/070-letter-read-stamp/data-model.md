@@ -20,7 +20,7 @@
   Не меняют время: черновик (`wishlist.draft`), публикация без изменений, открытка (`card.set`), отказ записи.
 - **Прочтение** (`ward.get` Санты): если `seen_text ≠ wishlist` или `seen_letter_at ≠ wishlist_updated_at` —
   `seen_text := wishlist`, `seen_letter_at := wishlist_updated_at` при условиях «пара та же» (`ward`) и «не назад»
-  (`seen_letter_at <= нового`).
+  (`seen_letter_at <= нового` или отметка позже нынешнего времени письма — после слияния при переносе, research R3).
 - **Письмо прочитано** (для автора): есть пара `ward = автор`, `wishlist.trim() ≠ ''`, `seen_text = wishlist`,
   `seen_letter_at = wishlist_updated_at`.
 - **Состояние печати** (приложение): `letter_read` ложно или опубликованное письмо пустое → нет; текст на экране =

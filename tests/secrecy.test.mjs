@@ -25,8 +25,8 @@ async function join(w, u, code) {
 
 // Колонки пар: у Санты — его статусы, у подопечного — его. Новая колонка в pairs — решить, чья она, здесь.
 // Маска (040) — выбор Санты: остаётся у него (с 062 код её не пишет, колонка осталась ради отката); отметки подарка и
-// посылка — с 064 так же
-const SANTA_COLS = ['seen_text', 'notified_at', 'gift_ready', 'mask', 'gift_sent', 'sent_date', 'carrier', 'tracking', 'shipment_version'];
+// посылка — с 064 так же; что Санта видел из письма (070, seen_letter_at) — его статус, как seen_text
+const SANTA_COLS = ['seen_text', 'seen_letter_at', 'notified_at', 'gift_ready', 'mask', 'gift_sent', 'sent_date', 'carrier', 'tracking', 'shipment_version'];
 const WARD_COLS = ['gift_received', 'gift_received_at'];
 
 // Другая допустимая расстановка: у каждого Санты подопечный сменился, никто не дарит себе. Колонки Санты остаются у
