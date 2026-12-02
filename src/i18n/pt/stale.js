@@ -8,8 +8,8 @@ export default {
   'stale.why.empty': 'Ninguém entrou nele ainda, além do dono e dos administradores.',
   'stale.why.age': 'Ele não tem data da troca de presentes e foi criado há mais de sete semanas.',
   // How to keep the event
-  'stale.keep.empty': 'Se ainda precisar do evento, convide participantes ou defina a data da troca de presentes: “Gerenciar” → “Informações do evento”.',
-  'stale.keep.age': 'Se ainda precisar do evento, defina a data da troca de presentes: “Gerenciar” → “Informações do evento”.',
+  'stale.keep.empty': 'Se ainda precisar do evento, convide participantes ou defina a data da troca de presentes: “Gerenciar” → “Configurar informações”.',
+  'stale.keep.age': 'Se ainda precisar do evento, defina a data da troca de presentes: “Gerenciar” → “Configurar informações”.',
   // Detail of the finish.warn log entry (stale.auditText): {why} — stale.logged.<reason>
   'stale.auditText': '{why}; será encerrado em {when}',
   'stale.logged.date': 'a data da troca de presentes passou',

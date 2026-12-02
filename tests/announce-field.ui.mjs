@@ -5,7 +5,7 @@ import { chromium } from 'playwright-core';
 import { startWorld, restoreFetch } from './support/world.mjs';
 import { initData } from './support/auth.mjs';
 
-test('046: поле объявления после отправки возвращается к исходной высоте', async (t) => {
+test('046, 076: поле объявления в шторке после отправки пустеет, шторка закрывается, снова — исходной высоты', async (t) => {
   const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
   t.after(() => browser.close());
   t.after(restoreFetch);
@@ -31,17 +31,24 @@ test('046: поле объявления после отправки возвр�
     page.on('dialog', (dialog) => dialog.accept());
     await page.goto('https://w.test/app?event=' + event + '#tgWebAppData=' + encodeURIComponent(initData(admin)));
     await page.getByRole('button', { name: /Управление/ }).click();
-    const field = page.getByPlaceholder(/Например: собираемся/);
-    const send = page.getByRole('button', { name: '📣 Отправить всем', exact: true });
-    await field.scrollIntoViewIfNeeded();
+    // 076: объявление — шторка строки «Отправить объявление»
+    const row = page.locator('#main .ds-menu__item', { hasText: 'Отправить объявление' });
+    const sheet = page.locator('.ds-sheet');
+    const field = sheet.getByPlaceholder(/Например: собираемся/);
+    const send = sheet.getByRole('button', { name: '📣 Отправить всем', exact: true });
+    await row.click();
+    await field.waitFor();
     const height = () => field.evaluate((el) => new Promise((done) => requestAnimationFrame(() => done(el.getBoundingClientRect().height))));
     const initial = await height();
     await field.fill(`Объявление (${theme})\n` + 'строка\n'.repeat(8) + 'конец');
     assert.ok(await height() > initial + 50, 'поле выросло вместе с текстом');
     await send.click();
     await page.getByText(/Объявление отправлено/).waitFor();
-    assert.equal(await field.inputValue(), '');
-    assert.equal(await height(), initial, 'высота пустого поля — как при открытии панели');
+    await sheet.waitFor({ state: 'detached' });
+    await row.click();
+    await field.waitFor();
+    assert.equal(await field.inputValue(), '', 'черновик после отправки пуст');
+    assert.equal(await height(), initial, 'высота пустого поля — как при первом открытии шторки');
     assert.ok(await send.isDisabled());
     assert.deepEqual(errors, []);
     await context.close();

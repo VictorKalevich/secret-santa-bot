@@ -51,7 +51,6 @@ export default {
   'app.core.create': '创建',
   'app.core.needTitle': '请填写名称',
   'app.core.pickPerson': '请选择一个人',
-  'app.core.auditLog': '📜 操作日志',
   'app.core.link.copied': '链接已复制',
   'app.core.link.copyByHand': '请选中并复制链接',
   'app.core.link.share': '📤 发送到聊天',

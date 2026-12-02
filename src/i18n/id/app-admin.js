@@ -57,7 +57,6 @@ export default {
   // Participant support requests
   'app.admin.support.titleCount': 'Tiket peserta · {n}',
   'app.admin.support.title': 'Tiket peserta',
-  'app.admin.support.open': 'Buka tiket',
   'app.admin.support.empty': 'Belum ada tiket.',
   'app.admin.support.closed': '✅ ditutup',
   'app.admin.support.waiting': '🆕 menunggu balasan',
@@ -66,6 +65,7 @@ export default {
 
   // Announcement
   'app.admin.announce.title': 'Pengumuman',
+  'app.admin.announce.open': 'Kirim pengumuman',
   'app.admin.announce.hint': 'Pesan dari bot untuk semua peserta.',
   'app.admin.announce.placeholder': 'Misalnya: kumpul 28 Desember pukul 18.00, anggaran maks. Rp100.000',
   'app.admin.announce.send': '📣 Kirim ke semua',
@@ -104,6 +104,7 @@ export default {
 
   // Participants: list, marks, inserting, reminder
   'app.admin.members.title': 'Peserta',
+  'app.admin.members.open': 'Daftar peserta',
   'app.admin.showList': 'Tampilkan daftar',
   'app.admin.members.letters': 'Surat ditulis: {filled} dari {total}.',
   'app.admin.members.registering': 'sedang mendaftar…',
@@ -155,6 +156,7 @@ export default {
 
   // Draw: ring, running, result, cancelling, reminder, reveal
   'app.admin.draw.title': 'Undian',
+  'app.admin.draw.open': 'Menu undian',
   'app.admin.draw.ring': '🔁 Undian melingkar',
   'app.admin.draw.ringHint': 'Jika A memberi kado ke B, maka B tidak memberi kado ke A. Perlu minimal 3 peserta. Tidak bisa diubah setelah undian.',
   'app.admin.draw.ringOn': 'Undian melingkar aktif',
@@ -176,11 +178,7 @@ export default {
     other: '{n} peserta belum punya surat — surat bisa ditulis nanti.',
   },
   'app.admin.draw.doneToast': '🎉 Undian selesai! Peserta: {n}',
-  'app.admin.draw.doneTitle': '✅ Undian sudah dilakukan{ring}',
   'app.admin.draw.cancel': '↩️ Batalkan undian',
-  'app.admin.draw.cancelConfirm': 'Batalkan undian? Pasangan akan dihapus, surat tetap ada, pendaftaran dibuka lagi. Peserta akan diberi tahu.',
-  'app.admin.draw.canceled': '↩️ Undian dibatalkan',
-  'app.admin.draw.cancelHint': 'Belum ada yang membuka penerima kadonya — undian bisa dibatalkan, misalnya untuk menambah orang.',
 
   // Event parameters and schedule
   'app.admin.info.title': 'Informasi acara',
@@ -200,14 +198,9 @@ export default {
   'app.admin.params.noDate': '⚠️ Pengungkapan otomatis hanya berjalan jika tanggal tukar kado diisi.',
 
   // Log, giftee swap, service view
-  'app.admin.log.title': 'Log',
-  'app.admin.log.hint': 'Tindakan pemilik, admin, dan bot di acara ini.',
+  'app.admin.log.open': 'Log aktivitas',
   'app.admin.swap.title': 'Tukar penerima kado',
-  'app.admin.swap.hint': 'Siapa memberi kado ke siapa tidak terlihat di sini.',
-  'app.admin.swap.open': '🔀 Buka menu tukar',
-  'app.admin.vault.title': 'Tampilan khusus',
-  'app.admin.vault.hint': 'Di sini terlihat siapa memberi kado ke siapa dan obrolannya.',
-  'app.admin.vault.open': '🔐 Buka tampilan khusus',
+  'app.admin.vault.open': 'Buka tampilan khusus',
 
   // Danger zone: event deletion, forced draw cancel (sheet with a confirmation word)
   'app.admin.danger.title': 'Zona berbahaya',
@@ -226,7 +219,6 @@ export default {
   'app.admin.danger.canceled': '↩️ Undian dibatalkan. Pasangan dihapus: {n}',
   // Event owner and admins (063; before 063 - on the home screen)
   'app.admin.admins.title': 'Pemilik dan admin',
-  'app.admin.admins.open': 'Buka detail',
   'app.admin.admins.none': 'Belum ada admin.',
   'app.admin.admins.transfer': 'Serahkan kepemilikan acara',
   'app.admin.admins.transferConfirm': 'Jadikan «{name}» pemilik acara? Hanya dia yang bisa menunjuk dan mencopot admin, membuka pasangan, dan menghapus acara. Pemilik sebelumnya tetap menjadi admin.',
@@ -245,11 +237,8 @@ export default {
   'app.admin.admins.onlyOwner': 'Admin ditunjuk oleh {owner.nom}.',
 
   // 067: party game - panel section, game screen, "leave out" marks, status and "Show role" in the participants list
-  'app.admin.contest.title': 'Permainan pesta',
   'app.admin.contest.hint': 'Permainan saat pesta: setiap peserta mendapat peran acak dari daftarmu.',
-  'app.admin.contest.create': '🎭 Buat permainan',
-  'app.admin.contest.open': '🎭 Buka permainan',
-  'app.admin.contest.notDrawn': 'Peran belum dibagikan.',
+  'app.admin.contest.setup': 'Atur permainan pesta',
   'app.admin.contest.status': 'Peran dibagikan {time}. Sudah tahu perannya: {seen} dari {roles}.',
   'app.admin.contest.unseen': '🎭 belum melihat perannya',
   'app.admin.contest.showRole': '🎭 Tampilkan peran',

@@ -58,7 +58,6 @@ export default {
   // Обращения участников
   'app.admin.support.titleCount': 'Обращения участников · {n}',
   'app.admin.support.title': 'Обращения участников',
-  'app.admin.support.open': 'Открыть обращения',
   'app.admin.support.empty': 'Обращений пока нет.',
   'app.admin.support.closed': '✅ закрыто',
   'app.admin.support.waiting': '🆕 ждёт ответа',
@@ -67,6 +66,7 @@ export default {
 
   // Объявление
   'app.admin.announce.title': 'Объявление',
+  'app.admin.announce.open': 'Отправить объявление',
   'app.admin.announce.hint': 'Сообщение всем участникам от бота.',
   'app.admin.announce.placeholder': 'Например: собираемся 28 декабря в 18:00, бюджет до 50 BYN',
   'app.admin.announce.send': '📣 Отправить всем',
@@ -105,6 +105,7 @@ export default {
 
   // Участники: список, отметки, вписывание, напоминание
   'app.admin.members.title': 'Участники',
+  'app.admin.members.open': 'Список участников',
   'app.admin.showList': 'Показать список',
   'app.admin.members.letters': 'Письма написали {filled} из {total}.',
   'app.admin.members.registering': 'регистрируется…',
@@ -156,6 +157,7 @@ export default {
 
   // Жеребьёвка: кольцевая, проведение, итог, отмена, напоминание, раскрытие
   'app.admin.draw.title': 'Жеребьёвка',
+  'app.admin.draw.open': 'Меню жеребьёвки',
   'app.admin.draw.ring': '🔁 Кольцевая жеребьёвка',
   'app.admin.draw.ringHint': 'Если А дарит Б, то Б не дарит А. Нужно минимум 3 участника. После жеребьёвки не меняется.',
   'app.admin.draw.ringOn': 'Кольцевая жеребьёвка включена',
@@ -181,11 +183,7 @@ export default {
     many: 'Письма ещё нет у {n} участников — его можно написать и позже.',
   },
   'app.admin.draw.doneToast': '🎉 Жеребьёвка проведена! Участников: {n}',
-  'app.admin.draw.doneTitle': '✅ Жеребьёвка проведена{ring}',
   'app.admin.draw.cancel': '↩️ Отменить жеребьёвку',
-  'app.admin.draw.cancelConfirm': 'Отменить жеребьёвку? Пары удалятся, письма останутся, регистрация снова откроется. Участники получат уведомление.',
-  'app.admin.draw.canceled': '↩️ Жеребьёвка отменена',
-  'app.admin.draw.cancelHint': 'Никто ещё не открыл подопечного — жеребьёвку можно отменить, например, чтобы добавить людей.',
 
   // Информация о событии (074: свой экран «Управления») — параметры события и расписание
   'app.admin.info.title': 'Информация о событии',
@@ -205,14 +203,9 @@ export default {
   'app.admin.params.noDate': '⚠️ Авто-раскрытие сработает, только когда указана дата вручения.',
 
   // Журнал, обмен подопечными, служебный просмотр
-  'app.admin.log.title': 'Журнал',
-  'app.admin.log.hint': 'Действия владельца, администраторов и бота в этом событии.',
+  'app.admin.log.open': 'Журнал действий',
   'app.admin.swap.title': 'Обмен подопечными',
-  'app.admin.swap.hint': 'Кто кому дарит, здесь не видно.',
-  'app.admin.swap.open': '🔀 Открыть меню обмена',
-  'app.admin.vault.title': 'Служебный просмотр',
-  'app.admin.vault.hint': 'Здесь видно, кто кому дарит, и переписку.',
-  'app.admin.vault.open': '🔐 Открыть служебный просмотр',
+  'app.admin.vault.open': 'Открыть служебный просмотр',
 
   // Опасная зона: удаление события, принудительная отмена жеребьёвки (шторка со словом подтверждения)
   'app.admin.danger.title': 'Опасная зона',
@@ -231,7 +224,6 @@ export default {
   'app.admin.danger.canceled': '↩️ Жеребьёвка отменена. Пар удалено: {n}',
   // Владелец и администраторы события (063; до 063 — на главном экране комнаты)
   'app.admin.admins.title': 'Владелец и администраторы',
-  'app.admin.admins.open': 'Открыть подробности',
   'app.admin.admins.none': 'Администраторов пока нет.',
   'app.admin.admins.transfer': 'Передать владение событием',
   'app.admin.admins.transferConfirm': 'Сделать «{name}» владельцем события? Назначать и снимать администраторов, открывать пары и удалять событие сможет только он(а). Прежний владелец останется администратором.',
@@ -250,11 +242,8 @@ export default {
   'app.admin.admins.onlyOwner': 'Назначает администраторов {owner.nom}.',
 
   // 067: конкурс на празднике — раздел панели, экран конкурса, «Не учитывать», статус и «Показать роль» в «Участниках»
-  'app.admin.contest.title': 'Конкурс',
   'app.admin.contest.hint': 'Игра на празднике: каждому участнику — случайная роль из твоего списка.',
-  'app.admin.contest.create': '🎭 Создать конкурс',
-  'app.admin.contest.open': '🎭 Открыть конкурс',
-  'app.admin.contest.notDrawn': 'Роли ещё не разданы.',
+  'app.admin.contest.setup': 'Настроить конкурс',
   'app.admin.contest.status': 'Роли разданы {time}. Знают свою роль: {seen} из {roles}.',
   'app.admin.contest.unseen': '🎭 не знает свою роль',
   'app.admin.contest.showRole': '🎭 Показать роль',

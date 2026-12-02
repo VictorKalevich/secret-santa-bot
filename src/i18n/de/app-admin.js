@@ -57,7 +57,6 @@ export default {
   // Participant requests
   'app.admin.support.titleCount': 'Anliegen der Teilnehmer · {n}',
   'app.admin.support.title': 'Anliegen der Teilnehmer',
-  'app.admin.support.open': 'Anliegen öffnen',
   'app.admin.support.empty': 'Noch keine Anliegen.',
   'app.admin.support.closed': '✅ geschlossen',
   'app.admin.support.waiting': '🆕 wartet auf Antwort',
@@ -66,6 +65,7 @@ export default {
 
   // Announcement
   'app.admin.announce.title': 'Ankündigung',
+  'app.admin.announce.open': 'Ankündigung senden',
   'app.admin.announce.hint': 'Eine Nachricht vom Bot an alle Teilnehmer.',
   'app.admin.announce.placeholder': 'Zum Beispiel: Wir treffen uns am 23. Dezember um 18 Uhr, Budget bis 25 €',
   'app.admin.announce.send': '📣 An alle senden',
@@ -104,6 +104,7 @@ export default {
 
   // Participants: list, marks, insertion, reminder
   'app.admin.members.title': 'Teilnehmer',
+  'app.admin.members.open': 'Teilnehmerliste',
   'app.admin.showList': 'Liste anzeigen',
   'app.admin.members.letters': 'Wunschzettel geschrieben: {filled} von {total}.',
   'app.admin.members.registering': 'meldet sich an…',
@@ -155,6 +156,7 @@ export default {
 
   // Draw: ring, running, result, cancellation, reminder, reveal
   'app.admin.draw.title': 'Auslosung',
+  'app.admin.draw.open': 'Auslosungsmenü',
   'app.admin.draw.ring': '🔁 Kreisauslosung',
   'app.admin.draw.ringHint': 'Beschenkt A B, dann beschenkt B nicht A. Es braucht mindestens 3 Teilnehmer. Nach der Auslosung nicht änderbar.',
   'app.admin.draw.ringOn': 'Kreisauslosung an',
@@ -178,11 +180,7 @@ export default {
     other: '{n} Teilnehmer haben noch keinen Wunschzettel – sie können ihn auch später schreiben.',
   },
   'app.admin.draw.doneToast': '🎉 Auslosung erfolgt! Teilnehmer: {n}',
-  'app.admin.draw.doneTitle': '✅ Auslosung erfolgt{ring}',
   'app.admin.draw.cancel': '↩️ Auslosung aufheben',
-  'app.admin.draw.cancelConfirm': 'Auslosung aufheben? Die Paare werden gelöscht, die Wunschzettel bleiben, die Anmeldung öffnet sich wieder. Die Teilnehmer werden benachrichtigt.',
-  'app.admin.draw.canceled': '↩️ Auslosung aufgehoben',
-  'app.admin.draw.cancelHint': 'Noch niemand hat sein Wichtelkind angesehen – die Auslosung lässt sich aufheben, zum Beispiel um weitere Leute hinzuzufügen.',
 
   // Round parameters and schedule
   'app.admin.info.title': 'Angaben zur Runde',
@@ -202,14 +200,9 @@ export default {
   'app.admin.params.noDate': '⚠️ Automatisches Aufdecken funktioniert nur, wenn ein Datum der Bescherung angegeben ist.',
 
   // Log, giftee swap, control view
-  'app.admin.log.title': 'Protokoll',
-  'app.admin.log.hint': 'Aktionen des Inhabers, der Admins und des Bots in dieser Runde.',
+  'app.admin.log.open': 'Aktivitätsprotokoll',
   'app.admin.swap.title': 'Wichtelkinder tauschen',
-  'app.admin.swap.hint': 'Wer wen beschenkt, ist hier nicht zu sehen.',
-  'app.admin.swap.open': '🔀 Tauschmenü öffnen',
-  'app.admin.vault.title': 'Kontrollansicht',
-  'app.admin.vault.hint': 'Hier siehst du, wer wen beschenkt, und die Chats.',
-  'app.admin.vault.open': '🔐 Kontrollansicht öffnen',
+  'app.admin.vault.open': 'Kontrollansicht öffnen',
 
   // Danger zone: deleting the round, forced draw cancellation (sheet with a confirmation word)
   'app.admin.danger.title': 'Gefahrenzone',
@@ -228,7 +221,6 @@ export default {
   'app.admin.danger.canceled': '↩️ Auslosung aufgehoben. Paare gelöscht: {n}',
   // Owner and admins of the event (063; before 063 - on the home screen)
   'app.admin.admins.title': 'Inhaber und Admins',
-  'app.admin.admins.open': 'Details öffnen',
   'app.admin.admins.none': 'Noch keine Admins.',
   'app.admin.admins.transfer': 'Inhaberrechte der Runde übertragen',
   'app.admin.admins.transferConfirm': '«{name}» zum Inhaber der Runde machen? Admins ernennen und entfernen, Paare ansehen und die Runde löschen kann dann nur diese Person. Der bisherige Inhaber bleibt Admin.',
@@ -247,11 +239,8 @@ export default {
   'app.admin.admins.onlyOwner': 'Admins ernennt {owner.nom}.',
 
   // 067: party game - panel section, game screen, "leave out" marks, status and "Show role" in the participants list
-  'app.admin.contest.title': 'Partyspiel',
   'app.admin.contest.hint': 'Ein Spiel für die Feier: Jeder Teilnehmer bekommt eine zufällige Rolle aus deiner Liste.',
-  'app.admin.contest.create': '🎭 Spiel erstellen',
-  'app.admin.contest.open': '🎭 Spiel öffnen',
-  'app.admin.contest.notDrawn': 'Die Rollen sind noch nicht verteilt.',
+  'app.admin.contest.setup': 'Partyspiel einrichten',
   'app.admin.contest.status': 'Rollen verteilt: {time}. Kennen ihre Rolle: {seen} von {roles}.',
   'app.admin.contest.unseen': '🎭 Rolle nicht angesehen',
   'app.admin.contest.showRole': '🎭 Rolle zeigen',

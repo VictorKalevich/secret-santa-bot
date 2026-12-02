@@ -8,8 +8,8 @@ export default {
   'stale.why.empty': 'Außer dem Inhaber und den Admins ist noch niemand beigetreten.',
   'stale.why.age': 'Sie hat kein Datum für die Bescherung und wurde vor mehr als sieben Wochen erstellt.',
   // How to keep the round
-  'stale.keep.empty': 'Wird die Runde noch gebraucht, lade Teilnehmer ein oder lege ein Datum für die Bescherung fest: «Verwaltung» → «Angaben zur Runde».',
-  'stale.keep.age': 'Wird die Runde noch gebraucht, lege ein Datum für die Bescherung fest: «Verwaltung» → «Angaben zur Runde».',
+  'stale.keep.empty': 'Wird die Runde noch gebraucht, lade Teilnehmer ein oder lege ein Datum für die Bescherung fest: «Verwaltung» → «Angaben einrichten».',
+  'stale.keep.age': 'Wird die Runde noch gebraucht, lege ein Datum für die Bescherung fest: «Verwaltung» → «Angaben einrichten».',
   // Log detail of finish.warn (stale.auditText): {why} - stale.logged.<reason>
   'stale.auditText': '{why}; wird am {when} beendet',
   'stale.logged.date': 'Bescherung vorbei',

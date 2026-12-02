@@ -212,8 +212,13 @@
 
     <!-- Список и метки -->
     <div class="ds-section-title">Список и метки</div>
-    <div class="ds-section-title">Обращения участников · 1<span class="ds-section-title__dot"></span></div>
-    <div class="ds-card ds-stack"><button class="ds-btn ds-btn--secondary ds-btn--block">Открыть обращения</button></div>
+    <!-- Меню экрана (076): строки-кнопки, точка — ждёт организатора, --danger — опасное, disabled — пока идёт запрос -->
+    <div class="ds-card ds-card--flush ds-menu">
+      <button class="ds-menu__item"><span class="ds-menu__label">Список участников</span><span class="ds-menu__chevron">›</span></button>
+      <button class="ds-menu__item"><span class="ds-menu__label">Обращения участников · 1<span class="ds-menu__dot"></span></span><span class="ds-menu__chevron">›</span></button>
+      <button class="ds-menu__item" disabled><span class="ds-menu__label">Настроить конкурс</span><span class="ds-menu__chevron">›</span></button>
+      <button class="ds-menu__item ds-menu__item--danger"><span class="ds-menu__label">Опасная зона</span><span class="ds-menu__chevron">›</span></button>
+    </div>
     <div class="ds-hint ds-hint--inset">Письма написали 2 из 3.</div>
     <div class="ds-card ds-card--flush">
       <div class="ds-list-item">

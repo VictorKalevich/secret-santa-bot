@@ -137,27 +137,37 @@ try {
   const snapPath = (name) => fileURLToPath(new URL(`${name}.png`, OUT));
   // «Мои события» построены (063): ⚙️ в шапке видна только у главного экрана; список может быть пустым или свёрнутым
   const HOME_READY = '#heroAction:not([hidden]), .ds-tabs:not([hidden])';
-  // 073: списки «Управления» — на отдельных экранах: кнопка блока → экран (вкладок нет, в шапке — его заголовок), «‹» — обратно
+  // 073: списки «Управления» — на отдельных экранах: строка меню (076) → экран (вкладок нет, в шапке — его заголовок),
+  // «‹» — обратно. [подпись строки, заголовок экрана]
   const PANEL = {
-    support: ['Открыть обращения', 'Обращения участников'],
-    members: ['Показать список', 'Участники'],
+    support: ['Обращения участников', 'Обращения участников'],
+    members: ['Список участников', 'Участники'],
     exclusions: ['Настроить исключения', 'Исключения'],
-    organizers: ['Открыть подробности', 'Владелец и администраторы'],
+    organizers: ['Владелец и администраторы', 'Владелец и администраторы'],
     info: ['Настроить информацию', 'Информация о событии'], // 074: форма параметров события
     invite: ['Настроить приглашения', 'Приглашение'], // 075: переключатели, ссылка, заявки, удалённые, приглашение из прошлого
   };
+  // 076: «Управление» — одно меню строк; строка — по началу подписи (у обращений бывает « · N»)
+  const menuRow = (page, label) => page.locator('#main .ds-menu__item', { hasText: label instanceof RegExp ? label : new RegExp(`^${label}`) });
+  const menuLabels = (page) => page.locator('#main .ds-menu__item .ds-menu__label').allTextContents();
   const panelReady = (page, title) => page.waitForFunction((title) => document.getElementById('tabs').hidden
     && document.getElementById('heroTitle').textContent === title
     && !document.querySelector('#main .ds-loader') && document.getElementById('main').childElementCount > 0, title, { timeout: 5000 });
   async function toPanel(page, which) {
-    const [button, title] = PANEL[which];
-    await page.locator('#main .ds-btn', { hasText: new RegExp(`^${button}$`) }).click();
+    const [row, title] = PANEL[which];
+    await menuRow(page, row).click();
     await panelReady(page, title);
   }
   async function fromPanel(page) {
     await page.locator('#heroBack').click();
     await page.locator('.ds-tabs:not([hidden]) .ds-tab--active', { hasText: 'Управление' }).waitFor({ timeout: 5000 });
-    await page.locator('#main .ds-section-title', { hasText: 'Журнал' }).waitFor({ timeout: 5000 });
+    await page.locator('#main .ds-menu').waitFor({ timeout: 5000 });
+  }
+  const closeSheetBtn = (page) => page.locator('.ds-sheet .ds-icon-btn[title="Закрыть"]').click();
+  // Строка меню → шторка с заголовком title
+  async function menuSheet(page, row, title = row) {
+    await menuRow(page, row).click();
+    await page.locator('.ds-sheet__title', { hasText: title }).waitFor({ timeout: 5000 });
   }
 
   // 011: раскрытый список и пункты — в схеме темы: color-scheme как у Telegram, пункты — surface/text
@@ -192,11 +202,12 @@ try {
 
   // 011: открытая шторка не отдаёт прокрутку колеса странице; после закрытия страница прокручивается и стоит на месте
   async function checkSheetScroll(user, event) {
-    const page = await openPage('шторка: прокрутка', { viewport: { width: 390, height: 600 } });
+    // 076: «Управление» — короткое меню: окно ниже, чтобы страница под шторкой прокручивалась
+    const page = await openPage('шторка: прокрутка', { viewport: { width: 390, height: 440 } });
     await page.goto(`${w.base}/app?event=${event}#tgWebAppData=${encodeURIComponent(initData(user))}`);
     await page.waitForSelector('.ds-tabs:not([hidden])');
     await page.locator('.ds-tab', { hasText: 'Управление' }).click();
-    const logBtn = page.locator('.ds-btn', { hasText: 'Журнал действий' });
+    const logBtn = menuRow(page, 'Журнал действий');
     await logBtn.waitFor();
     await logBtn.scrollIntoViewIfNeeded();
     await logBtn.click();
@@ -205,7 +216,7 @@ try {
     const y1 = await y();
     const problems = [];
     if (!(await page.evaluate(() => document.body.classList.contains('ds-root--locked')))) problems.push('нет ds-root--locked при открытой шторке');
-    await page.mouse.move(195, 500); await page.mouse.wheel(0, 3000); await page.waitForTimeout(300);
+    await page.mouse.move(195, 400); await page.mouse.wheel(0, 3000); await page.waitForTimeout(300);
     await page.mouse.move(195, 20); await page.mouse.wheel(0, -3000); await page.waitForTimeout(300);
     await page.mouse.move(195, 20); await page.mouse.wheel(0, 3000); await page.waitForTimeout(300);
     if ((await y()) !== y1) problems.push(`страница прокрутилась под шторкой: ${y1} → ${await y()}`);
@@ -446,7 +457,7 @@ try {
     await onPage(problems, 'драгер: журнал', admin, A, async (page) => {
       await page.setViewportSize({ width: 390, height: 500 });
       await page.locator('.ds-tab', { hasText: 'Управление' }).click();
-      await page.locator('#main .ds-btn', { hasText: 'Журнал действий' }).click();
+      await menuRow(page, 'Журнал действий').click();
       await page.waitForSelector('.ds-sheet .ds-list-item');
       await atTop(page, 'журнал');
       const scrolled = await page.locator('.ds-sheet').evaluate((e) => { e.scrollTop = e.scrollHeight; return e.scrollTop; });
@@ -521,7 +532,7 @@ try {
       // Жест выключен до шторки (клиент или другой код) — шторка его не включает
       await fromPanel(page);
       await page.evaluate(() => { window.Telegram.WebApp.isVerticalSwipesEnabled = false; window.__swipes = []; });
-      await page.locator('#main .ds-btn', { hasText: 'Журнал действий' }).click();
+      await menuRow(page, 'Журнал действий').click();
       await page.locator('.ds-sheet__title', { hasText: 'Журнал события' }).waitFor({ timeout: 5000 });
       await page.locator('.ds-sheet .ds-icon-btn[title="Закрыть"]').click();
       [on, log] = await swipes();
@@ -543,7 +554,6 @@ try {
     const step = (what, user, event, fn) => onPage(problems, what, user, event, fn);
     const tab = (page, name) => page.locator('.ds-tab', { hasText: name }).click();
     const sheetTitle = (page) => page.locator('.ds-sheet__title').textContent();
-    const closeSheetBtn = (page) => page.locator('.ds-sheet .ds-icon-btn[title="Закрыть"]').click();
     const loadFailed = (page) => page.locator('#main .ds-empty__title', { hasText: 'Не получилось загрузить' }).waitFor({ timeout: 3000 });
     const BROKEN = { contentType: 'application/json', body: '{"ok":true}' }; // «успех» без данных панели
 
@@ -584,7 +594,8 @@ try {
       if (!text.includes('«Проверка — новое»')) problems.push(`подтверждение удаления после «Сохранить»: «${text}»`);
       await closeSheetBtn(page);
       await fromPanel(page);
-      await page.locator('.ds-btn', { hasText: 'Удалить событие' }).click();
+      await menuSheet(page, 'Опасная зона');
+      await page.locator('.ds-sheet .ds-btn', { hasText: 'Удалить событие' }).click();
       const doomed = await page.locator('.ds-sheet .ds-bullets li').first().textContent();
       if (!doomed.includes('«Проверка — новое»')) problems.push(`«Удалить событие» после «Сохранить»: «${doomed}»`);
       await closeSheetBtn(page);
@@ -592,10 +603,12 @@ try {
       await w.api(admin, 'admin.event.finish', { event: C });
       await tab(page, 'Инфо');
       await tab(page, 'Управление');
-      await page.locator('.ds-section-title', { hasText: 'Опасная зона' }).waitFor({ timeout: 5000 });
-      if (await page.locator('.ds-btn', { hasText: 'Полный сброс' }).count()) problems.push('событие завершено со стороны — панель предлагает «Полный сброс»');
-      if (!(await page.locator('.ds-btn', { hasText: 'Удалить событие' }).count())) problems.push('событие завершено со стороны — нет «Удалить событие»');
+      await menuRow(page, 'Опасная зона').waitFor({ timeout: 5000 });
       if (!(await page.locator('#main .ds-notice', { hasText: 'Событие завершено' }).count())) problems.push('событие завершено со стороны — нет плашки «Событие завершено»');
+      await menuSheet(page, 'Опасная зона');
+      if (await page.locator('.ds-sheet .ds-btn', { hasText: 'Полный сброс' }).count()) problems.push('событие завершено со стороны — «Опасная зона» предлагает «Полный сброс»');
+      if (!(await page.locator('.ds-sheet .ds-btn', { hasText: 'Удалить событие' }).count())) problems.push('событие завершено со стороны — нет «Удалить событие»');
+      await closeSheetBtn(page);
     });
 
     // (3) ответ обращения пришёл, когда открыта уже другая шторка (журнал), — заголовок не её
@@ -614,7 +627,7 @@ try {
       await closeSheetBtn(page);
       // Экран обращений перестраивается после закрытия шторки; «‹» — «Управление», click() сам дождётся кнопки
       await page.locator('#heroBack').click();
-      await page.locator('#main .ds-btn', { hasText: 'Журнал действий' }).click();
+      await menuRow(page, 'Журнал действий').click();
       await page.locator('.ds-sheet__title', { hasText: 'Журнал события' }).waitFor({ timeout: 5000 });
       release();
       await page.waitForTimeout(800);
@@ -631,7 +644,7 @@ try {
       if (await page.locator('#main .ds-loader').count()) problems.push('вкладка «Управление» при сбое: загрузчик остался');
       broken = false;
       await page.locator('#main .ds-btn', { hasText: 'Попробовать снова' }).click();
-      await page.locator('.ds-btn', { hasText: 'Журнал действий' }).waitFor({ timeout: 5000 });
+      await menuRow(page, 'Журнал действий').waitFor({ timeout: 5000 });
     });
     await step('вечный загрузчик (закрытие шторки)', admin, A, async (page) => {
       await tab(page, 'Управление');
@@ -674,7 +687,7 @@ try {
 
     await onPage(problems, 'переключатель регистрации', admin, B, async (page) => {
       await page.locator('.ds-tab', { hasText: 'Управление' }).click();
-      await page.locator('.ds-section-title', { hasText: 'Журнал' }).waitFor({ timeout: 5000 });
+      await page.locator('#main .ds-menu').waitFor({ timeout: 5000 });
       await toPanel(page, 'invite');
       await page.locator('#main select', { has: page.locator('option', { hasText: 'Из какого события…' }) }).selectOption(String(A));
       // Переключатель — в середине экрана: щелчок не прокручивает страницу сам, сдвиг прокрутки — от экрана
@@ -945,9 +958,10 @@ addEventListener('message', (e) => {
 
     await onPage(problems, 'опасная зона через ту же шторку', admin, L, async (page) => {
       await page.locator('.ds-tab', { hasText: 'Управление' }).click();
-      // 064: «Полного сброса» нет — та же шторка со словом у «Удалить событие»
-      if (await page.locator('#main .ds-btn', { hasText: 'Полный сброс' }).count()) problems.push('опасная зона: остался «Полный сброс»');
-      await page.locator('#main .ds-btn--danger', { hasText: 'Удалить событие' }).click();
+      // 064: «Полного сброса» нет — та же шторка со словом у «Удалить событие»; 076: кнопки — в шторке «Опасная зона»
+      await menuSheet(page, 'Опасная зона');
+      if (await page.locator('.ds-sheet .ds-btn', { hasText: 'Полный сброс' }).count()) problems.push('опасная зона: остался «Полный сброс»');
+      await page.locator('.ds-sheet .ds-btn--danger', { hasText: 'Удалить событие' }).click();
       await page.locator('.ds-sheet__title', { hasText: 'Удалить событие' }).waitFor({ timeout: 3000 });
       const go = page.locator('.ds-sheet .ds-btn--danger', { hasText: 'Удалить навсегда' });
       if (!(await go.isDisabled())) problems.push('опасная зона: кнопка доступна без слова');
@@ -1281,7 +1295,7 @@ addEventListener('message', (e) => {
     });
     await onPage(problems, '«Управление»', admin, E, async (page) => {
       await page.locator('.ds-tab', { hasText: 'Управление' }).click();
-      await page.locator('.ds-section-title', { hasText: 'Журнал' }).waitFor({ timeout: 5000 });
+      await page.locator('#main .ds-menu').waitFor({ timeout: 5000 });
       if (await page.getByText('Учитывать семьи').count()) problems.push('в «Управлении» есть «Учитывать семьи»');
     });
     for (const dark of [false, true]) {
@@ -1318,7 +1332,7 @@ addEventListener('message', (e) => {
     const sheet = (page) => page.locator('.ds-sheet', { hasText: 'Обмен подопечными' }); // 064: было «Управление жеребьёвкой»
     const openSwap = async (page) => {
       await page.locator('.ds-tab', { hasText: 'Управление' }).click();
-      await page.locator('#main .ds-btn', { hasText: '🔀 Открыть меню обмена' }).click();
+      await menuRow(page, 'Обмен подопечными').click();
       await sheet(page).locator('.ds-check').first().waitFor({ timeout: 5000 });
     };
     const box = (page, u) => sheet(page).locator('label.ds-list-item', { hasText: u.name }).locator('input');
@@ -1334,14 +1348,15 @@ addEventListener('message', (e) => {
 
     await onPage(problems, 'шторка обмена', admin, E, async (page) => {
       await openSwap(page);
-      // 075: «Обмен подопечными» — сразу под «Исключениями», «Журнал» — над «Опасной зоной»
-      const titles = await page.locator('#main .ds-section-title').allTextContents();
-      const ex = titles.indexOf('Исключения');
-      if (ex < 0 || titles[ex + 1] !== 'Обмен подопечными') problems.push(`«Обмен подопечными» не под «Исключениями»: ${titles.join(', ')}`);
-      if (titles.slice(-2).join('|') !== 'Журнал|Опасная зона') problems.push(`«Журнал» не над «Опасной зоной»: ${titles.join(', ')}`);
+      // 076: «Обмен подопечными» — сразу под «Настроить исключения»; после жеребьёвки «Меню жеребьёвки» нет — «Журнал
+      // действий» над «Опасной зоной»
+      const rows = await menuLabels(page);
+      const ex = rows.indexOf('Настроить исключения');
+      if (ex < 0 || rows[ex + 1] !== 'Обмен подопечными') problems.push(`«Обмен подопечными» не под «Настроить исключения»: ${rows.join(', ')}`);
+      if (rows.slice(-2).join('|') !== 'Журнал действий|Опасная зона') problems.push(`«Журнал действий» не над «Опасной зоной»: ${rows.join(', ')}`);
       const s = sheet(page);
-      const rows = await s.locator('label.ds-list-item .ds-grow > div:first-child').allTextContents();
-      if (rows.join('|') !== 'Арина|Борис|Вера|Дина|Ефим|Дмитрий (ты)'.split('|').sort((x, y) => x.localeCompare(y, 'ru')).join('|')) problems.push(`список: ${rows.join(', ')}`);
+      const names = await s.locator('label.ds-list-item .ds-grow > div:first-child').allTextContents();
+      if (names.join('|') !== 'Арина|Борис|Вера|Дина|Ефим|Дмитрий (ты)'.split('|').sort((x, y) => x.localeCompare(y, 'ru')).join('|')) problems.push(`список: ${names.join(', ')}`);
       if (!(await s.locator('.ds-notice', { hasText: 'Ты участник этого события' }).count())) problems.push('нет плашки владельцу-участнику');
       if ((await s.textContent()).includes('→')) problems.push('в шторке видно пару');
       if (!(await go(page).isDisabled())) problems.push('кнопка доступна без выбора');
@@ -1404,16 +1419,16 @@ addEventListener('message', (e) => {
     await w.api(admin, 'admin.role.grant', { event: E, id: boris.id });
     await onPage(problems, 'админ не видит секцию', boris, E, async (page) => {
       await page.locator('.ds-tab', { hasText: 'Управление' }).click();
-      await page.locator('.ds-section-title', { hasText: 'Журнал' }).waitFor({ timeout: 5000 });
-      if (await page.locator('.ds-section-title', { hasText: 'Обмен подопечными' }).count()) problems.push('админ видит «Обмен подопечными»');
-      // 075: у администратора опасной зоны нет — «Журнал» последним
-      const titles = await page.locator('#main .ds-section-title').allTextContents();
-      if (titles[titles.length - 1] !== 'Журнал') problems.push(`у администратора последний блок — ${titles[titles.length - 1]}, ожидался «Журнал»`);
+      await page.locator('#main .ds-menu').waitFor({ timeout: 5000 });
+      const rows = await menuLabels(page);
+      if (rows.includes('Обмен подопечными')) problems.push('админ видит «Обмен подопечными»');
+      // У администратора опасной зоны нет, после жеребьёвки — и «Меню жеребьёвки»: «Журнал действий» последним
+      if (rows[rows.length - 1] !== 'Журнал действий') problems.push(`у администратора последняя строка — ${rows[rows.length - 1]}, ожидался «Журнал действий»`);
     });
     await w.api(admin, 'admin.role.revoke', { event: E, id: boris.id });
 
     if (problems.length) colorProblems.push(...problems.map((x) => 'управление жеребьёвкой (048, 049): ' + x));
-    else console.log('✔ управление жеребьёвкой (048, 049, 075): секция только владельцу, под «Исключениями»; «Журнал» — над «Опасной зоной», у администратора последним; шторка без пар с плашкой участнику и метками «не открыл подопечного»; нарушение — плашка, «Подробнее» свёрнуто, обмен только с галочкой; невозможный — без кнопки; обмен — окно с именами, пары поменялись, сообщение только открывшей, метка у обоих');
+    else console.log('✔ управление жеребьёвкой (048, 049, 076): строка только владельцу, под «Настроить исключения»; «Журнал действий» — над «Опасной зоной», у администратора последним; шторка без пар с плашкой участнику и метками «не открыл подопечного»; нарушение — плашка, «Подробнее» свёрнуто, обмен только с галочкой; невозможный — без кнопки; обмен — окно с именами, пары поменялись, сообщение только открывшей, метка у обоих');
   }
 
   async function checkKeyboard() {
@@ -1580,57 +1595,122 @@ addEventListener('message', (e) => {
     const exclusions = () => w.query(`SELECT COUNT(*) AS n FROM exclusions WHERE event_id = ${Number(E)}`)[0].n;
     const toAdmin = async (page) => {
       await page.locator('.ds-tab', { hasText: 'Управление' }).click();
-      await page.locator('#main .ds-section-title', { hasText: 'Журнал' }).waitFor({ timeout: 5000 });
+      await page.locator('#main .ds-menu').waitFor({ timeout: 5000 });
     };
-    // Блок «Управления»: заголовок, есть ли точка, тексты узлов до следующего заголовка
-    const block = (page, title) => page.evaluate((title) => {
-      const head = [...document.querySelectorAll('#main .ds-section-title')].find((x) => x.textContent.startsWith(title));
-      if (!head) return null;
-      const nodes = [];
-      for (let el = head.nextElementSibling; el && !el.matches('.ds-section-title'); el = el.nextElementSibling) nodes.push(el.textContent);
-      return { title: head.textContent, dot: !!head.querySelector('.ds-section-title__dot'), nodes };
-    }, title);
-    const expectBlock = async (page, what, title, want) => {
-      const got = await block(page, title);
-      if (JSON.stringify(got) !== JSON.stringify(want)) problems.push(`${what}: блок «${title}» — ${JSON.stringify(got)}, ожидалось ${JSON.stringify(want)}`);
+    // Меню «Управления» (076): строки — подпись, точка, красная ли
+    const menu = (page) => page.evaluate(() => [...document.querySelectorAll('#main .ds-menu__item')].map((el) => ({
+      label: el.querySelector('.ds-menu__label').textContent, dot: !!el.querySelector('.ds-menu__dot'), danger: el.classList.contains('ds-menu__item--danger'),
+    })));
+    const expectMenu = async (page, what, want) => {
+      const rows = await menu(page);
+      if (rows.map((r) => r.label).join('|') !== want.join('|')) problems.push(`${what}: строки ${rows.map((r) => r.label).join(', ')}`);
+      const dots = rows.filter((r) => r.dot).map((r) => r.label), red = rows.filter((r) => r.danger).map((r) => r.label);
+      const wantDots = want.filter((x) => x.startsWith('Обращения участников · '));
+      if (dots.join('|') !== wantDots.join('|')) problems.push(`${what}: точка у ${JSON.stringify(dots)}, ожидалось ${JSON.stringify(wantDots)}`);
+      if (red.join('|') !== want.filter((x) => x === 'Опасная зона').join('|')) problems.push(`${what}: красные строки ${JSON.stringify(red)}`);
     };
+    const OWNER_ROWS = ['Отправить объявление', 'Настроить приглашения', 'Настроить информацию', 'Список участников',
+      'Обращения участников · 1', 'Настроить исключения', 'Настроить конкурс', 'Открыть служебный просмотр',
+      'Владелец и администраторы', 'Журнал действий', 'Меню жеребьёвки', 'Опасная зона'];
 
-    await onPage(problems, '«Управление»: блоки и точка', admin, E, async (page) => {
+    await onPage(problems, '«Управление»: меню строк и точка', admin, E, async (page) => {
       await toAdmin(page);
-      await expectBlock(page, 'открытое обращение', 'Обращения участников', { title: 'Обращения участников · 1', dot: true, nodes: ['Открыть обращения'] });
-      await expectBlock(page, 'участники', 'Участники', { title: 'Участники', dot: false,
-        nodes: ['Письма написали 0 из 5.', 'Показать список', '⏰ Напомнить тем, у кого нет письма'] });
-      await expectBlock(page, 'исключения', 'Исключения', { title: 'Исключения', dot: false, nodes: ['Настроить исключения'] });
-      await expectBlock(page, 'организаторы', 'Владелец и администраторы', { title: 'Владелец и администраторы', dot: false, nodes: ['Открыть подробности'] });
-      await expectBlock(page, 'информация о событии', 'Информация о событии', { title: 'Информация о событии', dot: false, nodes: ['Настроить информацию'] });
-      await expectBlock(page, 'приглашение', 'Приглашение', { title: 'Приглашение', dot: false, nodes: ['Настроить приглашения'] });
-      // 074, 075: порядок блоков; «Параметров», «Закреплённых пар» и переключателей приглашения на «Управлении» нет
-      const titles = await page.locator('#main .ds-section-title').allTextContents();
-      const want = ['Объявление', 'Приглашение', 'Информация о событии', 'Участники', 'Обращения участников · 1', 'Исключения', 'Жеребьёвка', 'Конкурс', 'Служебный просмотр', 'Владелец и администраторы', 'Журнал', 'Опасная зона'];
-      if (titles.join('|') !== want.join('|')) problems.push(`порядок блоков: ${titles.join(', ')}`);
-      if (await page.locator('#main .ds-field', { hasText: 'Название' }).count()) problems.push('на «Управлении» осталась форма параметров');
-      if (await page.locator('#main input[aria-label="Регистрация открыта"], #main input[aria-label="Вступление по одобрению"], #main input[aria-label="Я участвую"]').count()) problems.push('на «Управлении» остались переключатели приглашения');
-      if (await page.locator('#main .ds-btn', { hasText: 'Пригласить участников' }).count()) problems.push('на «Управлении» осталось приглашение из прошлого события');
-      // Точка — как у вкладок: круг --ds-size-dot цвета --ds-color-warning, в строке заголовка после текста
+      await expectMenu(page, 'владелец до жеребьёвки', OWNER_ROWS);
+      // Ни заголовков, ни подсказок, ни карточек кроме меню
+      const kids = await page.evaluate(() => [...document.getElementById('main').children].map((el) => el.className));
+      if (kids.join('|') !== 'ds-card ds-card--flush ds-menu') problems.push(`на «Управлении» не только меню: ${JSON.stringify(kids)}`);
+      if (await page.locator('#main .ds-section-title, #main .ds-hint, #main .ds-btn').count()) problems.push('на «Управлении» остались заголовки, подсказки или кнопки');
+      // Строка: не ниже --ds-size-control, линия между соседними, «›» справа
+      const geo = await page.evaluate(() => {
+        const probe = document.createElement('div');
+        probe.style.height = 'var(--ds-size-control)';
+        document.body.append(probe);
+        const min = probe.getBoundingClientRect().height;
+        probe.remove();
+        const items = [...document.querySelectorAll('#main .ds-menu__item')];
+        return { min, low: items.filter((el) => el.getBoundingClientRect().height < min).length,
+          lines: items.slice(1).filter((el) => parseFloat(getComputedStyle(el).borderTopWidth) > 0).length,
+          first: parseFloat(getComputedStyle(items[0]).borderTopWidth), count: items.length,
+          chevrons: items.filter((el) => el.lastElementChild.matches('.ds-menu__chevron') && el.lastElementChild.textContent === '›').length };
+      });
+      if (geo.low || geo.lines !== geo.count - 1 || geo.first || geo.chevrons !== geo.count) problems.push(`строки меню: ${JSON.stringify(geo)}`);
+      // Точка — как у вкладок: круг --ds-size-dot цвета --ds-color-warning, в строке подписи после текста
       const dot = await page.evaluate(() => {
-        const el = document.querySelector('#main .ds-section-title__dot');
+        const el = document.querySelector('#main .ds-menu__dot');
         const probe = document.createElement('div');
         probe.style.width = 'var(--ds-size-dot)';
         probe.style.background = 'var(--ds-color-warning)';
         document.body.append(probe);
         const want = { w: getComputedStyle(probe).width, bg: getComputedStyle(probe).backgroundColor };
         probe.remove();
-        const cs = getComputedStyle(el), r = el.getBoundingClientRect(), head = el.parentElement.getBoundingClientRect();
+        const cs = getComputedStyle(el), r = el.getBoundingClientRect(), label = el.parentElement.getBoundingClientRect();
         const text = document.createRange();
         text.selectNodeContents(el.parentElement.firstChild);
         return { want, w: cs.width, h: cs.height, bg: cs.backgroundColor,
-          inLine: r.top >= head.top && r.bottom <= head.bottom, after: r.left >= text.getBoundingClientRect().right };
+          inLine: r.top >= label.top && r.bottom <= label.bottom, after: r.left >= text.getBoundingClientRect().right };
       });
       if (dot.w !== dot.want.w || dot.h !== dot.want.w || dot.bg !== dot.want.bg) problems.push(`точка: ${JSON.stringify(dot)}`);
       if (!dot.inLine || !dot.after) problems.push(`точка не в строке после текста: ${JSON.stringify(dot)}`);
+      // Шторки: объявление, жеребьёвка (переключатель сохраняется — снова открытая шторка показывает его), опасная зона
+      const sheet = page.locator('.ds-sheet');
+      await menuSheet(page, 'Отправить объявление', 'Объявление');
+      if (!(await sheet.getByPlaceholder(/Например: собираемся/).count())) problems.push('шторка «Объявление»: нет поля');
+      if (!(await sheet.locator('.ds-btn', { hasText: '📣 Отправить всем' }).isDisabled())) problems.push('шторка «Объявление»: кнопка доступна без текста');
+      await closeSheetBtn(page);
+      const RING = 'input[aria-label="🔁 Кольцевая жеребьёвка"]';
+      await menuSheet(page, 'Меню жеребьёвки', 'Жеребьёвка');
+      if (!(await sheet.locator('.ds-btn', { hasText: '🎲 Провести жеребьёвку' }).count())) problems.push('шторка «Жеребьёвка»: нет «Провести жеребьёвку»');
+      // Кольцевая по умолчанию включена: выключить, открыть шторку снова — выключена, включить обратно
+      if (!(await sheet.locator(RING).isChecked())) problems.push('шторка «Жеребьёвка»: кольцевая выключена с начала');
+      await sheet.locator(`label.ds-switch:has(${RING})`).click();
+      await page.locator('#toast', { hasText: 'Кольцевая жеребьёвка выключена' }).waitFor({ timeout: 5000 });
+      await closeSheetBtn(page);
+      await menuSheet(page, 'Меню жеребьёвки', 'Жеребьёвка');
+      if (await sheet.locator(RING).isChecked()) problems.push('шторка «Жеребьёвка» снова: кольцевая не сохранилась выключенной');
+      await sheet.locator(`label.ds-switch:has(${RING})`).click();
+      await page.locator('#toast', { hasText: 'Кольцевая жеребьёвка включена' }).waitFor({ timeout: 5000 });
+      await closeSheetBtn(page);
+      await menuSheet(page, 'Опасная зона');
+      const danger = await sheet.locator('.ds-btn').allTextContents();
+      if (danger.join('|') !== '🗑 Удалить событие') problems.push(`шторка «Опасная зона» до жеребьёвки: ${danger.join(', ')}`);
+      await closeSheetBtn(page);
+      // 320 px: подписи переносятся, страница не шире окна
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.waitForTimeout(200);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      if (wide > 0) problems.push(`320 px: страница шире окна на ${wide} px`);
     });
 
-    // Шесть экранов: кнопка блока у верха окна → экран → «‹» — «Управление» на прежнем месте
+    // Администратор до и после жеребьёвки, владелец после неё — своё событие, чтобы не трогать E
+    const E2 = (await w.api(admin, 'event.create', { participate: true, title: 'Экраны 2' })).event.id;
+    const code2 = await inv(E2);
+    for (const p of ppl) { await w.say(p, '/start ' + code2); await w.say(p, p.name); }
+    await w.api(admin, 'admin.role.grant', { event: E2, id: vera.id });
+    const ADMIN_ROWS = ['Отправить объявление', 'Настроить приглашения', 'Настроить информацию', 'Список участников',
+      'Обращения участников', 'Настроить исключения', 'Настроить конкурс', 'Владелец и администраторы', 'Журнал действий'];
+    await onPage(problems, '«Управление» администратора до жеребьёвки', vera, E2, async (page) => {
+      await toAdmin(page);
+      await expectMenu(page, 'администратор до жеребьёвки', [...ADMIN_ROWS, 'Меню жеребьёвки']);
+    });
+    await w.api(admin, 'admin.draw', { event: E2 });
+    await onPage(problems, '«Управление» владельца после жеребьёвки', admin, E2, async (page) => {
+      await toAdmin(page);
+      await expectMenu(page, 'владелец после жеребьёвки', ['Отправить объявление', 'Настроить приглашения', 'Настроить информацию',
+        'Список участников', 'Обращения участников', 'Настроить исключения', 'Обмен подопечными', 'Настроить конкурс',
+        'Открыть служебный просмотр', 'Владелец и администраторы', 'Журнал действий', 'Опасная зона']);
+      await menuSheet(page, 'Опасная зона');
+      const danger = await page.locator('.ds-sheet .ds-btn').allTextContents();
+      if (danger.join('|') !== '↩️ Отменить жеребьёвку|🗑 Удалить событие') problems.push(`шторка «Опасная зона» после жеребьёвки: ${danger.join(', ')}`);
+      await closeSheetBtn(page);
+    });
+    await onPage(problems, '«Управление» администратора после жеребьёвки', vera, E2, async (page) => {
+      await toAdmin(page);
+      await expectMenu(page, 'администратор после жеребьёвки', ADMIN_ROWS);
+    });
+
+    await w.api(admin, 'admin.event.delete', { event: E2, confirm: 'УДАЛИТЬ' });
+
+    // Шесть экранов: строка меню у верха окна → экран → «‹» — «Управление» на прежнем месте
     const SCREENS = [
       // 075: от «Регистрация открыта» до «📨 Пригласить участников» (прошлые события у владельца есть)
       ['invite', async (page) => {
@@ -1649,6 +1729,9 @@ addEventListener('message', (e) => {
       }],
       ['support', async (page) => (await page.locator('#main .ds-list-item--link', { hasText: 'Вера' }).count()) ? '' : 'нет обращения Веры'],
       ['members', async (page) => {
+        // 076: первым — «Письма написали X из Y.», под ним «Напомнить…», затем список
+        const kids = await page.evaluate(() => [...document.getElementById('main').children].map((el) => el.textContent));
+        if (kids[0] !== 'Письма написали 0 из 5.' || kids[1] !== '⏰ Напомнить тем, у кого нет письма') return `первые строки экрана: ${JSON.stringify(kids.slice(0, 2))}`;
         const n = await page.locator('#main .ds-list-item .ds-icon-btn[title="Действия с участником"]').count();
         return n === 5 ? '' : `строк с «⋯» ${n}, ожидалось 5`;
       }],
@@ -1670,21 +1753,22 @@ addEventListener('message', (e) => {
       ['organizers', async (page) => (await page.locator('#main > .ds-card').first().locator('.ds-list-item', { hasText: /^Дмитрий / }).count()) ? '' : 'нет владельца в списке'],
     ];
     await onPage(problems, 'экраны «Управления»', admin, E, async (page) => {
+      // 076: меню короткое — окно ниже, чтобы «Управление» прокручивалось и возврат к месту что-то проверял
+      await page.setViewportSize({ width: 390, height: 560 });
       await toAdmin(page);
       for (const [key, content] of SCREENS) {
-        const [button, title] = PANEL[key];
-        // 075: блоки «Приглашение» и «Информация о событии» — у верха «Управления»: в центре окна страница не
-        // прокручена бы и возврат к месту ничего не проверял бы. Кнопка — на 200 px ниже верха окна: под липкими
-        // вкладками Playwright докрутил бы страницу сам перед нажатием
-        const y = await page.locator('#main .ds-btn', { hasText: new RegExp(`^${button}$`) }).evaluate((el) => {
-          window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 200);
+        const [row, title] = PANEL[key];
+        // Строки «Настроить приглашения» и «Настроить информацию» — у верха «Управления»: в центре окна страница не
+        // прокручена бы. Строка — на 120 px ниже верха окна: под липкими вкладками Playwright докрутил бы страницу сам
+        const y = await menuRow(page, row).evaluate((el) => {
+          window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 120);
           return Math.round(window.scrollY);
         });
         if (y < 50) problems.push(`${key}: «Управление» не прокручено (${y}) — возврат к месту ничего не значит`);
         await toPanel(page, key);
         const hero = await page.evaluate(() => ({ sub: document.getElementById('heroSub').textContent, back: !document.getElementById('heroBack').hidden }));
         if (hero.sub !== 'Экраны' || !hero.back) problems.push(`${key}: шапка ${JSON.stringify(hero)}`);
-        if ((await page.locator('#main .ds-section-title').allTextContents()).some((x) => x.startsWith(title))) problems.push(`${key}: заголовок блока повторён на экране`);
+        if ((await page.locator('#main .ds-section-title').allTextContents()).some((x) => x.startsWith(title))) problems.push(`${key}: заголовок экрана повторён в нём`);
         const why = await content(page);
         if (why) problems.push(`${key}: ${why}`);
         await page.waitForTimeout(200);
@@ -1759,16 +1843,16 @@ addEventListener('message', (e) => {
     await w.api(admin, 'admin.support.close', { event: E, thread });
     await onPage(problems, '«Управление»: обращение закрыто', admin, E, async (page) => {
       await toAdmin(page);
-      await expectBlock(page, 'закрытое обращение', 'Обращения участников', { title: 'Обращения участников', dot: false, nodes: ['Открыть обращения'] });
+      await expectMenu(page, 'закрытое обращение', OWNER_ROWS.map((x) => x.replace(' · 1', '')));
     });
 
-    if (problems.length) colorProblems.push(...problems.map((x) => 'экраны «Управления» (073, 074, 075): ' + x));
-    else console.log('✔ экраны «Управления» (073, 074, 075): порядок блоков (объявление первым, журнал над опасной зоной), точка у открытых обращений, шесть экранов («Приглашение» — от «Регистрация открыта» до «Пригласить участников», «Информация о событии» — форма параметров) и возврат к месту, закреплённые пары на экране «Исключения», ссылка на обращение, шторка исключений по содержимому — ✕ на месте и «Исключений нет…», «Черновиков писем» нет');
+    if (problems.length) colorProblems.push(...problems.map((x) => 'экраны «Управления» (073–076): ' + x));
+    else console.log('✔ экраны «Управления» (073–076): меню строк у владельца и администратора до и после жеребьёвки (без «Меню жеребьёвки» после неё, «Обмен подопечными» под «Настроить исключения»), точка у открытых обращений, красная «Опасная зона», шторки объявления, жеребьёвки (кольцевая сохраняется) и опасной зоны, 320 px без прокрутки вбок; шесть экранов (участники — с «Письма написали…» первой строкой) и возврат к месту, закреплённые пары на экране «Исключения», ссылка на обращение, шторка исключений по содержимому — ✕ на месте и «Исключений нет…»');
   }
 
   // 063: «Владелец и администраторы» — секция панели события (до 063 — главный экран комнаты; контракт
   // specs/063-events-without-rooms/contracts/events-without-rooms.md, раздел 6; 073 — на «Управлении» заголовок и
-  // «Открыть подробности», список и назначение — на своём экране). Своё событие «Организаторы»: владелец
+  // «Открыть подробности», с 076 — строка меню; список и назначение — на своём экране). Своё событие «Организаторы»: владелец
   // admin, участники Ира, Кира, Лёва. Владелец назначает участника (выбор и окно с именем) и снимает (✕); администратор
   // видит список и подсказку — без кнопок и выбора; 👑 в строке передаёт владение — новый владелец первым, прежний остаётся
   // администратором. Последней проверкой событие у Иры.
@@ -1784,21 +1868,10 @@ addEventListener('message', (e) => {
     const toastIs = (page, text) => page.locator('#toast', { hasText: text }).waitFor({ timeout: 5000 });
     // Список организаторов — первая карточка экрана; строка — по имени в начале («Ира» есть и в «Кира»)
     const row = (page, name) => page.locator('#main > .ds-card').first().locator('.ds-list-item', { hasText: new RegExp(`^${name} `) });
-    // Блок на «Управлении» (073) — тексты узлов от заголовка до следующего: только кнопка перехода
-    const block = async (page) => {
-      await page.locator('#main .ds-section-title', { hasText: TITLE }).waitFor({ timeout: 5000 });
-      return page.evaluate((title) => {
-        const head = [...document.querySelectorAll('#main .ds-section-title')].find((x) => x.textContent === title);
-        const out = [];
-        for (let el = head.nextElementSibling; el && !el.matches('.ds-section-title'); el = el.nextElementSibling) out.push(el.textContent);
-        return out;
-      }, TITLE);
-    };
-    // С «Управления» на экран: блок — заголовок и «Открыть подробности»
+    // С «Управления» на экран: на «Управлении» — строка «Владелец и администраторы» (076)
     const open = async (page, who) => {
       await page.locator('.ds-tab', { hasText: 'Управление' }).click();
-      const got = await block(page);
-      if (JSON.stringify(got) !== '["Открыть подробности"]') problems.push(`${who}: блок на «Управлении» — ${JSON.stringify(got)}`);
+      await menuRow(page, TITLE).waitFor({ timeout: 5000 }).catch(() => problems.push(`${who}: на «Управлении» нет строки «${TITLE}»`));
       await toPanel(page, 'organizers');
     };
     // Экран целиком: строки «имя: метки [кнопки]», подсказки, выборы (пункты через |), кнопки
@@ -1897,7 +1970,7 @@ addEventListener('message', (e) => {
     });
 
     if (problems.length) colorProblems.push(...problems.map((x) => 'владелец и администраторы (063): ' + x));
-    else console.log('✔ владелец и администраторы (063, 073): на «Управлении» — «Открыть подробности», на экране — назначить участника (окно, сообщение), снять ✕, передать владение 👑 (новый владелец первым, прежний — администратор); у администратора — подсказка без кнопок');
+    else console.log('✔ владелец и администраторы (063, 073): на «Управлении» — строка «Владелец и администраторы», на экране — назначить участника (окно, сообщение), снять ✕, передать владение 👑 (новый владелец первым, прежний — администратор); у администратора — подсказка без кнопок');
   }
 
   // 063: «Настройки» — ⚙️ в шапке «Моих событий», «‹» — обратно. Участнику — «Профиль» (имя, «🌐 Язык»), «Уведомления»
@@ -2254,10 +2327,12 @@ addEventListener('message', (e) => {
     await onPage(problems, 'экран конкурса', admin, E, async (page) => {
       page.on('dialog', (d) => d.accept());
       await page.locator('.ds-tab', { hasText: 'Управление' }).click();
-      await page.locator('#main .ds-section-title', { hasText: 'Конкурс' }).waitFor({ timeout: 5000 });
-      await page.locator('#main .ds-btn', { hasText: '🎭 Создать конкурс' }).click();
+      // 076: строка «Настроить конкурс» — конкурса нет: создать и открыть экран; первой на экране — подсказка
+      await menuRow(page, 'Настроить конкурс').click();
       await page.locator('#heroTitle', { hasText: '🎭 Конкурс' }).waitFor({ timeout: 5000 });
       if (!(await page.locator('#heroBack').isVisible())) problems.push('нет «‹» на экране конкурса');
+      const first = await page.locator('#main > *').first().textContent();
+      if (first !== 'Игра на празднике: каждому участнику — случайная роль из твоего списка.') problems.push(`первым на экране конкурса: «${first}»`);
       if ((await fields(page).count()) !== 1) problems.push(`полей ролей при создании ${await fields(page).count()}, ожидалось 1`);
       await page.locator('#main textarea').fill(ADDRESS);
       for (const [i, text] of ['Мафия', 'Мафия', 'Комиссар', 'Мирный'].entries()) {
@@ -2291,17 +2366,14 @@ addEventListener('message', (e) => {
       });
       if (!bottom.same) problems.push('кнопки «Сохранить», «Раздать заново», «Удалить конкурс» — не в одной карточке');
       if (bottom.gaps.some((g) => g < 8)) problems.push(`между кнопками нет отступа: ${bottom.gaps.join(', ')}`);
-      // 075: когда розданы роли и сколько их знают — на экране конкурса, в блоке «Конкурс» на «Управлении» — нет
+      // 075: когда розданы роли и сколько их знают — на экране конкурса; 076: на «Управлении» — только строка
       if (!(await page.locator('#main .ds-notice', { hasText: /^Роли разданы .+\. Знают свою роль: 0 из 2\.$/ }).count())) problems.push('на экране конкурса нет строки о раздаче ролей');
       await page.waitForTimeout(300);
       await page.screenshot({ path: snapPath('67-contest'), fullPage: true });
       await page.locator('#heroBack').click();
-      await page.locator('#main .ds-section-title', { hasText: 'Участники' }).waitFor({ timeout: 5000 });
-      const contestBlock = await page.evaluate(() => {
-        const head = [...document.querySelectorAll('#main .ds-section-title')].find((x) => x.textContent === 'Конкурс');
-        return head?.nextElementSibling?.textContent ?? null;
-      });
-      if (!contestBlock?.endsWith('🎭 Открыть конкурс') || /Роли разданы|Знают свою роль/.test(contestBlock)) problems.push(`блок «Конкурс» после раздачи: ${contestBlock}`);
+      await page.locator('#main .ds-menu').waitFor({ timeout: 5000 });
+      const contestRow = await menuRow(page, 'Настроить конкурс').textContent();
+      if (contestRow !== 'Настроить конкурс›' || /Роли разданы|Знают свою роль/.test(await page.locator('#main').textContent())) problems.push(`строка конкурса после раздачи: ${contestRow}`);
       await toPanel(page, 'members');
       for (const u of [lena, misha, nina]) {
         const chip = page.locator('#main .ds-list-item', { hasText: u.name }).locator('.ds-chip', { hasText: 'не знает свою роль' });
@@ -2574,26 +2646,30 @@ addEventListener('message', (e) => {
   const openMySupport = (p) => p.locator('.ds-btn', { hasText: 'Задать вопрос' }).first().click();
   await shot(people[3], '25-support-chat', { event: A, fullPage: false, tab: 'Инфо', before: openMySupport });
   await shot(people[3], '25-support-chat', { event: A, fullPage: false, tab: 'Инфо', dark: true, before: openMySupport });
-  // 073: на «Управлении» — блок с точкой и «Открыть обращения», список — на экране обращений
-  await shot(admin, '26-admin-support', { event: A, fullPage: false, tab: 'Управление', before: (p) => p.locator('.ds-section-title', { hasText: 'Обращения' }).evaluate((el) => { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -140); }) });
+  // 076: на «Управлении» — строка обращений с точкой (меню целиком на экране), список — на экране обращений
+  await shot(admin, '26-admin-support', { event: A, fullPage: false, tab: 'Управление', before: (p) => menuRow(p, 'Обращения участников').waitFor() });
   await shot(admin, '26-admin-support-page', { event: A, fullPage: false, tab: 'Управление', before: (p) => toPanel(p, 'support') });
   const openThread = (name) => async (p) => { await toPanel(p, 'support'); await p.locator('.ds-list-item--link', { hasText: name }).click(); };
   await shot(admin, '27-support-thread', { event: A, fullPage: false, tab: 'Управление', before: openThread('Олег') });
   await shot(admin, '27-support-thread-free', { event: A, fullPage: false, tab: 'Управление', before: openThread('Аня') });
-  await shot(admin, '18-audit', { event: A, fullPage: false, tab: 'Управление', before: (p) => p.locator('.ds-btn', { hasText: 'Журнал действий' }).click() });
+  await shot(admin, '18-audit', { event: A, fullPage: false, tab: 'Управление', before: (p) => menuRow(p, 'Журнал действий').click() });
   await shot(admin, '11-participant-menu', { event: A, fullPage: false, tab: 'Управление', before: async (p) => { await toPanel(p, 'members'); await p.locator('.ds-icon-btn[title="Действия с участником"]').nth(2).click(); } });
+  // 076: «Опасная зона» — шторка строки меню
+  await shot(admin, '12-danger-sheet', { event: A, fullPage: false, tab: 'Управление', before: (p) => menuSheet(p, 'Опасная зона') });
   await shot(admin, '12-danger-zone', { event: A, fullPage: false, tab: 'Управление', before: async (p) => {
-    await p.locator('.ds-btn--danger', { hasText: 'Удалить событие' }).click();
+    await menuSheet(p, 'Опасная зона');
+    await p.locator('.ds-sheet .ds-btn--danger', { hasText: 'Удалить событие' }).click();
     await p.locator('.ds-sheet .ds-input').fill('УДАЛИТЬ');
   } });
   // 012: принудительная отмена жеребьёвки владельцем (подопечных уже открыли)
   await shot(admin, '28-force-cancel', { event: A, fullPage: false, tab: 'Управление', before: async (p) => {
-    await p.locator('.ds-btn--danger', { hasText: 'Отменить жеребьёвку' }).click();
+    await menuSheet(p, 'Опасная зона');
+    await p.locator('.ds-sheet .ds-btn--danger', { hasText: 'Отменить жеребьёвку' }).click();
     await p.locator('.ds-sheet .ds-input').fill('ОТМЕНА');
   } });
   // 010: служебный просмотр владельца — вход словом, участник, все пары; журнал с открытиями
   const vaultIn = async (p) => {
-    await p.locator('.ds-btn', { hasText: 'Открыть служебный просмотр' }).click();
+    await menuRow(p, 'Открыть служебный просмотр').click();
     await p.locator('.ds-sheet .ds-input').fill('ОТКРЫТЬ');
   };
   await shot(admin, '19-vault-gate', { event: A, fullPage: false, tab: 'Управление', before: vaultIn });
@@ -2611,7 +2687,7 @@ addEventListener('message', (e) => {
     await p.locator('.ds-sheet .ds-btn', { hasText: 'Показать все пары' }).click();
     await p.waitForSelector('.ds-sheet .ds-section-title');
   } });
-  await shot(admin, '23-audit-vault', { event: A, fullPage: false, tab: 'Управление', before: (p) => p.locator('.ds-btn', { hasText: 'Журнал действий' }).click() });
+  await shot(admin, '23-audit-vault', { event: A, fullPage: false, tab: 'Управление', before: (p) => menuRow(p, 'Журнал действий').click() });
   // 010: запрет возврата и список «Удалённые» в эвенте B
   await w.api(admin, 'admin.game', { event: B, rejoin: false });
   await w.api(admin, 'admin.remove', { event: B, id: people[1].id });

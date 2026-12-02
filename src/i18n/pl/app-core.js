@@ -50,7 +50,6 @@ export default {
   'app.core.create': 'Utwórz',
   'app.core.needTitle': 'Wpisz nazwę',
   'app.core.pickPerson': 'Wybierz osobę',
-  'app.core.auditLog': '📜 Dziennik działań',
   'app.core.link.copied': 'Link skopiowany',
   'app.core.link.copyByHand': 'Zaznacz i skopiuj link',
   'app.core.link.share': '📤 Wyślij do czatu',

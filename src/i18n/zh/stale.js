@@ -8,8 +8,8 @@ export default {
   'stale.why.empty': '除了所有者和管理员，还没有其他人加入。',
   'stale.why.age': '活动没有送礼日期，而且创建已超过七周。',
   // How to keep the event
-  'stale.keep.empty': '如果还需要这个活动，请邀请参与者或设置送礼日期：“管理” → “活动信息”。',
-  'stale.keep.age': '如果还需要这个活动，请设置送礼日期：“管理” → “活动信息”。',
+  'stale.keep.empty': '如果还需要这个活动，请邀请参与者或设置送礼日期：“管理” → “设置信息”。',
+  'stale.keep.age': '如果还需要这个活动，请设置送礼日期：“管理” → “设置信息”。',
   // Log detail of finish.warn (stale.auditText): {why} is stale.logged.<reason>
   'stale.auditText': '{why}；将于{when}结束',
   'stale.logged.date': '送礼日期已过',

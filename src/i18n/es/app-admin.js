@@ -57,7 +57,6 @@ export default {
   // Participant support requests
   'app.admin.support.titleCount': 'Consultas de los participantes · {n}',
   'app.admin.support.title': 'Consultas de los participantes',
-  'app.admin.support.open': 'Abrir consultas',
   'app.admin.support.empty': 'Todavía no hay consultas.',
   'app.admin.support.closed': '✅ cerrada',
   'app.admin.support.waiting': '🆕 esperando respuesta',
@@ -66,6 +65,7 @@ export default {
 
   // Announcement
   'app.admin.announce.title': 'Anuncio',
+  'app.admin.announce.open': 'Enviar un anuncio',
   'app.admin.announce.hint': 'Un mensaje del bot para todos los participantes.',
   'app.admin.announce.placeholder': 'Por ejemplo: nos vemos el 24 de diciembre a las 18:00, presupuesto hasta 20 €',
   'app.admin.announce.send': '📣 Enviar a todos',
@@ -104,6 +104,7 @@ export default {
 
   // Participants: list, marks, adding to the draw, reminder
   'app.admin.members.title': 'Participantes',
+  'app.admin.members.open': 'Lista de participantes',
   'app.admin.showList': 'Mostrar lista',
   'app.admin.members.letters': 'Cartas escritas: {filled} de {total}.',
   'app.admin.members.registering': 'registrándose…',
@@ -155,6 +156,7 @@ export default {
 
   // Draw: ring, running, result, cancellation, reminder, reveal
   'app.admin.draw.title': 'Sorteo',
+  'app.admin.draw.open': 'Menú del sorteo',
   'app.admin.draw.ring': '🔁 Sorteo circular',
   'app.admin.draw.ringHint': 'Si A regala a B, B no regala a A. Hacen falta al menos 3 participantes. No cambia después del sorteo.',
   'app.admin.draw.ringOn': 'Sorteo circular activado',
@@ -178,11 +180,7 @@ export default {
     other: '{n} participantes aún no tienen carta: pueden escribirla más tarde.',
   },
   'app.admin.draw.doneToast': '🎉 ¡Sorteo hecho! Participantes: {n}',
-  'app.admin.draw.doneTitle': '✅ Sorteo hecho{ring}',
   'app.admin.draw.cancel': '↩️ Cancelar el sorteo',
-  'app.admin.draw.cancelConfirm': '¿Cancelar el sorteo? Se borrarán las asignaciones, las cartas se quedan y la inscripción se volverá a abrir. Los participantes recibirán un aviso.',
-  'app.admin.draw.canceled': '↩️ Sorteo cancelado',
-  'app.admin.draw.cancelHint': 'Nadie ha visto todavía a su destinatario: puedes cancelar el sorteo, por ejemplo, para añadir a más personas.',
 
   // Event settings and schedule
   'app.admin.info.title': 'Información del evento',
@@ -202,14 +200,9 @@ export default {
   'app.admin.params.noDate': '⚠️ La revelación automática solo funciona si hay una fecha de intercambio.',
 
   // Log, giftee swap, supervision view
-  'app.admin.log.title': 'Registro',
-  'app.admin.log.hint': 'Acciones del propietario, los administradores y el bot en este evento.',
+  'app.admin.log.open': 'Registro de actividad',
   'app.admin.swap.title': 'Intercambio de destinatarios',
-  'app.admin.swap.hint': 'Aquí no se ve quién regala a quién.',
-  'app.admin.swap.open': '🔀 Abrir el menú de intercambio',
-  'app.admin.vault.title': 'Vista de supervisión',
-  'app.admin.vault.hint': 'Aquí se ve quién regala a quién y los chats.',
-  'app.admin.vault.open': '🔐 Abrir la vista de supervisión',
+  'app.admin.vault.open': 'Abrir la vista de supervisión',
 
   // Danger zone: event deletion, forced draw cancellation (sheet with a confirmation word)
   'app.admin.danger.title': 'Zona de peligro',
@@ -228,7 +221,6 @@ export default {
   'app.admin.danger.canceled': '↩️ Sorteo cancelado. Asignaciones eliminadas: {n}',
   // Owner and admins of the event (063; before 063 — on the home screen)
   'app.admin.admins.title': 'Propietario y administradores',
-  'app.admin.admins.open': 'Ver detalles',
   'app.admin.admins.none': 'Todavía no hay administradores.',
   'app.admin.admins.transfer': 'Transferir la propiedad del evento',
   'app.admin.admins.transferConfirm': '¿Hacer a «{name}» propietario del evento? Solo esa persona podrá nombrar y quitar administradores, ver las asignaciones y eliminar el evento. El propietario anterior seguirá como administrador.',
@@ -247,11 +239,8 @@ export default {
   'app.admin.admins.onlyOwner': 'A los administradores los nombra {owner.nom}.',
 
   // 067: party game - panel section, game screen, "leave out" marks, status and "Show role" in the participants list
-  'app.admin.contest.title': 'Juego de fiesta',
   'app.admin.contest.hint': 'Un juego para la fiesta: cada participante recibe un rol al azar de tu lista.',
-  'app.admin.contest.create': '🎭 Crear un juego',
-  'app.admin.contest.open': '🎭 Abrir el juego',
-  'app.admin.contest.notDrawn': 'Los roles aún no se han repartido.',
+  'app.admin.contest.setup': 'Configurar el juego de fiesta',
   'app.admin.contest.status': 'Roles repartidos: {time}. Conocen su rol: {seen} de {roles}.',
   'app.admin.contest.unseen': '🎭 no ha visto su rol',
   'app.admin.contest.showRole': '🎭 Mostrar rol',

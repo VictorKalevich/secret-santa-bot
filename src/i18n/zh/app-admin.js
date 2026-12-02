@@ -57,7 +57,6 @@ export default {
   // Participant requests
   'app.admin.support.titleCount': '参与者求助 · {n}',
   'app.admin.support.title': '参与者求助',
-  'app.admin.support.open': '打开求助',
   'app.admin.support.empty': '还没有求助。',
   'app.admin.support.closed': '✅ 已关闭',
   'app.admin.support.waiting': '🆕 等待回复',
@@ -66,6 +65,7 @@ export default {
 
   // Announcement
   'app.admin.announce.title': '公告',
+  'app.admin.announce.open': '发送公告',
   'app.admin.announce.hint': '机器人发给所有参与者的消息。',
   'app.admin.announce.placeholder': '例如：12月28日 18:00 集合，预算 100 元以内',
   'app.admin.announce.send': '📣 发给所有人',
@@ -104,6 +104,7 @@ export default {
 
   // Participants: list, marks, inserting, reminder
   'app.admin.members.title': '参与者',
+  'app.admin.members.open': '参与者名单',
   'app.admin.showList': '显示列表',
   'app.admin.members.letters': '已写心愿信：{filled}/{total}。',
   'app.admin.members.registering': '报名中…',
@@ -155,6 +156,7 @@ export default {
 
   // Draw: ring, running, result, cancel, reminder, reveal
   'app.admin.draw.title': '抽签',
+  'app.admin.draw.open': '抽签菜单',
   'app.admin.draw.ring': '🔁 环形抽签',
   'app.admin.draw.ringHint': '如果 A 送礼给 B，B 就不会送礼给 A。至少需要 3 位参与者。抽签后不能修改。',
   'app.admin.draw.ringOn': '环形抽签已开启',
@@ -176,11 +178,7 @@ export default {
     other: '还有 {n} 位参与者没写心愿信，之后也可以再写。',
   },
   'app.admin.draw.doneToast': '🎉 抽签完成！参与者：{n}',
-  'app.admin.draw.doneTitle': '✅ 抽签已完成{ring}',
   'app.admin.draw.cancel': '↩️ 取消抽签',
-  'app.admin.draw.cancelConfirm': '取消抽签？配对会被删除，心愿信保留，报名会重新开放。参与者会收到通知。',
-  'app.admin.draw.canceled': '↩️ 抽签已取消',
-  'app.admin.draw.cancelHint': '还没有人查看收礼人，可以取消抽签，比如为了加人。',
 
   // Event parameters and schedule
   'app.admin.info.title': '活动信息',
@@ -200,14 +198,9 @@ export default {
   'app.admin.params.noDate': '⚠️ 只有设置了送礼日期，自动揭晓才会生效。',
 
   // Log, giftee swap, service view
-  'app.admin.log.title': '日志',
-  'app.admin.log.hint': '所有者、管理员和机器人在这个活动中的操作。',
+  'app.admin.log.open': '操作日志',
   'app.admin.swap.title': '交换收礼人',
-  'app.admin.swap.hint': '这里看不到谁送礼给谁。',
-  'app.admin.swap.open': '🔀 打开交换菜单',
-  'app.admin.vault.title': '后台查看',
-  'app.admin.vault.hint': '这里可以看到谁送礼给谁以及聊天记录。',
-  'app.admin.vault.open': '🔐 打开后台查看',
+  'app.admin.vault.open': '打开后台查看',
 
   // Danger zone: deleting the event, forced draw cancel (sheet with a confirmation word)
   'app.admin.danger.title': '危险区',
@@ -226,7 +219,6 @@ export default {
   'app.admin.danger.canceled': '↩️ 抽签已取消。已删除配对：{n}',
   // Event owner and admins (063; before 063 - on the home screen)
   'app.admin.admins.title': '所有者和管理员',
-  'app.admin.admins.open': '查看详情',
   'app.admin.admins.none': '还没有管理员。',
   'app.admin.admins.transfer': '转让活动所有者身份',
   'app.admin.admins.transferConfirm': '让“{name}”成为活动所有者？之后只有对方能任命和撤销管理员、查看配对和删除活动。原所有者将保留管理员身份。',
@@ -245,11 +237,8 @@ export default {
   'app.admin.admins.onlyOwner': '管理员由{owner.nom}任命。',
 
   // 067: party game - panel section, game screen, "leave out" marks, status and "Show role" in the participants list
-  'app.admin.contest.title': '聚会游戏',
   'app.admin.contest.hint': '聚会上的游戏：每位参与者从你的列表中随机分到一个角色。',
-  'app.admin.contest.create': '🎭 创建游戏',
-  'app.admin.contest.open': '🎭 打开游戏',
-  'app.admin.contest.notDrawn': '角色还没有分配。',
+  'app.admin.contest.setup': '设置聚会游戏',
   'app.admin.contest.status': '角色分配于 {time}。已知道自己角色的：{seen} / {roles}。',
   'app.admin.contest.unseen': '🎭 未查看角色',
   'app.admin.contest.showRole': '🎭 显示角色',

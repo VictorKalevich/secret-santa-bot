@@ -7,8 +7,8 @@ export default {
   'stale.why.empty': 'Nikt jeszcze do niego nie dołączył poza właścicielem i administratorami.',
   'stale.why.age': 'Nie ma daty wręczenia, a zostało utworzone ponad siedem tygodni temu.',
   // How to keep the event
-  'stale.keep.empty': 'Jeśli wydarzenie jest jeszcze potrzebne — zaproś uczestników lub ustaw datę wręczenia: „Zarządzanie” → „Informacje o wydarzeniu”.',
-  'stale.keep.age': 'Jeśli wydarzenie jest jeszcze potrzebne — ustaw datę wręczenia: „Zarządzanie” → „Informacje o wydarzeniu”.',
+  'stale.keep.empty': 'Jeśli wydarzenie jest jeszcze potrzebne — zaproś uczestników lub ustaw datę wręczenia: „Zarządzanie” → „Ustaw informacje”.',
+  'stale.keep.age': 'Jeśli wydarzenie jest jeszcze potrzebne — ustaw datę wręczenia: „Zarządzanie” → „Ustaw informacje”.',
   // finish.warn log detail: {why} — stale.logged.<reason>
   'stale.auditText': '{why}; zakończy się {when}',
   'stale.logged.date': 'data wręczenia minęła',

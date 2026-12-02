@@ -57,7 +57,6 @@ export default {
   // Participant support requests
   'app.admin.support.titleCount': 'Participant requests · {n}',
   'app.admin.support.title': 'Participant requests',
-  'app.admin.support.open': 'Open requests',
   'app.admin.support.empty': 'No support requests yet.',
   'app.admin.support.closed': '✅ closed',
   'app.admin.support.waiting': '🆕 waiting for a reply',
@@ -66,6 +65,7 @@ export default {
 
   // Announcement
   'app.admin.announce.title': 'Announcement',
+  'app.admin.announce.open': 'Send an announcement',
   'app.admin.announce.hint': 'A message from the bot to all participants.',
   'app.admin.announce.placeholder': 'For example: we meet on December 23 at 6 PM, budget up to $50',
   'app.admin.announce.send': '📣 Send to everyone',
@@ -104,6 +104,7 @@ export default {
 
   // Participants: list, marks, adding to the draw, reminder
   'app.admin.members.title': 'Participants',
+  'app.admin.members.open': 'Participant list',
   'app.admin.showList': 'Show list',
   'app.admin.members.letters': 'Letters written: {filled} of {total}.',
   'app.admin.members.registering': 'signing up…',
@@ -155,6 +156,7 @@ export default {
 
   // Draw: ring, running, result, cancel, reminder, reveal
   'app.admin.draw.title': 'Draw',
+  'app.admin.draw.open': 'Draw menu',
   'app.admin.draw.ring': '🔁 Ring draw',
   'app.admin.draw.ringHint': 'If A gives to B, then B doesn’t give to A. At least 3 participants are needed. Can’t be changed after the draw.',
   'app.admin.draw.ringOn': 'Ring draw is on',
@@ -178,11 +180,7 @@ export default {
     other: '{n} participants have no letter yet — they can write it later.',
   },
   'app.admin.draw.doneToast': '🎉 The draw is done! Participants: {n}',
-  'app.admin.draw.doneTitle': '✅ Draw done{ring}',
   'app.admin.draw.cancel': '↩️ Cancel the draw',
-  'app.admin.draw.cancelConfirm': 'Cancel the draw? Pairs will be deleted, letters will stay, registration will reopen. Participants will be notified.',
-  'app.admin.draw.canceled': '↩️ Draw canceled',
-  'app.admin.draw.cancelHint': 'No one has opened their giftee yet — you can cancel the draw, for example, to add people.',
 
   // Event settings and schedule
   'app.admin.info.title': 'Event details',
@@ -202,14 +200,9 @@ export default {
   'app.admin.params.noDate': '⚠️ Auto reveal works only when the gift exchange date is set.',
 
   // Log, giftee swap, service view
-  'app.admin.log.title': 'Log',
-  'app.admin.log.hint': 'Actions of the owner, admins and the bot in this event.',
+  'app.admin.log.open': 'Activity log',
   'app.admin.swap.title': 'Giftee swap',
-  'app.admin.swap.hint': 'Who gives to whom isn’t shown here.',
-  'app.admin.swap.open': '🔀 Open swap menu',
-  'app.admin.vault.title': 'Service view',
-  'app.admin.vault.hint': 'Here you can see who gives to whom and the chats.',
-  'app.admin.vault.open': '🔐 Open service view',
+  'app.admin.vault.open': 'Open service view',
 
   // Danger zone: deleting the event, force-canceling the draw (sheet with a confirmation word)
   'app.admin.danger.title': 'Danger zone',
@@ -228,7 +221,6 @@ export default {
   'app.admin.danger.canceled': '↩️ Draw canceled. Pairs deleted: {n}',
   // Owner and admins of the event (063; before 063 — on the home screen)
   'app.admin.admins.title': 'Owner and admins',
-  'app.admin.admins.open': 'Open details',
   'app.admin.admins.none': 'No admins yet.',
   'app.admin.admins.transfer': 'Transfer event ownership',
   'app.admin.admins.transferConfirm': 'Make “{name}” the owner of the event? Only they will be able to assign and remove admins, open the pairs and delete the event. The previous owner will stay an admin.',
@@ -247,11 +239,8 @@ export default {
   'app.admin.admins.onlyOwner': 'Admins are assigned by {owner.nom}.',
 
   // 067: party game - panel section, game screen, "leave out" marks, status and "Show role" in the participants list
-  'app.admin.contest.title': 'Party game',
   'app.admin.contest.hint': 'A game for the party: each participant gets a random role from your list.',
-  'app.admin.contest.create': '🎭 Create a game',
-  'app.admin.contest.open': '🎭 Open the game',
-  'app.admin.contest.notDrawn': 'The roles haven’t been dealt yet.',
+  'app.admin.contest.setup': 'Set up the party game',
   'app.admin.contest.status': 'Roles dealt {time}. {seen} of {roles} know their role.',
   'app.admin.contest.unseen': '🎭 hasn’t seen their role',
   'app.admin.contest.showRole': '🎭 Show role',

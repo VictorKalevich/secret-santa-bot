@@ -51,7 +51,6 @@ export default {
   'app.core.create': 'Создать',
   'app.core.needTitle': 'Напиши название',
   'app.core.pickPerson': 'Выбери человека',
-  'app.core.auditLog': '📜 Журнал действий',
   'app.core.link.copied': 'Ссылка скопирована',
   'app.core.link.copyByHand': 'Выдели и скопируй ссылку',
   'app.core.link.share': '📤 Отправить в чат',

@@ -51,7 +51,6 @@ export default {
   'app.core.create': 'Create',
   'app.core.needTitle': 'Enter a name',
   'app.core.pickPerson': 'Choose a person',
-  'app.core.auditLog': '📜 Activity log',
   'app.core.link.copied': 'Link copied',
   'app.core.link.copyByHand': 'Select and copy the link',
   'app.core.link.share': '📤 Send to a chat',

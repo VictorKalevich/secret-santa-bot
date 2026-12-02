@@ -8,8 +8,8 @@ export default {
   'stale.why.empty': "Finora non si è iscritto nessuno, a parte il proprietario e gli amministratori.",
   'stale.why.age': 'Non ha una data per lo scambio dei regali ed è stato creato più di sette settimane fa.',
   // How to keep the event
-  'stale.keep.empty': "Se l'evento serve ancora, invita i partecipanti o indica la data dello scambio dei regali: «Gestione» → «Informazioni sull'evento».",
-  'stale.keep.age': "Se l'evento serve ancora, indica la data dello scambio dei regali: «Gestione» → «Informazioni sull'evento».",
+  'stale.keep.empty': "Se l'evento serve ancora, invita i partecipanti o indica la data dello scambio dei regali: «Gestione» → «Configura informazioni».",
+  'stale.keep.age': "Se l'evento serve ancora, indica la data dello scambio dei regali: «Gestione» → «Configura informazioni».",
   // Detail of the finish.warn log entry (stale.auditText): {why} - stale.logged.<reason>
   'stale.auditText': "{why}; si concluderà il {when}",
   'stale.logged.date': "data dello scambio passata",

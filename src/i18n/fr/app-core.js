@@ -51,7 +51,6 @@ export default {
   'app.core.create': "Créer",
   'app.core.needTitle': "Écris un nom",
   'app.core.pickPerson': "Choisis une personne",
-  'app.core.auditLog': "📜 Journal d'activité",
   'app.core.link.copied': "Lien copié",
   'app.core.link.copyByHand': "Sélectionne et copie le lien",
   'app.core.link.share': "📤 Envoyer dans une discussion",

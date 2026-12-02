@@ -7,8 +7,8 @@ export default {
   'stale.why.empty': 'Belum ada yang bergabung selain pemilik dan admin.',
   'stale.why.age': 'Acara ini tidak punya tanggal tukar kado dan dibuat lebih dari tujuh minggu lalu.',
   // How to keep the event
-  'stale.keep.empty': 'Kalau acara ini masih diperlukan, undang peserta atau isi tanggal tukar kado: «Kelola» → «Informasi acara».',
-  'stale.keep.age': 'Kalau acara ini masih diperlukan, isi tanggal tukar kado: «Kelola» → «Informasi acara».',
+  'stale.keep.empty': 'Kalau acara ini masih diperlukan, undang peserta atau isi tanggal tukar kado: «Kelola» → «Atur informasi».',
+  'stale.keep.age': 'Kalau acara ini masih diperlukan, isi tanggal tukar kado: «Kelola» → «Atur informasi».',
   // Log detail of finish.warn: {why} — stale.logged.<reason>
   'stale.auditText': '{why}; selesai pada {when}',
   'stale.logged.date': 'tanggal tukar kado sudah lewat',

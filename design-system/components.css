@@ -109,12 +109,6 @@
   font-size: var(--ds-text-sm); font-weight: var(--ds-weight-semibold);
   text-transform: uppercase; letter-spacing: var(--ds-tracking-caps);
 }
-/* Точка у заголовка секции (073): в разделе есть то, что ждёт организатора, — вид точки вкладок, но в строке после текста */
-.ds-section-title__dot {
-  display: inline-block; vertical-align: middle; margin-left: var(--ds-space-1-5);
-  width: var(--ds-size-dot); height: var(--ds-size-dot); border-radius: var(--ds-radius-round);
-  background: var(--ds-color-warning);
-}
 .ds-card { background: var(--ds-color-surface); border-radius: var(--ds-radius-lg); padding: var(--ds-space-4); margin-bottom: var(--ds-space-3); }
 .ds-card--flush { padding: 0; overflow: hidden; }
 
@@ -230,6 +224,29 @@ select.ds-input {
 .ds-list-item--link { cursor: pointer; }
 .ds-list-item--link:active { background: var(--ds-color-fill); }
 .ds-list-item__chevron { flex: none; color: var(--ds-color-text-muted); font-size: var(--ds-text-xl); line-height: 1; }
+
+/* ========== Меню (076) ==========
+ * Строки-кнопки в карточке без отступов (ds-card ds-card--flush ds-menu): вся строка — зона нажатия не ниже основной
+ * кнопки, подпись обычным весом и переносится (длинные переводы не обрезаются), «›» справа, между строками — линия как у
+ * списка; нажатие — фон поля, пока идёт запрос — бледная; --danger — подпись цветом опасного действия. Точка — то, что
+ * ждёт организатора (открытые обращения): вид точки вкладок, в строке после подписи. */
+.ds-menu { display: flex; flex-direction: column; }
+.ds-menu__item {
+  display: flex; align-items: center; gap: var(--ds-space-3); width: 100%;
+  min-height: var(--ds-size-control); padding: var(--ds-space-3) var(--ds-space-4);
+  border: 0; background: none; text-align: start; cursor: pointer;
+}
+.ds-menu__item + .ds-menu__item { border-top: var(--ds-border-thin) solid var(--ds-color-separator); }
+.ds-menu__item:active { background: var(--ds-color-fill); }
+.ds-menu__item:disabled { opacity: var(--ds-opacity-disabled); cursor: default; }
+.ds-menu__item--danger { color: var(--ds-color-danger); }
+.ds-menu__label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ds-menu__dot {
+  display: inline-block; vertical-align: middle; margin-left: var(--ds-space-1-5);
+  width: var(--ds-size-dot); height: var(--ds-size-dot); border-radius: var(--ds-radius-round);
+  background: var(--ds-color-warning);
+}
+.ds-menu__chevron { flex: none; color: var(--ds-color-text-muted); font-size: var(--ds-text-xl); line-height: 1; }
 
 /* ========== Метки ========== */
 .ds-chips { display: flex; flex-wrap: wrap; gap: var(--ds-space-1); margin-top: var(--ds-space-1); }

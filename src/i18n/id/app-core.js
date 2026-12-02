@@ -51,7 +51,6 @@ export default {
   'app.core.create': 'Buat',
   'app.core.needTitle': 'Tulis nama',
   'app.core.pickPerson': 'Pilih orang',
-  'app.core.auditLog': '📜 Log aktivitas',
   'app.core.link.copied': 'Tautan disalin',
   'app.core.link.copyByHand': 'Pilih dan salin tautannya',
   'app.core.link.share': '📤 Kirim ke chat',

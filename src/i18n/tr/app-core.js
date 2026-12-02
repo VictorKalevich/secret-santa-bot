@@ -45,7 +45,6 @@ export default {
   'app.core.create': "Oluştur",
   'app.core.needTitle': "Bir ad yaz",
   'app.core.pickPerson': "Bir kişi seç",
-  'app.core.auditLog': "📜 İşlem günlüğü",
   'app.core.link.copied': "Bağlantı kopyalandı",
   'app.core.link.copyByHand': "Bağlantıyı seçip kopyala",
   'app.core.link.share': "📤 Sohbete gönder",

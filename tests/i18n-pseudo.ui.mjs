@@ -88,9 +88,9 @@ const label = (ru) => translit(ru);
 
 test('060: человек с языком xx — главный экран, «Настройки», событие, панель и шторки без кириллицы', async (t) => {
   const found = [];
-  // Шторка по кнопке с подписью (транслит русской): открыть, проверить, закрыть ✕; нет кнопки — false
+  // Шторка по кнопке или строке меню (076) с подписью (транслит русской): открыть, проверить, закрыть ✕; нет кнопки — false
   async function sheet(page, ru, where) {
-    const btn = page.locator('.ds-btn', { hasText: label(ru) });
+    const btn = page.locator('.ds-btn, .ds-menu__item', { hasText: label(ru) });
     if (!(await btn.count())) return false;
     await btn.first().scrollIntoViewIfNeeded();
     await btn.first().click();
@@ -118,8 +118,9 @@ test('060: человек с языком xx — главный экран, «Н
   const tabs = ev.page.locator('.ds-tab');
   const count = await tabs.count();
   assert.ok(count >= 4, `вкладок: ${count}`);
-  // Шторки вкладок: открытка («Письмо», 064 — «Раскрасить письмо»), журнал действий («Управление»); масок нет с 062
-  const SHEETS = ['Раскрасить письмо', 'Журнал действий'];
+  // Шторки вкладок: открытка («Письмо», 064 — «Раскрасить письмо»), строки «Управления» (076) — объявление, журнал
+  // действий, опасная зона; масок нет с 062
+  const SHEETS = ['Раскрасить письмо', 'Отправить объявление', 'Журнал действий', 'Опасная зона'];
   const opened = new Set();
   for (let i = 0; i < count; i++) {
     await tabs.nth(i).click();

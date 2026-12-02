@@ -57,7 +57,6 @@ export default {
   // Participant requests
   'app.admin.support.titleCount': 'Zgłoszenia uczestników · {n}',
   'app.admin.support.title': 'Zgłoszenia uczestników',
-  'app.admin.support.open': 'Otwórz zgłoszenia',
   'app.admin.support.empty': 'Nie ma jeszcze zgłoszeń.',
   'app.admin.support.closed': '✅ zamknięte',
   'app.admin.support.waiting': '🆕 czeka na odpowiedź',
@@ -66,6 +65,7 @@ export default {
 
   // Announcement
   'app.admin.announce.title': 'Ogłoszenie',
+  'app.admin.announce.open': 'Wyślij ogłoszenie',
   'app.admin.announce.hint': 'Wiadomość od bota do wszystkich uczestników.',
   'app.admin.announce.placeholder': 'Np. spotykamy się 20 grudnia o 18:00, budżet do 100 zł',
   'app.admin.announce.send': '📣 Wyślij wszystkim',
@@ -104,6 +104,7 @@ export default {
 
   // Participants: list, marks, inserting, reminder
   'app.admin.members.title': 'Uczestnicy',
+  'app.admin.members.open': 'Lista uczestników',
   'app.admin.showList': 'Pokaż listę',
   'app.admin.members.letters': 'Napisane listy: {filled} z {total}.',
   'app.admin.members.registering': 'rejestruje się…',
@@ -155,6 +156,7 @@ export default {
 
   // Draw: ring, running, result, cancellation, reminder, reveal
   'app.admin.draw.title': 'Losowanie',
+  'app.admin.draw.open': 'Menu losowania',
   'app.admin.draw.ring': '🔁 Losowanie w kręgu',
   'app.admin.draw.ringHint': 'Jeśli A obdarowuje B, to B nie obdarowuje A. Potrzeba co najmniej 3 uczestników. Po losowaniu nie można zmienić.',
   'app.admin.draw.ringOn': 'Losowanie w kręgu włączone',
@@ -182,11 +184,7 @@ export default {
     other: 'Bez listu jest jeszcze {n} uczestnika — list można napisać też później.',
   },
   'app.admin.draw.doneToast': '🎉 Losowanie przeprowadzone! Uczestników: {n}',
-  'app.admin.draw.doneTitle': '✅ Losowanie przeprowadzone{ring}',
   'app.admin.draw.cancel': '↩️ Anuluj losowanie',
-  'app.admin.draw.cancelConfirm': 'Anulować losowanie? Pary zostaną usunięte, listy zostaną, rejestracja znów się otworzy. Uczestnicy dostaną powiadomienie.',
-  'app.admin.draw.canceled': '↩️ Losowanie anulowane',
-  'app.admin.draw.cancelHint': 'Nikt jeszcze nie otworzył podopiecznego — losowanie można anulować, na przykład żeby dodać osoby.',
 
   // Event settings and schedule
   'app.admin.info.title': 'Informacje o wydarzeniu',
@@ -206,14 +204,9 @@ export default {
   'app.admin.params.noDate': '⚠️ Automatyczne ujawnienie zadziała tylko wtedy, gdy podano datę wręczenia.',
 
   // Log, giftee swap, service view
-  'app.admin.log.title': 'Dziennik',
-  'app.admin.log.hint': 'Działania właściciela, administratorów i bota w tym wydarzeniu.',
+  'app.admin.log.open': 'Dziennik działań',
   'app.admin.swap.title': 'Zamiana podopiecznych',
-  'app.admin.swap.hint': 'Kto kogo obdarowuje, tutaj nie widać.',
-  'app.admin.swap.open': '🔀 Otwórz menu zamiany',
-  'app.admin.vault.title': 'Podgląd serwisowy',
-  'app.admin.vault.hint': 'Tutaj widać, kto kogo obdarowuje, i czaty.',
-  'app.admin.vault.open': '🔐 Otwórz podgląd serwisowy',
+  'app.admin.vault.open': 'Otwórz podgląd serwisowy',
 
   // Danger zone: event deletion, forced draw cancellation (sheet with a confirmation word)
   'app.admin.danger.title': 'Strefa niebezpieczna',
@@ -232,7 +225,6 @@ export default {
   'app.admin.danger.canceled': '↩️ Losowanie anulowane. Usunięto par: {n}',
   // Event owner and admins (063; before 063 - on the home screen)
   'app.admin.admins.title': 'Właściciel i administratorzy',
-  'app.admin.admins.open': 'Otwórz szczegóły',
   'app.admin.admins.none': 'Nie ma jeszcze administratorów.',
   'app.admin.admins.transfer': 'Przekaż prawa właściciela wydarzenia',
   'app.admin.admins.transferConfirm': 'Mianować „{name}” właścicielem wydarzenia? Tylko ta osoba będzie mogła mianować i odwoływać administratorów, odkrywać pary i usunąć wydarzenie. Dotychczasowy właściciel zostanie administratorem.',
@@ -251,11 +243,8 @@ export default {
   'app.admin.admins.onlyOwner': 'Administratorów mianuje {owner.nom}.',
 
   // 067: party game - panel section, game screen, "leave out" marks, status and "Show role" in the participants list
-  'app.admin.contest.title': 'Gra imprezowa',
   'app.admin.contest.hint': 'Gra na przyjęcie: każdy uczestnik dostaje losową rolę z Twojej listy.',
-  'app.admin.contest.create': '🎭 Utwórz grę',
-  'app.admin.contest.open': '🎭 Otwórz grę',
-  'app.admin.contest.notDrawn': 'Role nie zostały jeszcze rozdane.',
+  'app.admin.contest.setup': 'Ustaw grę imprezową',
   'app.admin.contest.status': 'Role rozdane {time}. Znają swoją rolę: {seen} z {roles}.',
   'app.admin.contest.unseen': '🎭 nie zna swojej roli',
   'app.admin.contest.showRole': '🎭 Pokaż rolę',

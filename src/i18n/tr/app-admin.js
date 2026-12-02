@@ -50,7 +50,6 @@ export default {
 
   'app.admin.support.titleCount': 'Katılımcı talepleri · {n}',
   'app.admin.support.title': 'Katılımcı talepleri',
-  'app.admin.support.open': 'Talepleri aç',
   'app.admin.support.empty': "Henüz talep yok.",
   'app.admin.support.closed': "✅ kapatıldı",
   'app.admin.support.waiting': "🆕 yanıt bekliyor",
@@ -58,6 +57,7 @@ export default {
   'app.admin.support.ledBy': "🙋 {name} ilgileniyor",
 
   'app.admin.announce.title': "Duyuru",
+  'app.admin.announce.open': 'Duyuru gönder',
   'app.admin.announce.hint': 'Bottan tüm katılımcılara mesaj.',
   'app.admin.announce.placeholder': "Örneğin: 28 Aralık saat 18:00'de buluşuyoruz, bütçe en fazla 500 TL",
   'app.admin.announce.send': "📣 Herkese gönder",
@@ -92,6 +92,7 @@ export default {
   'app.admin.transfer.done': "🔁 Katılım taşındı",
 
   'app.admin.members.title': 'Katılımcılar',
+  'app.admin.members.open': 'Katılımcı listesi',
   'app.admin.showList': 'Listeyi göster',
   'app.admin.members.letters': 'Mektup yazan: {filled}/{total}.',
   'app.admin.members.registering': "kayıt oluyor…",
@@ -137,6 +138,7 @@ export default {
   'app.admin.fixed.clashPair': "{giver} ve {receiver}",
 
   'app.admin.draw.title': "Çekiliş",
+  'app.admin.draw.open': 'Çekiliş menüsü',
   'app.admin.draw.ring': "🔁 Döngüsel çekiliş",
   'app.admin.draw.ringHint': "A, B'ye hediye veriyorsa B, A'ya hediye vermez. En az 3 katılımcı gerekir. Çekilişten sonra değişmez.",
   'app.admin.draw.ringOn': "Döngüsel çekiliş açık",
@@ -157,11 +159,7 @@ export default {
     other: "{n} katılımcının henüz mektubu yok — sonra da yazabilirler.",
   },
   'app.admin.draw.doneToast': "🎉 Çekiliş yapıldı! Katılımcı: {n}",
-  'app.admin.draw.doneTitle': "✅ Çekiliş yapıldı{ring}",
   'app.admin.draw.cancel': "↩️ Çekilişi iptal et",
-  'app.admin.draw.cancelConfirm': "Çekiliş iptal edilsin mi? Eşleşmeler silinecek, mektuplar kalacak, kayıt yeniden açılacak. Katılımcılar bildirim alacak.",
-  'app.admin.draw.canceled': "↩️ Çekiliş iptal edildi",
-  'app.admin.draw.cancelHint': "Henüz kimse alıcısını açmadı — çekilişi iptal edebilirsin, örneğin yeni kişiler eklemek için.",
 
   'app.admin.info.title': 'Etkinlik bilgileri',
   'app.admin.info.open': 'Bilgileri ayarla',
@@ -179,14 +177,9 @@ export default {
   'app.admin.params.revealAuto': "Hediyeleşmenin ertesi günü Noel Babaları açıkla",
   'app.admin.params.noDate': '⚠️ Otomatik açıklama yalnızca hediyeleşme tarihi belirtildiğinde çalışır.',
 
-  'app.admin.log.title': "Günlük",
-  'app.admin.log.hint': "Bu etkinlikte sahibin, yöneticilerin ve botun işlemleri.",
+  'app.admin.log.open': 'İşlem günlüğü',
   'app.admin.swap.title': 'Alıcı değişimi',
-  'app.admin.swap.hint': 'Kimin kime hediye verdiği burada görünmez.',
-  'app.admin.swap.open': '🔀 Değişim menüsünü aç',
-  'app.admin.vault.title': "Denetim görünümü",
-  'app.admin.vault.hint': 'Burada kimin kime hediye verdiği ve yazışmalar görünür.',
-  'app.admin.vault.open': "🔐 Denetim görünümünü aç",
+  'app.admin.vault.open': "Denetim görünümünü aç",
 
   'app.admin.danger.title': "Tehlikeli bölge",
   'app.admin.danger.delete': "🗑 Etkinliği sil",
@@ -204,7 +197,6 @@ export default {
   'app.admin.danger.canceled': "↩️ Çekiliş iptal edildi. Silinen eşleşme: {n}",
   // Event owner and admins (063; before 063 - on the home screen)
   'app.admin.admins.title': "Sahip ve yöneticiler",
-  'app.admin.admins.open': 'Ayrıntıları aç',
   'app.admin.admins.none': "Henüz yönetici yok.",
   'app.admin.admins.transfer': "Etkinlik sahipliğini devret",
   'app.admin.admins.transferConfirm': "«{name}» etkinliğin sahibi olsun mu? Yönetici atayıp çıkarmayı, eşleşmeleri açmayı ve etkinliği silmeyi yalnızca o yapabilecek. Önceki sahip yönetici olarak kalır.",
@@ -223,11 +215,8 @@ export default {
   'app.admin.admins.onlyOwner': "Yöneticileri {owner.nom} atar.",
 
   // 067: party game - panel section, game screen, "leave out" marks, status and "Show role" in the participants list
-  'app.admin.contest.title': "Parti oyunu",
   'app.admin.contest.hint': "Kutlamada oynanacak bir oyun: her katılımcıya listenden rastgele bir rol çıkar.",
-  'app.admin.contest.create': "🎭 Oyun oluştur",
-  'app.admin.contest.open': "🎭 Oyunu aç",
-  'app.admin.contest.notDrawn': "Roller henüz dağıtılmadı.",
+  'app.admin.contest.setup': 'Parti oyununu ayarla',
   'app.admin.contest.status': "Roller dağıtıldı: {time}. Rolünü bilen: {seen} / {roles}.",
   'app.admin.contest.unseen': "🎭 rolüne bakmadı",
   'app.admin.contest.showRole': "🎭 Rolü göster",
