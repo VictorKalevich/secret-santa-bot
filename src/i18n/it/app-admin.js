@@ -184,7 +184,8 @@ export default {
   'app.admin.draw.cancelHint': "Nessuno ha ancora visto il proprio destinatario: puoi annullare il sorteggio, ad esempio per aggiungere persone.",
 
   // Event parameters and schedule
-  'app.admin.params.title': "Impostazioni",
+  'app.admin.info.title': "Informazioni sull'evento",
+  'app.admin.info.open': 'Configura informazioni',
   'app.admin.params.name': "Nome",
   'app.admin.params.budget': "Budget del regalo",
   'app.admin.params.budgetPlaceholder': "ad es. fino a 30 €",

@@ -184,7 +184,8 @@ export default {
   'app.admin.draw.cancelHint': 'Ninguém viu o presenteado ainda — dá para cancelar o sorteio, por exemplo, para incluir mais pessoas.',
 
   // Event parameters and schedule
-  'app.admin.params.title': 'Configurações',
+  'app.admin.info.title': 'Informações do evento',
+  'app.admin.info.open': 'Configurar informações',
   'app.admin.params.name': 'Nome',
   'app.admin.params.budget': 'Valor do presente',
   'app.admin.params.budgetPlaceholder': 'por exemplo, até R$ 50',

@@ -184,7 +184,8 @@ export default {
   'app.admin.draw.cancelHint': 'Noch niemand hat sein Wichtelkind angesehen – die Auslosung lässt sich aufheben, zum Beispiel um weitere Leute hinzuzufügen.',
 
   // Round parameters and schedule
-  'app.admin.params.title': 'Einstellungen',
+  'app.admin.info.title': 'Angaben zur Runde',
+  'app.admin.info.open': 'Angaben einrichten',
   'app.admin.params.name': 'Name',
   'app.admin.params.budget': 'Geschenkbudget',
   'app.admin.params.budgetPlaceholder': 'z. B. bis 25 €',

@@ -162,7 +162,8 @@ export default {
   'app.admin.draw.canceled': "↩️ Çekiliş iptal edildi",
   'app.admin.draw.cancelHint': "Henüz kimse alıcısını açmadı — çekilişi iptal edebilirsin, örneğin yeni kişiler eklemek için.",
 
-  'app.admin.params.title': "Ayarlar",
+  'app.admin.info.title': 'Etkinlik bilgileri',
+  'app.admin.info.open': 'Bilgileri ayarla',
   'app.admin.params.name': "Ad",
   'app.admin.params.budget': "Hediye bütçesi",
   'app.admin.params.budgetPlaceholder': "örneğin, en fazla 500 TL",

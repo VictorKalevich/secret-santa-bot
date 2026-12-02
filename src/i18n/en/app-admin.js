@@ -184,7 +184,8 @@ export default {
   'app.admin.draw.cancelHint': 'No one has opened their giftee yet — you can cancel the draw, for example, to add people.',
 
   // Event settings and schedule
-  'app.admin.params.title': 'Settings',
+  'app.admin.info.title': 'Event details',
+  'app.admin.info.open': 'Set up details',
   'app.admin.params.name': 'Name',
   'app.admin.params.budget': 'Gift budget',
   'app.admin.params.budgetPlaceholder': 'e.g. up to $50',

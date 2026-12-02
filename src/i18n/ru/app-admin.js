@@ -186,8 +186,9 @@ export default {
   'app.admin.draw.canceled': '↩️ Жеребьёвка отменена',
   'app.admin.draw.cancelHint': 'Никто ещё не открыл подопечного — жеребьёвку можно отменить, например, чтобы добавить людей.',
 
-  // Параметры события и расписание
-  'app.admin.params.title': 'Параметры',
+  // Информация о событии (074: свой экран «Управления») — параметры события и расписание
+  'app.admin.info.title': 'Информация о событии',
+  'app.admin.info.open': 'Настроить информацию',
   'app.admin.params.name': 'Название',
   'app.admin.params.budget': 'Бюджет подарка',
   'app.admin.params.budgetPlaceholder': 'например, до 50 BYN',

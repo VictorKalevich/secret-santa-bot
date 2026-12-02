@@ -8,8 +8,8 @@ export default {
   'stale.why.empty': "Personne ne l'a encore rejoint, à part le propriétaire et les administrateurs.",
   'stale.why.age': "Il n'a pas de date de remise des cadeaux et a été créé il y a plus de sept semaines.",
   // How to keep the event
-  'stale.keep.empty': "Si l'événement est encore utile, invite des participants ou indique la date de remise : « Gestion » → « Paramètres ».",
-  'stale.keep.age': "Si l'événement est encore utile, indique la date de remise : « Gestion » → « Paramètres ».",
+  'stale.keep.empty': "Si l'événement est encore utile, invite des participants ou indique la date de remise : « Gestion » → « Informations sur l'événement ».",
+  'stale.keep.age': "Si l'événement est encore utile, indique la date de remise : « Gestion » → « Informations sur l'événement ».",
   // Log detail of finish.warn (stale.auditText): {why} - stale.logged.<reason>
   'stale.auditText': "{why} ; se terminera le {when}",
   'stale.logged.date': "date de remise passée",

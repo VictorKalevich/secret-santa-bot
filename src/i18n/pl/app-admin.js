@@ -188,7 +188,8 @@ export default {
   'app.admin.draw.cancelHint': 'Nikt jeszcze nie otworzył podopiecznego — losowanie można anulować, na przykład żeby dodać osoby.',
 
   // Event settings and schedule
-  'app.admin.params.title': 'Ustawienia',
+  'app.admin.info.title': 'Informacje o wydarzeniu',
+  'app.admin.info.open': 'Ustaw informacje',
   'app.admin.params.name': 'Nazwa',
   'app.admin.params.budget': 'Budżet prezentu',
   'app.admin.params.budgetPlaceholder': 'np. do 100 zł',

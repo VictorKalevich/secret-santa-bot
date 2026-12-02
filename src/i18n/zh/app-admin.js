@@ -182,7 +182,8 @@ export default {
   'app.admin.draw.cancelHint': '还没有人查看收礼人，可以取消抽签，比如为了加人。',
 
   // Event parameters and schedule
-  'app.admin.params.title': '设置',
+  'app.admin.info.title': '活动信息',
+  'app.admin.info.open': '设置信息',
   'app.admin.params.name': '名称',
   'app.admin.params.budget': '礼物预算',
   'app.admin.params.budgetPlaceholder': '例如：100 元以内',

@@ -184,7 +184,8 @@ export default {
   'app.admin.draw.cancelHint': "Personne n'a encore découvert son destinataire — tu peux annuler le tirage, par exemple pour ajouter des personnes.",
 
   // Event parameters and schedule
-  'app.admin.params.title': "Paramètres",
+  'app.admin.info.title': "Informations sur l'événement",
+  'app.admin.info.open': 'Configurer les informations',
   'app.admin.params.name': "Nom",
   'app.admin.params.budget': "Budget du cadeau",
   'app.admin.params.budgetPlaceholder': "par exemple, 20 € maximum",

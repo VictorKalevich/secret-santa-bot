@@ -143,6 +143,7 @@ try {
     members: ['Показать список', 'Участники'],
     exclusions: ['Настроить исключения', 'Исключения'],
     organizers: ['Открыть подробности', 'Владелец и администраторы'],
+    info: ['Настроить информацию', 'Информация о событии'], // 074: форма параметров события
   };
   const panelReady = (page, title) => page.waitForFunction((title) => document.getElementById('tabs').hidden
     && document.getElementById('heroTitle').textContent === title
@@ -225,6 +226,7 @@ try {
     await page.goto(`${w.base}/app?event=${event}#tgWebAppData=${encodeURIComponent(initData(user))}`);
     await page.waitForSelector('.ds-tabs:not([hidden])');
     await page.locator('.ds-tab', { hasText: 'Управление' }).click();
+    await toPanel(page, 'info'); // 074: поля дат — на экране «Информация о событии»
     await page.waitForSelector('input.ds-input[type="date"]');
     const problems = [];
     const dates = page.locator('input.ds-input[type="date"]');
@@ -296,6 +298,7 @@ try {
 
     await onPage(problems, 'календарь автожеребьёвки', admin, B, async (page) => {
       await page.locator('.ds-tab', { hasText: 'Управление' }).click();
+      await toPanel(page, 'info');
       const field = page.locator('.ds-field', { hasText: 'Автожеребьёвка' }).locator('button.ds-input--pick');
       await field.waitFor({ timeout: 5000 });
       const text = () => field.textContent();
@@ -547,10 +550,12 @@ try {
     await w.api(admin, 'admin.participate', { event: C, on: true });
     await w.say(people[4], '/start ' + (await inv(C)));
 
-    // (1) «Сохранить» в «Параметрах»: панель перестроена по новым данным, экран на месте; (2) событие завершили со
-    // стороны — после перерисовки панель без «Полный сброс» и с плашкой «завершено»
+    // (1) «Сохранить» на экране «Информация о событии» (074; до 074 — «Параметры»): экран и панель перестроены по новым
+    // данным, экран на месте; (2) событие завершили со стороны — после перерисовки панель без «Полный сброс» и с
+    // плашкой «завершено»
     await step('сохранение параметров', admin, C, async (page) => {
       await tab(page, 'Управление');
+      await toPanel(page, 'info');
       await page.locator('.ds-field', { hasText: 'Название' }).locator('input').fill('Проверка — новое');
       const budget = page.getByLabel('Бюджет подарка', { exact: true });
       await budget.fill('до 50 BYN');
@@ -562,8 +567,12 @@ try {
       if (await budget.inputValue()) throw new Error('после сохранения вернулся старый бюджет');
       const box = await page.locator('.ds-btn', { hasText: /^Сохранить$/ }).boundingBox();
       if (!box || box.y < 0 || box.y + box.height > 844) problems.push('после «Сохранить» кнопка не на экране — панель прыгнула');
+      const sub = await page.locator('#heroSub').textContent();
+      if (sub !== 'Проверка — новое') problems.push(`шапка экрана после «Сохранить» — «${sub}»`);
+      if (!(await page.locator('#main .ds-field', { hasText: 'Название' }).count())) problems.push('после «Сохранить» ушли с экрана «Информация о событии»');
+      await fromPanel(page);
       const hero = await page.locator('#heroTitle').textContent();
-      if (hero !== 'Проверка — новое') problems.push(`заголовок после «Сохранить» — «${hero}»`);
+      if (hero !== 'Проверка — новое') problems.push(`заголовок «Управления» после «Сохранить» — «${hero}»`);
       await toPanel(page, 'members');
       if ((await page.locator('#heroSub').textContent()) !== 'Проверка — новое') problems.push(`экран участников после «Сохранить» — «${await page.locator('#heroSub').textContent()}»`);
       await page.locator('.ds-list-item', { hasText: 'Катя' }).locator('.ds-icon-btn[title="Действия с участником"]').click();
@@ -1018,7 +1027,8 @@ addEventListener('message', (e) => {
 
     await onPage(problems, 'в «Параметрах» нет «писать друг другу»', admin, R, async (page) => {
       await page.locator('.ds-tab', { hasText: 'Управление' }).click();
-      await page.locator('#main .ds-section-title', { hasText: 'Параметры' }).waitFor({ timeout: 3000 });
+      await toPanel(page, 'info'); // 074: форма параметров — на экране «Информация о событии»
+      await page.locator('#main .ds-field', { hasText: 'Название' }).waitFor({ timeout: 3000 });
       if (await page.locator('#main .ds-check', { hasText: 'писать друг другу' }).count()) problems.push('в «Параметрах» осталась галочка «Участники могут писать друг другу»');
     });
 
@@ -1582,9 +1592,12 @@ addEventListener('message', (e) => {
         nodes: ['Письма написали 0 из 5.', 'Показать список', '⏰ Напомнить тем, у кого нет письма'] });
       await expectBlock(page, 'исключения', 'Исключения', { title: 'Исключения', dot: false, nodes: ['Настроить исключения'] });
       await expectBlock(page, 'организаторы', 'Владелец и администраторы', { title: 'Владелец и администраторы', dot: false, nodes: ['Открыть подробности'] });
+      await expectBlock(page, 'информация о событии', 'Информация о событии', { title: 'Информация о событии', dot: false, nodes: ['Настроить информацию'] });
+      // 074: порядок блоков; «Параметров» и «Закреплённых пар» на «Управлении» нет
       const titles = await page.locator('#main .ds-section-title').allTextContents();
-      if (titles.slice(-2).join('|') !== 'Владелец и администраторы|Опасная зона') problems.push(`последние блоки: ${titles.slice(-2).join(', ')}`);
-      if (await page.locator('#main', { hasText: 'Черновики писем' }).count()) problems.push('в «Параметрах» есть «Черновики писем»');
+      const want = ['Приглашение', 'Информация о событии', 'Объявление', 'Участники', 'Обращения участников · 1', 'Исключения', 'Жеребьёвка', 'Конкурс', 'Журнал', 'Служебный просмотр', 'Владелец и администраторы', 'Опасная зона'];
+      if (titles.join('|') !== want.join('|')) problems.push(`порядок блоков: ${titles.join(', ')}`);
+      if (await page.locator('#main .ds-field', { hasText: 'Название' }).count()) problems.push('на «Управлении» осталась форма параметров');
       // Точка — как у вкладок: круг --ds-size-dot цвета --ds-color-warning, в строке заголовка после текста
       const dot = await page.evaluate(() => {
         const el = document.querySelector('#main .ds-section-title__dot');
@@ -1606,15 +1619,30 @@ addEventListener('message', (e) => {
 
     // Четыре экрана: блок в середине экрана → кнопка → экран → «‹» — «Управление» на прежнем месте
     const SCREENS = [
+      ['info', async (page) => {
+        if (!(await page.locator('#main .ds-field', { hasText: 'Название' }).count())) return 'нет формы параметров';
+        if (await page.locator('#main', { hasText: 'Черновики писем' }).count()) return 'есть «Черновики писем»';
+        return (await page.locator('#main .ds-btn', { hasText: /^Сохранить$/ }).count()) ? '' : 'нет «Сохранить»';
+      }],
       ['support', async (page) => (await page.locator('#main .ds-list-item--link', { hasText: 'Вера' }).count()) ? '' : 'нет обращения Веры'],
       ['members', async (page) => {
         const n = await page.locator('#main .ds-list-item .ds-icon-btn[title="Действия с участником"]').count();
         return n === 5 ? '' : `строк с «⋯» ${n}, ожидалось 5`;
       }],
       ['exclusions', async (page) => {
-        if ((await page.locator('#main select').count()) !== 2) return 'нет формы добавления';
+        if ((await page.locator('#main > .ds-card').first().locator('select').count()) !== 2) return 'нет формы добавления';
         if (await page.locator('#main .ds-icon-btn').count()) return 'список исключений на экране, а не в шторке';
-        return (await page.locator('#main .ds-btn', { hasText: /^Показать список$/ }).count()) ? '' : 'нет «Показать список»';
+        if (!(await page.locator('#main .ds-btn', { hasText: /^Показать список$/ }).count())) return 'нет «Показать список»';
+        // 074: закреплённые пары (владелец) — на этом экране, после «Показать список»: заголовок, пустой список, форма
+        const fixed = await page.evaluate(() => {
+          const kids = [...document.getElementById('main').children];
+          const show = kids.findIndex((el) => el.textContent === 'Показать список');
+          const head = kids.findIndex((el) => el.matches('.ds-section-title') && el.textContent === 'Закреплённые пары');
+          return { show, head, after: kids.slice(head + 1).map((el) => el.textContent).join(' | ') };
+        });
+        if (fixed.head < 0 || fixed.head < fixed.show) return `закреплённые пары не под «Показать список»: ${JSON.stringify(fixed)}`;
+        if (!fixed.after.includes('Закреплённых пар нет') || !fixed.after.includes('Закрепить пару')) return `закреплённые пары: ${fixed.after}`;
+        return '';
       }],
       ['organizers', async (page) => (await page.locator('#main > .ds-card').first().locator('.ds-list-item', { hasText: /^Дмитрий / }).count()) ? '' : 'нет владельца в списке'],
     ];
@@ -1708,8 +1736,8 @@ addEventListener('message', (e) => {
       await expectBlock(page, 'закрытое обращение', 'Обращения участников', { title: 'Обращения участников', dot: false, nodes: ['Открыть обращения'] });
     });
 
-    if (problems.length) colorProblems.push(...problems.map((x) => 'экраны «Управления» (073): ' + x));
-    else console.log('✔ экраны «Управления» (073): точка у открытых обращений, четыре экрана и возврат к месту, ссылка на обращение, шторка исключений по содержимому — ✕ на месте и «Исключений нет…», «Черновиков писем» нет');
+    if (problems.length) colorProblems.push(...problems.map((x) => 'экраны «Управления» (073, 074): ' + x));
+    else console.log('✔ экраны «Управления» (073, 074): порядок блоков, точка у открытых обращений, пять экранов («Информация о событии» — форма параметров) и возврат к месту, закреплённые пары на экране «Исключения», ссылка на обращение, шторка исключений по содержимому — ✕ на месте и «Исключений нет…», «Черновиков писем» нет');
   }
 
   // 063: «Владелец и администраторы» — секция панели события (до 063 — главный экран комнаты; контракт
@@ -2557,7 +2585,10 @@ addEventListener('message', (e) => {
   await shot(admin, '22-removed-list', { event: B, tab: 'Управление' });
   await checkDateFields(admin, B);
   // 027: свой календарь автожеребьёвки — дата не задана: текущий месяц, ничего не выделено, «Готово» недоступна
-  const openAutoDraw = (p) => p.locator('.ds-field', { hasText: 'Автожеребьёвка' }).locator('button').click();
+  const openAutoDraw = async (p) => {
+    await toPanel(p, 'info');
+    await p.locator('.ds-field', { hasText: 'Автожеребьёвка' }).locator('button').click();
+  };
   await shot(admin, '29-auto-draw-calendar', { event: B, fullPage: false, tab: 'Управление', before: openAutoDraw });
   await shot(admin, '29-auto-draw-calendar', { event: B, fullPage: false, tab: 'Управление', dark: true, before: openAutoDraw });
   await checkTweaks();

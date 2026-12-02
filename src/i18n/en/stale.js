@@ -7,8 +7,8 @@ export default {
   'stale.why.empty': 'No one has joined it yet except the owner and admins.',
   'stale.why.age': 'It has no gift exchange date, and it was created more than seven weeks ago.',
   // How to keep the event
-  'stale.keep.empty': 'If you still need the event, invite participants or set the gift exchange date: “Manage” → “Settings”.',
-  'stale.keep.age': 'If you still need the event, set the gift exchange date: “Manage” → “Settings”.',
+  'stale.keep.empty': 'If you still need the event, invite participants or set the gift exchange date: “Manage” → “Event details”.',
+  'stale.keep.age': 'If you still need the event, set the gift exchange date: “Manage” → “Event details”.',
   // Log detail of finish.warn (stale.auditText): {why} — stale.logged.<reason>
   'stale.auditText': '{why}; finishes on {when}',
   'stale.logged.date': 'gift exchange date has passed',

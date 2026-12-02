@@ -44,15 +44,15 @@
       watch: (key, fn) => (watchers[key] || (watchers[key] = [])).push(fn),
       set: (key, value) => { s[key] = value; for (const fn of watchers[key] || []) fn(); },
     };
-    // Обращения (012) — после всего, что касается приглашения, перед объявлением. Завершённый эвент: заявки (только
-    // отклонить, 025) и обращения — на том же месте, перед участниками
+    // Порядок (074): всё, что касается приглашения, затем «Информация о событии», объявление, участники, обращения и
+    // остальное. Завершённый эвент: заявки (только отклонить, 025) — на том же месте, перед участниками
     const sections = p.done
-      ? [adminRequests, adminSupport]
-      : [adminInvite, adminRequests, adminRemoved, adminInviteFrom, adminSupport, adminAnnounce];
+      ? [adminRequests]
+      : [adminInvite, adminRequests, adminRemoved, adminInviteFrom, adminInfo, adminAnnounce];
     // Владелец бота без участия и организаторства — гость (063): по своему ответу, не по state.ev (026)
     const guest = state.botOwner && !d.me_member && !d.organizers.some((u) => u.id === state.me.id);
     const nodes = [guestNotice(guest), finishedNotice(s)];
-    for (const section of page ? [page.section] : [...sections, adminMembers, adminExclusions, adminFixed, adminDraw, adminContest, adminParams, adminLog, adminSwap, adminVault, adminOrganizers, adminDanger]) {
+    for (const section of page ? [page.section] : [...sections, adminMembers, adminSupport, adminExclusions, adminDraw, adminContest, adminLog, adminSwap, adminVault, adminOrganizers, adminDanger]) {
       nodes.push(...section(p));
     }
     const y = window.scrollY;
@@ -75,6 +75,7 @@
     members: { title: () => t('app.admin.members.title'), section: adminMembersPage },
     exclusions: { title: () => t('app.admin.exclusions.title'), section: adminExclusionsPage },
     organizers: { title: () => t('app.admin.admins.title'), section: adminOrganizersPage },
+    info: { title: () => t('app.admin.info.title'), section: adminInfoPage },
   };
   function openPanel(panel) {
     state.panelY = window.scrollY;
@@ -562,7 +563,7 @@
     if (p.done) return [];
     return [ui.section(t('app.admin.exclusions.title')), panelLink(t('app.admin.exclusions.open'), 'exclusions')];
   }
-  // Экран (073): форма добавления, под ней «Показать список» — список в шторке
+  // Экран (073): форма добавления, под ней «Показать список» — список в шторке; ниже — закреплённые пары (074)
   function adminExclusionsPage(p) {
     const { s, d, me, done, xapi } = p;
     // 009: после жеребьёвки исключения только для чтения — по заменам можно было бы вычислить пары.
@@ -585,10 +586,12 @@
         s.draw_done ? null : ui.hint(t('app.admin.exclusions.hint')),
         exForm.selA, exForm.selB, exForm.mutualRow, exForm.btn),
       ui.card(show),
+      ...adminFixed(p),
     ];
   }
 
   // --- закреплённые пары (014): только владелец — админу поле fixed не приходит. Те же помощники, что у исключений.
+  // С 074 — на экране «Исключения», не на «Управлении»
   function adminFixed(p) {
     const { s, d, done, xapi } = p;
     // После жеребьёвки блок нужен, только если пары были закреплены (показывается для чтения)
@@ -612,25 +615,17 @@
         toast(t('app.admin.fixed.added'));
       },
     });
-    const fxForm = ui.card();
     // При кольцевой — только в одну сторону: флажка «и наоборот» нет, взаимные пары — предупреждение. Кольцевую
-    // переключают в «Жеребьёвке» — форма перестраивается по p.watch
-    const sync = () => {
-      const clash = s.ring ? fxPairs.filter((f) => f.mutual) : [];
-      // replaceChildren, в отличие от h(), вывел бы null текстом — пустые места отбрасываются
-      fxForm.replaceChildren(...[
-        ui.hint(t('app.admin.fixed.hint', { ring: s.ring ? t('app.admin.fixed.hintRing') : '' })),
-        clash.length ? h('div', { class: 'ds-notice ds-notice--error' }, t('app.admin.fixed.clash', {
-          pairs: clash.map((f) => t('app.admin.fixed.clashPair', { giver: nameOf(p, f.giver), receiver: nameOf(p, f.receiver) })).join('; '),
-        })) : null,
-        fx.selA, fx.selB,
-        s.ring ? null : fx.mutualRow,
-        fx.btn,
-      ].filter(Boolean));
-    };
-    sync();
-    p.watch('ring', sync);
-    nodes.push(fxForm);
+    // переключают в «Жеребьёвке» на «Управлении», а экран «Исключения» строится по ответу заново при каждом открытии
+    const clash = s.ring ? fxPairs.filter((f) => f.mutual) : [];
+    nodes.push(ui.card(
+      ui.hint(t('app.admin.fixed.hint', { ring: s.ring ? t('app.admin.fixed.hintRing') : '' })),
+      clash.length ? h('div', { class: 'ds-notice ds-notice--error' }, t('app.admin.fixed.clash', {
+        pairs: clash.map((f) => t('app.admin.fixed.clashPair', { giver: nameOf(p, f.giver), receiver: nameOf(p, f.receiver) })).join('; '),
+      })) : null,
+      fx.selA, fx.selB,
+      s.ring ? null : fx.mutualRow,
+      fx.btn));
     return nodes;
   }
 
@@ -643,7 +638,7 @@
       bindToggle(ring, async (on) => {
         await xapi('admin.ring', { on });
         toast(on ? t('app.admin.draw.ringOn') : t('app.admin.draw.ringOff'));
-        p.set('ring', on); // 014: флажок «и наоборот» и предупреждение закреплённых пар зависят от кольцевой
+        p.set('ring', on); // 014: от кольцевой зависят закреплённые пары (074: экран «Исключения» строится заново)
         await reloadEvent(evId).catch(() => {});
       });
       drawCard.append(ui.toggleRow(t('app.admin.draw.ring'),
@@ -708,8 +703,14 @@
     return [ui.section(t('app.admin.contest.title')), ui.card(ui.hint(t('app.admin.contest.hint')), status, btn)];
   }
 
-  // --- параметры эвента
-  function adminParams(p) {
+  // --- информация о событии (074; до 074 — блок «Параметры»): на «Управлении» (только в идущем событии) — переход к
+  // экрану с формой параметров
+  function adminInfo(p) {
+    if (p.done) return [];
+    return [ui.section(t('app.admin.info.title')), panelLink(t('app.admin.info.open'), 'info')];
+  }
+  // Экран (074): форма параметров эвента и расписания; «Сохранить» перестраивает экран тихо
+  function adminInfoPage(p) {
     const { s, done, drafts, xapi, refresh, live } = p;
     if (done) return [];
     // Черновик параметров (009): несохранённые правки переживают перерисовку панели после других действий
@@ -753,14 +754,13 @@
       await xapi('admin.game', values());
       delete drafts.game;
       // Панель — заново по сохранённым данным (026): новое название во всех её текстах (подтверждения, «Отправить в
-      // чат», служебный просмотр); тихо — без загрузчика, экран остаётся у «Параметров»
+      // чат», служебный просмотр) и в шапке экрана; тихо — без загрузчика, прокрутка прежняя
       await refresh({ quiet: true });
       if (!live()) return;
       haptic('success');
       toast(t('app.core.saved'));
     }));
     return [
-      ui.section(t('app.admin.params.title')),
       ui.card(
         field(t('app.admin.params.name'), f.title),
         field(t('app.admin.params.budget'), f.budget),

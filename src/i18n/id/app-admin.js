@@ -182,7 +182,8 @@ export default {
   'app.admin.draw.cancelHint': 'Belum ada yang membuka penerima kadonya — undian bisa dibatalkan, misalnya untuk menambah orang.',
 
   // Event parameters and schedule
-  'app.admin.params.title': 'Pengaturan',
+  'app.admin.info.title': 'Informasi acara',
+  'app.admin.info.open': 'Atur informasi',
   'app.admin.params.name': 'Nama',
   'app.admin.params.budget': 'Anggaran kado',
   'app.admin.params.budgetPlaceholder': 'misalnya, maks. Rp100.000',
