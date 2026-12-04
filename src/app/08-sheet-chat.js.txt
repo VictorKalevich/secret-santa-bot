@@ -219,7 +219,7 @@
 
     const bubble = (m) => {
       const el = h('div', { class: 'ds-chat__msg ' + (m.mine ? 'ds-chat__msg--mine' : 'ds-chat__msg--theirs') },
-        m.text, h('div', { class: 'ds-chat__meta' }, fmtTime(m.created_at)));
+        linkText(m.text), h('div', { class: 'ds-chat__meta' }, fmtTime(m.created_at)));
       el.dataset.id = m.id;
       return el;
     };

@@ -25,6 +25,16 @@
 /* Открыта шторка — страница под ней не прокручивается (на <body>; позиция прокрутки сохраняется). */
 .ds-root--locked { overflow: hidden; }
 [hidden] { display: none !important; }
+/* Выделение текста (077, specs/077-select-copy-links/research.md): Telegram для iOS дописывает последним в <head> стиль
+ * «*{-webkit-touch-callout:none} :not(input):not(textarea):not([contenteditable="true"]){-webkit-user-select:none}» —
+ * текст не выделить и не скопировать. Здесь, как в браузере: текст выделяется (на телефоне — меню «Скопировать», на
+ * компьютере — Ctrl+C / ⌘C), элементы управления и скрытое — нет. «:root» впереди — специфичность выше правила Telegram
+ * (0,1,2); поля ввода он не запрещает — их не трогаем. */
+:root .ds-root, :root .ds-root :not(input, textarea) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+:root .ds-root :is(button, select, label, summary, [role="button"], .ds-calendar, .ds-stamp, .ds-ward-card__name--hidden),
+:root .ds-root :is(button, select, label, summary, [role="button"], .ds-calendar, .ds-stamp, .ds-ward-card__name--hidden) * {
+  -webkit-user-select: none; user-select: none;
+}
 
 /* ========== Раскладка ========== */
 .ds-page { padding: 0 var(--ds-page-gutter); }
@@ -314,6 +324,10 @@ select.ds-input {
 
 /* ========== Письмо ========== */
 .ds-letter { white-space: pre-wrap; word-wrap: break-word; line-height: var(--ds-leading-relaxed); }
+/* Ссылка в письме и переписке (077): цвет ссылки темы, подчёркнута, длинный адрес переносится в любом месте; в своём
+ * пузыре (фон — цвет кнопки) и на бумаге открытки — цвет текста, контраст как у текста */
+.ds-link { color: var(--ds-color-link); text-decoration: underline; overflow-wrap: anywhere; cursor: pointer; }
+.ds-chat__msg--mine .ds-link, .ds-postcard__paper .ds-link { color: inherit; }
 
 /* ========== Открытка письма (038) ==========
  * Рамка с узором и наклейкой, внутри — «бумага» с текстом. Цвета темы — токены --ds-postcard-<id>-*; тема задаёт

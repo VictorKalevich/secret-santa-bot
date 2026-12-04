@@ -65,14 +65,14 @@
       ui.section(title),
       h('div', { class: 'ds-card ds-chat' }, msgs.length
         ? msgs.map((m) => h('div', { class: 'ds-chat__msg ' + (m.from === mineSide ? 'ds-chat__msg--mine' : 'ds-chat__msg--theirs') },
-          m.text, h('div', { class: 'ds-chat__meta' }, `${m.from === mineSide ? r.person.name : otherLabel} · ${fmtTime(m.created_at)}`)))
+          linkText(m.text), h('div', { class: 'ds-chat__meta' }, `${m.from === mineSide ? r.person.name : otherLabel} · ${fmtTime(m.created_at)}`)))
         : h('div', { class: 'ds-chat__empty' }, t('app.sheet.noMessages'))),
     ];
     return [
       ui.section(r.person.name),
       h('div', { class: 'ds-card' }, h('dl', { class: 'ds-info-grid' }, rows.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]))),
       ui.section(t('app.vault.person.letter')),
-      r.wishlist.trim() ? h('div', { class: 'ds-card ds-letter' }, r.wishlist) : h('div', { class: 'ds-card ds-text-muted' }, t('app.admin.member.letterEmpty')),
+      r.wishlist.trim() ? h('div', { class: 'ds-card ds-letter' }, linkText(r.wishlist)) : h('div', { class: 'ds-card ds-text-muted' }, t('app.admin.member.letterEmpty')),
       ...chat(t('app.event.chat.santaTitle'), r.chat_with_santa, 'ward', r.santa ? t('app.vault.person.santaNamed', { name: r.santa.name }) : t('app.vault.person.santa')),
       ...chat(t('app.event.chat.wardTitle'), r.chat_with_ward, 'santa', r.ward ? t('app.vault.person.wardNamed', { name: r.ward.name }) : t('app.vault.person.ward')),
     ];

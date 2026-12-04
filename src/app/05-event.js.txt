@@ -140,7 +140,7 @@
     const status = h('div', { class: 'ds-notice ds-notice--letter', role: 'status' },
       h('div', { class: 'ds-row ds-row--between' }, title, letter.node), detail);
     const preview = ui.btn(t('app.event.draft.preview'), 'secondary', 'ds-btn--sm');
-    preview.onclick = () => openSheet(t('app.event.draft.previewTitle'), h('div', { class: 'ds-letter' }, m.wishlist));
+    preview.onclick = () => openSheet(t('app.event.draft.previewTitle'), h('div', { class: 'ds-letter' }, linkText(m.wishlist)));
     const restore = ui.btn(t('app.event.draft.restore'), 'secondary');
     const retry = ui.btn(t('app.event.draft.retry'), 'secondary');
     const publish = ui.btn('', '', 'ds-btn--block ds-btn--letter-publish');
@@ -237,7 +237,7 @@
     }
     restore.onclick = () => {
       const previous = recovery ?? draft.text;
-      if (!editable) { openSheet(t('app.event.draft.previousTitle'), h('div', { class: 'ds-letter' }, previous)); return; }
+      if (!editable) { openSheet(t('app.event.draft.previousTitle'), h('div', { class: 'ds-letter' }, linkText(previous))); return; }
       recovery = null;
       field.value = previous;
       field.dispatchEvent(new Event('input'));
@@ -303,7 +303,7 @@
 
     const text = d.ward.wishlist || '';
     const letter = text.trim()
-      ? postcard(d.ward.card, h('div', { class: 'ds-letter' }, text))
+      ? postcard(d.ward.card, h('div', { class: 'ds-letter' }, linkText(text)))
       : h('div', { class: 'ds-text-muted' }, t(finished() ? 'app.event.ward.noLetterFinished' : 'app.event.ward.noLetter'));
 
     main.replaceChildren(...[

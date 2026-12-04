@@ -79,7 +79,8 @@ for (const drafts of [false, true]) {
 
 const appLines = APP.split('\n');
 const DIFF = /\brenderDiff\b|\bdiffTokens\b|ds-diff-|\.previous\b|app\.event\.ward\.(?:changed|added|removed)\b/;
-const PLAIN = "postcard(d.ward.card, h('div', { class: 'ds-letter' }, text))";
+// 077: адреса в письме — ссылки (linkText), текст письма прежний
+const PLAIN = "postcard(d.ward.card, h('div', { class: 'ds-letter' }, linkText(text)))";
 
 // → [номер строки склейки (с 1), почему]
 function plainWardRules(lines) {

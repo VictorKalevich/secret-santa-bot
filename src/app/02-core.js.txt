@@ -347,6 +347,51 @@
   function openWebLink(url) {
     if (tg && tg.openLink) tg.openLink(url); else window.open(url, '_blank', 'noopener');
   }
+  // Ссылки в письмах и переписке Санты и подопечного (077, specs/077-select-copy-links/research.md, R4): адрес с http://,
+  // https:// или www. — до пробела, угловых скобок и кавычек; знаки препинания в конце и закрывающая скобка без пары — не
+  // часть адреса. Ретроспективных проверок (?<=) нет: Safari до 16.4 не разобрал бы весь скрипт.
+  // linkParts → строки и { text, url }; ссылка — только http(s) с точкой в имени сайта, иначе текст как есть
+  const LINK_RE = /\b(?:https?:\/\/|www\.)[^\s<>"«»]+/gi;
+  const LINK_TAIL = '.,:;!?\'…';
+  const LINK_OPEN = { ')': '(', ']': '[', '}': '{' };
+  function linkUrl(raw) {
+    try {
+      const u = new URL(/^www\./i.test(raw) ? 'https://' + raw : raw);
+      return (u.protocol === 'https:' || u.protocol === 'http:') && u.hostname.includes('.') ? u.href : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function linkTail(raw) {
+    const c = raw.slice(-1), open = LINK_OPEN[c];
+    return LINK_TAIL.includes(c) || (!!open && raw.split(c).length > raw.split(open).length);
+  }
+  function linkParts(text) {
+    const parts = [];
+    let at = 0;
+    for (const m of text.matchAll(LINK_RE)) {
+      let raw = m[0];
+      while (raw && linkTail(raw)) raw = raw.slice(0, -1);
+      const url = raw && linkUrl(raw);
+      if (!url) continue;
+      if (m.index > at) parts.push(text.slice(at, m.index));
+      parts.push({ text: raw, url });
+      at = m.index + raw.length;
+    }
+    if (at < text.length) parts.push(text.slice(at));
+    return parts;
+  }
+  // Нажатие: t.me — внутри Telegram, остальное — в браузере (мини-приложение остаётся открытым)
+  function openLink(url) {
+    if (/^https:\/\/t\.me\//i.test(url)) openTgLink(url); else openWebLink(url);
+  }
+  // Узлы текста со ссылками — для h(…): пользовательский текст по-прежнему только текстом
+  function linkText(text) {
+    return linkParts(String(text)).map((p) => (typeof p === 'string' ? p : h('a', {
+      class: 'ds-link', href: p.url, target: '_blank', rel: 'noopener noreferrer',
+      onclick: (e) => { e.preventDefault(); openLink(p.url); },
+    }, p.text)));
+  }
   // Пересылка ссылки в чат Telegram: приглашение («📤 Отправить в чат» организатора и «📨 Пригласить друга», 037) и ссылка
   // владельца компании (051)
   function shareLink(link, text) {

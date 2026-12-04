@@ -339,7 +339,7 @@
         busy(b, async () => {
           const w = await xapi('admin.wishlist', { id: u.id });
           openSheet(t('app.admin.member.letterTitle', { name: w.name }), !w.wishlist ? h('div', { class: 'ds-card ds-text-muted' }, t('app.admin.member.letterEmpty'))
-            : w.card ? postcard(w.card, h('div', { class: 'ds-letter' }, w.wishlist)) : h('div', { class: 'ds-card ds-letter' }, w.wishlist));
+            : w.card ? postcard(w.card, h('div', { class: 'ds-letter' }, linkText(w.wishlist))) : h('div', { class: 'ds-card ds-letter' }, linkText(w.wishlist)));
         });
       });
       items.push(b);
