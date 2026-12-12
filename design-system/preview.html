@@ -236,7 +236,13 @@
       </div>
       <div class="ds-list-item ds-list-item--sub"><button class="ds-btn ds-btn--sm">Вписать в жеребьёвку</button></div>
     </div>
-    <!-- Флажок строки (078): меню праздника — подпись с флажком до кнопки справа -->
+    <!-- Полоса нажатия (079): «Я приготовлю» — подпись нажимается в полосе 44 px, раскладка прежняя -->
+    <div class="ds-card ds-stack">
+      <input class="ds-input" type="text" placeholder="Например, оливье">
+      <label class="ds-check ds-check--target"><input type="checkbox"> Я приготовлю</label>
+      <button class="ds-btn ds-btn--secondary ds-btn--block">Добавить</button>
+    </div>
+    <!-- Флажок строки (078): меню праздника — подпись с флажком до кнопки справа; 079 — и в полях строки -->
     <div class="ds-card ds-card--flush">
       <div class="ds-list-item">
         <label class="ds-list-item__check"><input type="checkbox" checked><div class="ds-grow"><div>Оливье</div><div class="ds-hint">Готовят: ты, Аня</div></div></label>
@@ -246,6 +252,9 @@
         <label class="ds-list-item__check"><input type="checkbox"><div class="ds-grow"><div>Торт «Наполеон» по бабушкиному рецепту с заварным кремом</div>
           <div class="ds-chips"><span class="ds-chip ds-chip--warning">никто не готовит</span></div></div></label>
         <button class="ds-icon-btn" title="Удалить блюдо">✕</button>
+      </div>
+      <div class="ds-list-item">
+        <label class="ds-list-item__check"><input type="checkbox"><div class="ds-grow"><div>Морс</div><div class="ds-hint">Готовит: Петя</div></div></label>
       </div>
     </div>
 

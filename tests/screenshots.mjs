@@ -2463,6 +2463,7 @@ addEventListener('message', (e) => {
           row: second?.classList.contains('ds-tabs__row') ? [...second.children].map((b) => b.textContent) : null,
           sameWidth: Math.abs(box(first).width - box(second).width) < 1,
           lower: box(first).height < box(second.firstElementChild).height,
+          height: box(first).height,
           below: box(second).top >= box(first).bottom,
           oneLine: [...second.children].every((b) => Math.abs(box(b).top - box(second.firstElementChild).top) < 1),
         };
@@ -2471,13 +2472,26 @@ addEventListener('message', (e) => {
         problems.push(`вкладки организатора: ${JSON.stringify(tabs)}`);
       }
       if (!tabs.sameWidth || !tabs.lower || !tabs.below || !tabs.oneLine) problems.push(`раскладка вкладок: ${JSON.stringify(tabs)}`);
+      // 079: «Управление» чуть выше — по 2 px сверху и снизу (было ≈ 35 px)
+      if (tabs.height < 38 || tabs.height > 40) problems.push(`высота «Управления»: ${tabs.height}`);
       await page.screenshot({ path: snapPath('78-tabs-organizer'), clip: { x: 0, y: 0, width: 390, height: 260 } });
       await toMenu(page);
       if ((await rows(page).allTextContents()).join('|') !== 'Блюд пока нет.') problems.push('пустое меню — не «Блюд пока нет.»');
       const input = page.locator('#main input.ds-input[type="text"]');
       const mine = page.locator('#main .ds-card label.ds-check input');
       await input.fill('Оливье');
-      await mine.check();
+      // 079: «Я приготовлю» — касание в полосе 44 px над подписью переключает флажок; подпись и соседи — на прежних местах
+      const band = await page.locator('#main .ds-card label.ds-check').evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const prev = el.previousElementSibling.getBoundingClientRect(), next = el.nextElementSibling.getBoundingClientRect();
+        const cy = r.top + r.height / 2, x = r.left + r.width - 4;
+        const hit = (y) => document.elementFromPoint(x, y)?.closest('label') === el;
+        return { x, cy, height: r.height, above: r.top - prev.bottom, below: next.top - r.bottom, band: hit(cy - 21) && hit(cy + 21),
+          field: !hit(prev.bottom - 2), button: !hit(next.top + 2) };
+      });
+      if (band.height > 30 || band.above !== 12 || band.below !== 12 || !band.band || !band.field || !band.button) problems.push(`полоса «Я приготовлю»: ${JSON.stringify(band)}`);
+      await page.mouse.click(band.x, band.cy - 20);
+      if (!(await mine.isChecked())) problems.push('касание над подписью «Я приготовлю» не отметило флажок');
       await page.locator('#main .ds-btn', { hasText: 'Добавить' }).click();
       await toastText(page, 'Блюдо добавлено.');
       if ((await row(page, 'Оливье').locator('.ds-hint').textContent()) !== 'Готовишь ты') problems.push('«Оливье» с флажком — не «Готовишь ты»');
@@ -2500,6 +2514,14 @@ addEventListener('message', (e) => {
         return { left: box.left - r.left, right: card.right - x.right, wide: document.documentElement.scrollWidth <= innerWidth };
       });
       if (geo.left < 15 || geo.left > 17 || geo.right < 15 || geo.right > 17 || !geo.wide) problems.push(`отступы строки блюда: ${JSON.stringify(geo)}`);
+      // 079: строка с «✕» — касание в левом нижнем углу (поле строки) переключает флажок, «✕» — свой
+      const cake = await row(page, 'Торт').boundingBox();
+      await page.mouse.click(cake.x + 4, cake.y + cake.height - 4);
+      await page.waitForFunction(() => [...document.querySelectorAll('#main .ds-list-item')]
+        .some((r) => r.textContent.startsWith('Торт') && r.querySelector('input').checked && r.textContent.includes('Готовишь ты')), null, { timeout: 5000 });
+      await row(page, 'Торт').locator('.ds-list-item__check input').uncheck();
+      await page.waitForFunction(() => [...document.querySelectorAll('#main .ds-list-item')]
+        .some((r) => r.textContent.startsWith('Торт') && r.textContent.includes('никто не готовит')), null, { timeout: 5000 });
       await page.screenshot({ path: snapPath('78-menu'), fullPage: true });
       if (dialogs.length) problems.push(`лишние окна: ${dialogs.join(' | ')}`);
     });
@@ -2510,8 +2532,9 @@ addEventListener('message', (e) => {
     await onPage(problems, 'меню: участник', petya, M, async (page) => {
       await toMenu(page);
       if (await page.locator('#main .ds-list-item .ds-icon-btn').count()) problems.push('у участника есть «✕» чужих блюд');
-      for (const name of ['Оливье', 'Торт']) {
-        await row(page, name).locator('.ds-list-item__check').click();
+      // 079: касание в поле строки — у «Оливье» в правом нижнем углу (строка без «✕»), у «Торта» в левом верхнем
+      for (const [name, corner] of [['Оливье', (b) => [b.x + b.width - 4, b.y + b.height - 4]], ['Торт', (b) => [b.x + 4, b.y + 4]]]) {
+        await page.mouse.click(...corner(await row(page, name).boundingBox()));
         await page.waitForFunction((n) => [...document.querySelectorAll('#main .ds-list-item')].some((r) => r.textContent.startsWith(n)
           && r.querySelector('input').checked && !r.querySelector('input').disabled), name, { timeout: 5000 });
       }
@@ -2548,6 +2571,7 @@ addEventListener('message', (e) => {
       await row(page, 'Оливье').locator('.ds-icon-btn').click();
       await toastText(page, 'Это блюдо уже отметили другие');
       if (dialogs.length) problems.push(`окно при чужой отметке: ${dialogs.join(' | ')}`);
+      if (!(await row(page, 'Оливье').locator('input').isChecked())) problems.push('касание «✕» сняло свою отметку');
       const olivier = w.query(`SELECT id FROM dishes WHERE event_id = ${Number(M)} AND name = 'Оливье'`)[0].id;
       await w.api(petya, 'menu.claim', { event: M, dish: olivier, on: false });
       await page.locator('.ds-tab', { hasText: 'Инфо' }).click();

@@ -352,4 +352,9 @@ describe('меню: приложение (078, по склейке)', () => {
     assert.match(remove, /confirmBox\(t\('app\.event\.menu\.deleteConfirm', \{ name: dish\.name \}\)\)/);
     assert.match(APP, /load\(eapi\('menu\.get'\)\)/);
   });
+
+  it('079: «Я приготовлю» — подпись с полосой нажатия (ds-check--target); другие флажки приложения — прежние', () => {
+    assert.match(APP, /h\('label', \{ class: 'ds-check ds-check--target' \}, mine, t\('app\.event\.menu\.cookCheck'\)\)/);
+    assert.equal((APP.match(/ds-check--target/g) || []).length, 1);
+  });
 });

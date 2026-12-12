@@ -107,7 +107,10 @@
   background: var(--ds-color-surface); color: var(--ds-color-text);
 }
 .ds-tab--active { background: var(--ds-color-accent); color: var(--ds-color-on-accent); }
-.ds-tab--wide { flex-direction: row; justify-content: center; gap: var(--ds-space-2); }
+.ds-tab--wide {
+  flex-direction: row; justify-content: center; gap: var(--ds-space-2);
+  padding-block: calc(var(--ds-space-2) + var(--ds-space-0-5)); /* 079: чуть выше — по-прежнему ниже обычных вкладок */
+}
 .ds-tab__icon { font-size: var(--ds-text-lg); line-height: 1; }
 .ds-tab__label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ds-tab__dot {
@@ -226,6 +229,13 @@ select.ds-input {
 .ds-field { display: block; }
 .ds-field__label { display: block; margin: 0 0 var(--ds-space-1) var(--ds-space-0-5); font-size: var(--ds-text-sm); color: var(--ds-color-text-muted); }
 .ds-check { display: flex; align-items: center; gap: var(--ds-space-2); cursor: pointer; }
+/* Полоса нажатия (079): подпись с флажком нажимается в полосе не ниже основной кнопки (--ds-size-control) во всю ширину —
+ * невидимый слой по центру подписи, раскладка прежняя; половины полосы помещаются в отступы ds-stack до соседей */
+.ds-check--target { position: relative; }
+.ds-check--target::before {
+  content: ''; position: absolute; inset-inline: 0; top: 50%;
+  height: var(--ds-size-control); transform: translateY(-50%);
+}
 .ds-counter { font-size: var(--ds-text-sm); color: var(--ds-color-text-muted); font-variant-numeric: tabular-nums; }
 .ds-counter--over { color: var(--ds-color-danger); font-weight: var(--ds-weight-semibold); }
 
@@ -240,11 +250,16 @@ select.ds-input {
 .ds-list-item__chevron { flex: none; color: var(--ds-color-text-muted); font-size: var(--ds-text-xl); line-height: 1; }
 /* Флажок строки (078): подпись с флажком занимает строку до кнопок справа (они вне подписи — нажатие на них флажок не
  * меняет); флажок — у поля строки, как «✕» справа (без системного внешнего отступа), до текста — отступ строки; длинный
- * текст переносится */
+ * текст переносится. 079: подпись нажимается и в полях строки — сверху, снизу, слева, без кнопок справа — и справа:
+ * отрицательные поля и такие же внутренние отступы, содержимое на прежнем месте */
 .ds-list-item__check {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--ds-space-3);
   cursor: pointer; overflow-wrap: anywhere;
+  align-self: stretch;
+  margin: calc(-1 * var(--ds-space-3)) 0 calc(-1 * var(--ds-space-3)) calc(-1 * var(--ds-space-4));
+  padding: var(--ds-space-3) 0 var(--ds-space-3) var(--ds-space-4);
 }
+.ds-list-item__check:last-child { margin-right: calc(-1 * var(--ds-space-4)); padding-right: var(--ds-space-4); }
 .ds-list-item__check > input { flex: none; margin: 0; }
 
 /* ========== Меню (076) ==========

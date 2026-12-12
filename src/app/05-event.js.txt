@@ -549,7 +549,7 @@
         e.preventDefault();
         if (!add.disabled) submit();
       });
-      return ui.card(field(t('app.event.menu.newLabel'), input), h('label', { class: 'ds-check' }, mine, t('app.event.menu.cookCheck')), add);
+      return ui.card(field(t('app.event.menu.newLabel'), input), h('label', { class: 'ds-check ds-check--target' }, mine, t('app.event.menu.cookCheck')), add);
     }
 
     paint(d.menu);
