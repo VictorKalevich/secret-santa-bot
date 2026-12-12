@@ -2431,6 +2431,170 @@ addEventListener('message', (e) => {
     else console.log('✔ конкурс (067, 075): экран — поле за полем, очищенное исчезает, «Не учитывать» без потери черновика, раздача — роли играющим, сообщение без роли, строка о раздаче — только на экране конкурса; в «Участниках» метка «не знает свою роль», «Показать роль» — своя роль без отметки; на «Инфо» первым — обращение и размытая роль, касание открывает и снимает метку');
   }
 
+  // 078: «Управление» — вкладка во всю ширину над строкой вкладок, «Меню» — после «Инфо»; меню праздника: добавление с
+  // отметкой и без (кнопкой и Enter), повтор названия, отметки нескольких блюд без сброса прокрутки и набранного, «✕» —
+  // только можно удалить: чужая отметка — сообщение без окна, иначе окно подтверждения; завершённое — только просмотр;
+  // 320 px × 11 языков — без прокрутки вбок; светлая и тёмная тема
+  async function checkMenu() {
+    const problems = [];
+    const [petya, anya] = [people[1], people[2]];
+    const M = (await w.api(admin, 'event.create', { participate: true, title: 'Ужин' })).event.id;
+    const code = await inv(M);
+    for (const p of [petya, anya]) await w.say(p, '/start ' + code);
+    const rows = (page) => page.locator('#main .ds-list-item');
+    const row = (page, name) => rows(page).filter({ has: page.locator('.ds-list-item__check', { hasText: name }) });
+    const toMenu = async (page) => {
+      await page.locator('.ds-tab', { hasText: 'Меню' }).click();
+      await page.locator('#main .ds-section-title', { hasText: /^Блюда · \d+$/ }).waitFor({ timeout: 5000 });
+    };
+    const toastText = (page, text) => page.locator('#toast.ds-toast--visible', { hasText: text }).waitFor({ timeout: 5000 });
+
+    await onPage(problems, 'меню: организатор', admin, M, async (page) => {
+      const dialogs = [];
+      page.on('dialog', (d) => { dialogs.push(d.message()); d.accept(); });
+      // Вкладки: «Управление» во всю ширину первой строкой, под ней — четыре вкладки одной строкой
+      const tabs = await page.evaluate(() => {
+        const nav = document.getElementById('tabs');
+        const [first, second] = nav.children;
+        const box = (el) => el.getBoundingClientRect();
+        return {
+          count: nav.children.length,
+          wide: first.classList.contains('ds-tab--wide') ? first.textContent : null,
+          row: second?.classList.contains('ds-tabs__row') ? [...second.children].map((b) => b.textContent) : null,
+          sameWidth: Math.abs(box(first).width - box(second).width) < 1,
+          lower: box(first).height < box(second.firstElementChild).height,
+          below: box(second).top >= box(first).bottom,
+          oneLine: [...second.children].every((b) => Math.abs(box(b).top - box(second.firstElementChild).top) < 1),
+        };
+      });
+      if (tabs.count !== 2 || tabs.wide !== '🛠Управление' || JSON.stringify(tabs.row) !== JSON.stringify(['✉️Письмо', '🎁Подопечный', 'ℹ️Инфо', '🍽Меню'])) {
+        problems.push(`вкладки организатора: ${JSON.stringify(tabs)}`);
+      }
+      if (!tabs.sameWidth || !tabs.lower || !tabs.below || !tabs.oneLine) problems.push(`раскладка вкладок: ${JSON.stringify(tabs)}`);
+      await page.screenshot({ path: snapPath('78-tabs-organizer'), clip: { x: 0, y: 0, width: 390, height: 260 } });
+      await toMenu(page);
+      if ((await rows(page).allTextContents()).join('|') !== 'Блюд пока нет.') problems.push('пустое меню — не «Блюд пока нет.»');
+      const input = page.locator('#main input.ds-input[type="text"]');
+      const mine = page.locator('#main .ds-card label.ds-check input');
+      await input.fill('Оливье');
+      await mine.check();
+      await page.locator('#main .ds-btn', { hasText: 'Добавить' }).click();
+      await toastText(page, 'Блюдо добавлено.');
+      if ((await row(page, 'Оливье').locator('.ds-hint').textContent()) !== 'Готовишь ты') problems.push('«Оливье» с флажком — не «Готовишь ты»');
+      if (!(await row(page, 'Оливье').locator('input').isChecked())) problems.push('флажок «Оливье» не отмечен');
+      if ((await input.inputValue()) !== '' || (await mine.isChecked())) problems.push('после «Добавить» поле или флажок не очищены');
+      await input.fill('Торт');
+      await input.press('Enter');
+      await row(page, 'Торт').waitFor({ timeout: 5000 });
+      if ((await row(page, 'Торт').locator('.ds-chip--warning').textContent()) !== 'никто не готовит') problems.push('«Торт» без отметки — нет «никто не готовит»');
+      await input.fill('оливье');
+      await input.press('Enter');
+      await toastText(page, 'Такое блюдо уже есть в меню.');
+      if ((await rows(page).count()) !== 2) problems.push(`повтор названия добавил строку: ${await rows(page).count()}`);
+      // Флажок — касанием названия; «✕» — у добавившего; кнопка «✕» флажок не трогает
+      if ((await row(page, 'Торт').locator('.ds-icon-btn').count()) !== 1) problems.push('у организатора нет «✕»');
+      // Отступы: флажок и текст — внутри строки, «✕» — у правого края карточки, без прокрутки вбок
+      const geo = await row(page, 'Оливье').evaluate((el) => {
+        const r = el.getBoundingClientRect(), x = el.querySelector('.ds-icon-btn').getBoundingClientRect();
+        const box = el.querySelector('input').getBoundingClientRect(), card = el.parentElement.getBoundingClientRect();
+        return { left: box.left - r.left, right: card.right - x.right, wide: document.documentElement.scrollWidth <= innerWidth };
+      });
+      if (geo.left < 15 || geo.left > 17 || geo.right < 15 || geo.right > 17 || !geo.wide) problems.push(`отступы строки блюда: ${JSON.stringify(geo)}`);
+      await page.screenshot({ path: snapPath('78-menu'), fullPage: true });
+      if (dialogs.length) problems.push(`лишние окна: ${dialogs.join(' | ')}`);
+    });
+
+    // Участник: «✕» у чужих блюд нет; отмечает несколько; длинный список — отметка не сбрасывает прокрутку и набранное
+    w.sql(`INSERT INTO dishes (event_id, name, name_key, created_by, created_at) VALUES ${Array.from({ length: 18 },
+      (_, i) => `(${Number(M)}, 'Закуска ${i + 1}', 'ЗАКУСКА ${i + 1}', ${anya.id}, ${i + 10})`).join(', ')}`);
+    await onPage(problems, 'меню: участник', petya, M, async (page) => {
+      await toMenu(page);
+      if (await page.locator('#main .ds-list-item .ds-icon-btn').count()) problems.push('у участника есть «✕» чужих блюд');
+      for (const name of ['Оливье', 'Торт']) {
+        await row(page, name).locator('.ds-list-item__check').click();
+        await page.waitForFunction((n) => [...document.querySelectorAll('#main .ds-list-item')].some((r) => r.textContent.startsWith(n)
+          && r.querySelector('input').checked && !r.querySelector('input').disabled), name, { timeout: 5000 });
+      }
+      const cooks = async (name) => row(page, name).locator('.ds-hint').textContent();
+      if ((await cooks('Оливье')) !== 'Готовят: ты, Дмитрий' || (await cooks('Торт')) !== 'Готовишь ты') {
+        problems.push(`кто готовит: «${await cooks('Оливье')}», «${await cooks('Торт')}»`);
+      }
+      await page.locator('#main input.ds-input[type="text"]').fill('Салат');
+      const target = row(page, 'Закуска 12');
+      await target.scrollIntoViewIfNeeded();
+      await page.mouse.wheel(0, -120);
+      await page.waitForTimeout(200);
+      const y = await page.evaluate(() => window.scrollY);
+      await target.locator('input').check();
+      await page.waitForFunction(() => [...document.querySelectorAll('#main .ds-list-item')]
+        .some((r) => r.textContent.startsWith('Закуска 12') && r.textContent.includes('Готовишь ты')), null, { timeout: 5000 });
+      const after = await page.evaluate(() => ({ y: window.scrollY, nav: document.getElementById('tabs').getBoundingClientRect().top }));
+      if (Math.abs(after.y - y) > 2) problems.push(`прокрутка после отметки: ${y} → ${after.y}`);
+      if (y > 0 && Math.abs(after.nav) > 1) problems.push(`вкладки не прилипли к верху: ${after.nav}`);
+      if ((await page.locator('#main input.ds-input[type="text"]').inputValue()) !== 'Салат') problems.push('набранное название пропало после отметки');
+      await page.screenshot({ path: snapPath('78-menu-participant') });
+      // Снять свою отметку
+      await target.locator('input').uncheck();
+      await page.waitForFunction(() => [...document.querySelectorAll('#main .ds-list-item')]
+        .some((r) => r.textContent.startsWith('Закуска 12') && r.textContent.includes('никто не готовит')), null, { timeout: 5000 });
+    });
+    if (w.query(`SELECT COUNT(*) AS n FROM dish_claims WHERE event_id = ${Number(M)} AND user_id = ${petya.id}`)[0].n !== 2) problems.push('у Пети не две отметки');
+
+    // Организатор: «Оливье» отметил Петя — без окна, сообщение; Петя снял — окно подтверждения и удаление
+    await onPage(problems, 'меню: удаление', admin, M, async (page) => {
+      const dialogs = [];
+      page.on('dialog', (d) => { dialogs.push(d.message()); d.accept(); });
+      await toMenu(page);
+      await row(page, 'Оливье').locator('.ds-icon-btn').click();
+      await toastText(page, 'Это блюдо уже отметили другие');
+      if (dialogs.length) problems.push(`окно при чужой отметке: ${dialogs.join(' | ')}`);
+      const olivier = w.query(`SELECT id FROM dishes WHERE event_id = ${Number(M)} AND name = 'Оливье'`)[0].id;
+      await w.api(petya, 'menu.claim', { event: M, dish: olivier, on: false });
+      await page.locator('.ds-tab', { hasText: 'Инфо' }).click();
+      await toMenu(page);
+      await row(page, 'Оливье').locator('.ds-icon-btn').click();
+      await toastText(page, 'Блюдо удалено.');
+      if (dialogs.join() !== 'Удалить «Оливье» из меню?') problems.push(`окно подтверждения: ${dialogs.join(' | ')}`);
+      if (await row(page, 'Оливье').count()) problems.push('«Оливье» не удалено');
+    });
+    await shot(admin, '78-menu', { event: M, tab: 'Меню', dark: true });
+
+    // Завершённое событие A: только просмотр
+    w.sql(`INSERT INTO dishes (event_id, name, name_key, created_by, created_at) VALUES (${Number(A)}, 'Пирог', 'ПИРОГ', ${people[0].id}, 1)`);
+    await onPage(problems, 'меню: завершённое', people[0], A, async (page) => {
+      await toMenu(page);
+      const r = await page.evaluate(() => ({
+        form: !!document.querySelector('#main input.ds-input[type="text"]'),
+        boxes: [...document.querySelectorAll('#main .ds-list-item input')].map((b) => b.disabled),
+        del: document.querySelectorAll('#main .ds-icon-btn').length,
+      }));
+      if (r.form || r.del || !r.boxes.length || r.boxes.some((d) => !d)) problems.push(`завершённое: ${JSON.stringify(r)}`);
+    });
+
+    // 320 px на каждом языке: «Управление» и четыре вкладки без прокрутки вбок, подписи — в строке
+    for (const lang of LANGUAGES) {
+      await w.api(admin, 'lang.set', { lang });
+      await onPage(problems, `вкладки 320 px (${lang})`, admin, M, async (page) => {
+        await page.waitForFunction(() => document.querySelectorAll('#tabs .ds-tabs__row .ds-tab').length === 4);
+        const r = await page.evaluate(() => {
+          const row = document.querySelector('#tabs .ds-tabs__row');
+          const tabs = [...row.children].map((b) => b.getBoundingClientRect());
+          return {
+            page: document.documentElement.scrollWidth, view: innerWidth, row: row.scrollWidth <= row.clientWidth,
+            right: Math.max(...tabs.map((b) => b.right)), lines: new Set(tabs.map((b) => Math.round(b.top))).size,
+            wide: document.querySelector('#tabs .ds-tab--wide').getBoundingClientRect().width,
+          };
+        });
+        if (r.page > r.view || !r.row || r.right > r.view || r.lines !== 1) problems.push(`вкладки 320 px (${lang}): ${JSON.stringify(r)}`);
+        if (lang === 'de') await page.screenshot({ path: snapPath('78-tabs-320-de'), clip: { x: 0, y: 0, width: 320, height: 200 } });
+      }, { viewport: { width: 320, height: 640 } });
+    }
+    await w.api(admin, 'lang.set', { lang: '' });
+
+    if (problems.length) colorProblems.push(...problems.map((x) => 'меню (078): ' + x));
+    else console.log('✔ меню (078): «Управление» над вкладками (и на 320 px × 11 языков), добавление, отметки без прыжка прокрутки, удаление с подтверждением, завершённое — только просмотр');
+  }
+
   async function checkDonate() {
     const problems = [];
     const DONATE = 'https://dalink.to/trivial_no';
@@ -2730,6 +2894,7 @@ addEventListener('message', (e) => {
   await checkOpenBot();
   await checkDonate();
   await checkContest();
+  await checkMenu();
   if (cspSeen.length) colorProblems.push(...cspSeen.map((x) => 'CSP: ' + x));
   else console.log(`✔ CSP (032): ни одного нарушения политики на ${pagesOpened} страницах прогона`);
   console.log('Скриншоты сохранены в test-results/');

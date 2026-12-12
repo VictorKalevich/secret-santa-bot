@@ -88,13 +88,16 @@
 }
 
 /* ========== Вкладки ==========
- * Равные по ширине вкладки «иконка + подпись»: 2–4 штуки всегда помещаются на экране телефона. */
+ * Липкий блок вкладок: строка ds-tabs__row — вкладки «иконка + подпись», 2–4 штуки всегда помещаются на экране телефона
+ * (длинная подпись сжимается с многоточием). Над строкой может стоять вкладка во всю ширину (078: «Управление»
+ * организатора) — значок и подпись в одну строку, она ниже обычной. */
 .ds-tabs {
   position: sticky; top: 0; z-index: var(--ds-z-sticky);
-  display: flex; gap: var(--ds-space-1-5);
+  display: flex; flex-direction: column; gap: var(--ds-space-1-5);
   padding: var(--ds-space-1-5) var(--ds-space-3) var(--ds-space-3);
   background: var(--ds-color-bg);
 }
+.ds-tabs__row { display: flex; gap: var(--ds-space-1-5); }
 .ds-tab {
   position: relative; flex: 1 1 auto; min-width: 0; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; gap: var(--ds-space-0-5);
@@ -104,6 +107,7 @@
   background: var(--ds-color-surface); color: var(--ds-color-text);
 }
 .ds-tab--active { background: var(--ds-color-accent); color: var(--ds-color-on-accent); }
+.ds-tab--wide { flex-direction: row; justify-content: center; gap: var(--ds-space-2); }
 .ds-tab__icon { font-size: var(--ds-text-lg); line-height: 1; }
 .ds-tab__label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ds-tab__dot {
@@ -234,6 +238,14 @@ select.ds-input {
 .ds-list-item--link { cursor: pointer; }
 .ds-list-item--link:active { background: var(--ds-color-fill); }
 .ds-list-item__chevron { flex: none; color: var(--ds-color-text-muted); font-size: var(--ds-text-xl); line-height: 1; }
+/* Флажок строки (078): подпись с флажком занимает строку до кнопок справа (они вне подписи — нажатие на них флажок не
+ * меняет); флажок — у поля строки, как «✕» справа (без системного внешнего отступа), до текста — отступ строки; длинный
+ * текст переносится */
+.ds-list-item__check {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--ds-space-3);
+  cursor: pointer; overflow-wrap: anywhere;
+}
+.ds-list-item__check > input { flex: none; margin: 0; }
 
 /* ========== Меню (076) ==========
  * Строки-кнопки в карточке без отступов (ds-card ds-card--flush ds-menu): вся строка — зона нажатия не ниже основной

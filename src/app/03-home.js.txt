@@ -137,7 +137,7 @@
       else {
         renderHero();
         renderTabs();
-        ({ my: renderMy, ward: renderWard, info: renderInfo, admin: renderAdmin }[state.tab] || renderInfo)();
+        ({ my: renderMy, ward: renderWard, info: renderInfo, menu: renderMenu, admin: renderAdmin }[state.tab] || renderInfo)();
       }
     } catch (e) {
       showError(e); // ошибка вкладки — экран ошибки, а не прежний экран или загрузчик (026)

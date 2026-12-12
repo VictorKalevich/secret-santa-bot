@@ -23,29 +23,30 @@
     return false;
   }
 
+  // Строка вкладок; «Меню» (078) — у каждого, кто видит событие
   function tabsList() {
     const tabs = [];
     if (state.member) tabs.push(['my', '✉️', t('app.event.tab.my')], ['ward', '🎁', t('app.event.tab.ward')]);
-    tabs.push(['info', 'ℹ️', t('app.event.tab.info')]);
-    if (state.me.is_admin) tabs.push(['admin', '🛠', t('app.event.tab.admin')]);
+    tabs.push(['info', 'ℹ️', t('app.event.tab.info')], ['menu', '🍽', t('app.event.tab.menu')]);
     return tabs;
   }
 
+  // 078: «Управление» организатора — вкладка во всю ширину над строкой вкладок (пятая в строке не поместилась бы)
   function renderTabs() {
     const nav = document.getElementById('tabs');
     nav.hidden = false;
-    nav.replaceChildren(...tabsList().map(([id, icon, label]) =>
-      h('button', {
-        class: 'ds-tab' + (state.tab === id ? ' ds-tab--active' : ''),
-        onclick: async () => {
-          if (state.tab === id) return;
-          if (!(await mayLeave())) return;
-          state.tab = id;
-          render();
-        },
-      }, h('span', { class: 'ds-tab__icon' }, icon), h('span', { class: 'ds-tab__label' }, label),
-        tabHasDot(id) ? h('span', { class: 'ds-tab__dot' }) : null)
-    ));
+    const tab = ([id, icon, label], wide) => h('button', {
+      class: 'ds-tab' + (wide ? ' ds-tab--wide' : '') + (state.tab === id ? ' ds-tab--active' : ''),
+      onclick: async () => {
+        if (state.tab === id) return;
+        if (!(await mayLeave())) return;
+        state.tab = id;
+        render();
+      },
+    }, h('span', { class: 'ds-tab__icon' }, icon), h('span', { class: 'ds-tab__label' }, label),
+      tabHasDot(id) ? h('span', { class: 'ds-tab__dot' }) : null);
+    const admin = state.me.is_admin ? [tab(['admin', '🛠', t('app.event.tab.admin')], true)] : [];
+    nav.replaceChildren(...admin, h('div', { class: 'ds-tabs__row' }, ...tabsList().map((x) => tab(x))));
   }
 
   // Плашка завершённого эвента; e — данные события (панель передаёт свой ответ, 026), по умолчанию — экрана события
@@ -468,3 +469,90 @@
     }));
     return [ui.section(t('app.event.leave.section')), ui.card(ui.hint(t('app.event.leave.hint')), leave)];
   }
+
+  // ---------- вкладка «Меню» (078) ----------
+  // Блюда праздника: добавляет любой человек события (участник и организатор), «приготовлю» — своя отметка, одно блюдо
+  // готовят сколько угодно человек, снять отметку может только сам отметивший. «✕» — добавившему и организатору; блюдо с
+  // чужими отметками не удалить (specs/078-party-menu/contracts/menu-api.md). Ответ каждого действия — меню целиком:
+  // перерисовывается только список — прокрутка и набранное в поле нового блюда остаются
+  const renderMenu = screen(async () => {
+    const nav = state.nav, evId = state.evId;
+    showLoader();
+    let d;
+    try { d = await eapi('menu.get'); } catch (e) { if (nav === state.nav) showError(e); return; }
+    if (nav !== state.nav) return;
+    const open = !finished();
+    const title = ui.section('');
+    const list = h('div', { class: 'ds-card ds-card--flush' });
+    const paint = (menu) => {
+      if (state.nav !== nav || state.evId !== evId) return;
+      title.textContent = t('app.event.menu.title', { count: menu.dishes.length });
+      list.replaceChildren(...(menu.dishes.length ? menu.dishes.map(dishRow)
+        : [h('div', { class: 'ds-list-item ds-text-muted' }, t('app.event.menu.empty'))]));
+    };
+    // Список — по ответу последнего запроса экрана: ответ более раннего, пришедший позже, не возвращает прежние флажки.
+    // Отказ (блюдо удалили, событие завершили) — свежий список без загрузчика
+    let seq = 0;
+    const load = (request) => {
+      const n = ++seq;
+      return request.then((r) => { if (n === seq) paint(r.menu); });
+    };
+    const act = (action, body) => load(eapi(action, body)).catch((e) => {
+      load(eapi('menu.get')).catch(() => {});
+      throw e;
+    });
+
+    function cooksLine(dish) {
+      if (!dish.cooks.length) return h('div', { class: 'ds-chips' }, ui.chip(t('app.event.menu.nobody'), 'warning'));
+      const others = dish.cooks.filter((c) => c.id !== state.me.id).map((c) => c.name);
+      if (!others.length) return ui.hint(t('app.event.menu.cooksMe'));
+      const names = (dish.mine ? [t('app.event.menu.you'), ...others] : others).join(', ');
+      return ui.hint(t(dish.mine || others.length > 1 ? 'app.event.menu.cooksMany' : 'app.event.menu.cooksOne', { names }));
+    }
+    async function removeDish(btn, dish) {
+      if (dish.cooks.some((c) => c.id !== state.me.id)) {
+        haptic('error');
+        toast('⚠️ ' + t('app.event.menu.taken'));
+        return;
+      }
+      if (!(await confirmBox(t('app.event.menu.deleteConfirm', { name: dish.name })))) return;
+      await busy(btn, async () => {
+        await act('menu.delete', { dish: dish.id });
+        toast(t('app.event.menu.deleted'));
+      });
+    }
+    function dishRow(dish) {
+      const box = h('input', { type: 'checkbox', checked: dish.mine, disabled: !open });
+      if (open) bindToggle(box, (on) => act('menu.claim', { dish: dish.id, on }));
+      const row = h('div', { class: 'ds-list-item' }, h('label', { class: 'ds-list-item__check' }, box,
+        h('div', { class: 'ds-grow' }, h('div', {}, dish.name), cooksLine(dish))));
+      if (open && dish.can_delete) {
+        row.append(h('button', { class: 'ds-icon-btn', title: t('app.event.menu.delete'), onclick: (e) => removeDish(e.currentTarget, dish) }, '✕'));
+      }
+      return row;
+    }
+    // Новое блюдо: поле, «Я приготовлю», «Добавить» (и Enter в поле)
+    function addCard() {
+      const input = h('input', { class: 'ds-input', type: 'text', maxlength: d.menu.max.name, placeholder: t('app.event.menu.placeholder'), enterkeyhint: 'done' });
+      const mine = h('input', { type: 'checkbox' });
+      const add = ui.btn(t('app.event.menu.add'), 'secondary', 'ds-btn--block');
+      const submit = () => busy(add, async () => {
+        if (!input.value.trim()) { input.focus(); return; }
+        await act('menu.add', { name: input.value, claim: mine.checked });
+        input.value = '';
+        mine.checked = false;
+        toast(t('app.event.menu.added'));
+      });
+      add.addEventListener('click', submit);
+      input.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' || e.isComposing) return;
+        e.preventDefault();
+        if (!add.disabled) submit();
+      });
+      return ui.card(field(t('app.event.menu.newLabel'), input), h('label', { class: 'ds-check' }, mine, t('app.event.menu.cookCheck')), add);
+    }
+
+    paint(d.menu);
+    main.replaceChildren(...[finishedNotice(), open ? addCard() : null, title,
+      open ? ui.hint(t('app.event.menu.hint'), 'ds-hint--inset') : null, list].filter(Boolean));
+  });

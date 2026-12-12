@@ -15,6 +15,7 @@ import eventParams from './event-params.js';
 import events from './events.js';
 import looks from './looks.js';
 import membership from './membership.js';
+import menu from './menu.js';
 import pairs from './pairs.js';
 import panel from './panel.js';
 import participant from './participant.js';
@@ -49,6 +50,7 @@ export const AREAS = [
   ['events', 'events.js', events],
   ['looks', 'looks.js', looks],
   ['membership', 'membership.js', membership],
+  ['menu', 'menu.js', menu],
   ['pairs', 'pairs.js', pairs],
   ['panel', 'panel.js', panel],
   ['participant', 'participant.js', participant],

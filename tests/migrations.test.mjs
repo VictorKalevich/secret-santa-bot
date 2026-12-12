@@ -747,3 +747,30 @@ test('от противного (070): миграция без переноса 
   w.sql(statementsOf(SQL26).filter((st) => st !== CARRY_SEEN).join(';\n'));
   assert.equal(await readOf(w, E, read), false);
 });
+
+// ---------- 078: миграция 0027 — меню праздника (specs/078-party-menu/data-model.md) ----------
+
+const SQL27 = readFileSync(new URL('0027_party_menu.sql', MIGRATIONS_DIR), 'utf8');
+
+test('0027: только таблицы и индексы меню и версия схемы 27', () => {
+  const st = statementsOf(SQL27);
+  assert.deepEqual(st.map((s) => /^CREATE (?:UNIQUE )?(?:TABLE|INDEX) (\w+)/.exec(s)?.[1] ?? s.slice(0, 40)), [
+    'dishes', 'dishes_event_name', 'dish_claims', 'dish_claims_event', "INSERT INTO settings (key, value) VALUES",
+  ]);
+  assert.equal(st[1], 'CREATE UNIQUE INDEX dishes_event_name ON dishes (event_id, name_key)');
+  assert.equal(st.at(-1), "INSERT INTO settings (key, value) VALUES ('schema', '27') ON CONFLICT(key) DO UPDATE SET value = excluded.value");
+});
+
+test('база с данными «до 0027»: прежние строки те же, меню пусто, версия 27', async () => {
+  const { w } = await filledWorld();
+  w.sql("DROP TABLE dish_claims; DROP TABLE dishes; UPDATE settings SET value = '26' WHERE key = 'schema'");
+  const before = snapshot(w);
+  w.sql(SQL27);
+  const after = snapshot(w);
+  for (const t of ['dishes', 'dish_claims']) assert.deepEqual(after[t], [], t);
+  const schema = (snap) => snap.settings.map((r) => JSON.parse(r)).find((r) => r.key === 'schema').value;
+  assert.deepEqual([schema(before), schema(after)], ['26', '27']);
+  for (const t of Object.keys(before).filter((t) => t !== 'settings')) assert.deepEqual(after[t], before[t], t);
+  // от противного: таблица уже есть — повтор миграции падает (Wrangler применяет её один раз)
+  assert.throws(() => w.sql(SQL27), /table dishes already exists/);
+});

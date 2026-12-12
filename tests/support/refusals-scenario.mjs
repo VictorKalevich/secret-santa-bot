@@ -7,7 +7,7 @@
 // слов подтверждения, людей и текстов) — опасные действия получают отказ по данным, а не по правам. Админ и владелец
 // в ситуациях `admin` и `owner` вызывают каждое действие на свежем событии (как tests/rights.test.mjs).
 //
-// Действия, появившиеся после эталона (035: NEW_ACTIONS, 038: NEW_ACTIONS_038, 041, 048, 051, 061, 063, 067), проходят те
+// Действия, появившиеся после эталона (035: NEW_ACTIONS, 038: NEW_ACTIONS_038, 041, 048, 051, 061, 063, 067, 078), проходят те
 // же ситуации отдельными проходами в самом конце — номера событий и тексты прежних случаев не сдвигаются; их ответы —
 // новые ключи эталона «035 …», «038 …», «041 …», «048 …», «051 …», «061 …» и «063 …» (063 — ещё и второй мир,
 // открытый бот: «063 open …»). 062: действий семей и маски (040) нет; 063: нет действий комнат (051, 052) и
@@ -50,6 +50,8 @@ export const NEW_ACTIONS_067 = [
   'contest.seen', 'admin.contest.get', 'admin.contest.create', 'admin.contest.save', 'admin.contest.skip',
   'admin.contest.draw', 'admin.contest.role', 'admin.contest.delete',
 ];
+// 078: меню праздника
+export const NEW_ACTIONS_078 = ['menu.get', 'menu.add', 'menu.claim', 'menu.delete'];
 
 const MISSING = 999999;
 const WEEK = 7 * 24 * 3600 * 1000;
@@ -309,6 +311,30 @@ export async function runRefusals() {
   await record('067 extra role-member-by-member', member, 'admin.contest.role', { event: C, id: outsider.id });
   await record('067 extra delete', adm, 'admin.contest.delete', { event: C });
   await record('067 extra delete-again', adm, 'admin.contest.delete', { event: C });
+
+  // ---------- 078: меню праздника — те же ситуации; название, повтор, удалённое блюдо, чужое блюдо, чужая отметка ----------
+  for (const [name, user, ev] of situations) {
+    for (const a of NEW_ACTIONS_078) await record(`078 ${name} ${a}`, user, a, body(await ev()));
+  }
+  const dish = (title) => w.query('SELECT id FROM dishes WHERE event_id = ? AND name = ?', E, title)[0].id;
+  const extra078 = [
+    ['add-blank', member, 'menu.add', { event: E, name: '   ' }],
+    ['add-long', member, 'menu.add', { event: E, name: 'я'.repeat(101) }],
+    ['add', member, 'menu.add', { event: E, name: 'Оливье', claim: true }],
+    ['add-same', adm, 'menu.add', { event: E, name: 'ОЛИВЬЕ' }],
+    ['add-by-owner', boss, 'menu.add', { event: E, name: 'Торт', claim: true }],
+    ['claim-missing', member, 'menu.claim', { event: E, dish: MISSING, on: true }],
+    ['unclaim-missing', member, 'menu.claim', { event: E, dish: MISSING, on: false }],
+    ['claim', member, 'menu.claim', { event: E, dish: () => dish('Торт'), on: true }],
+    ['delete-foreign', member, 'menu.delete', { event: E, dish: () => dish('Торт') }],
+    ['delete-taken', boss, 'menu.delete', { event: E, dish: () => dish('Торт') }],
+    ['delete-taken-admin', adm, 'menu.delete', { event: E, dish: () => dish('Торт') }],
+    ['delete-own', member, 'menu.delete', { event: E, dish: () => dish('Оливье') }],
+    ['delete-missing', member, 'menu.delete', { event: E, dish: MISSING }],
+  ];
+  for (const [name, user, action, b] of extra078) {
+    await record(`078 extra ${name}`, user, action, typeof b.dish === 'function' ? { ...b, dish: b.dish() } : b);
+  }
   await openRefusals(cases);
   return { actions: ACTION_LIST, cases };
 }

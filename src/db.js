@@ -1,6 +1,6 @@
 // Работа с базой D1 (SQLite). Схема 17: эвенты с историей (005) + поля 006–008, 010, обращения 012, закреплённые пары 014,
 // «участники могут писать друг другу» 037, значок у имени и открытка письма 038, маска Санты 040, черновики писем 041, отправка 042,
-// компании 050 (с 063 не используются), владельцы и организаторы событий 063, конкурс 067, печать «Прочитано» 070 (см. migrations/). Какие таблицы хранят событие и человека — один список REGISTRY в конце файла (018).
+// компании 050 (с 063 не используются), владельцы и организаторы событий 063, конкурс 067, печать «Прочитано» 070, меню праздника 078 (см. migrations/). Какие таблицы хранят событие и человека — один список REGISTRY в конце файла (018).
 
 import { EVENT_PARAMS, EVENT_STATE_RESET } from './event-params.js';
 import { render, t, DEFAULT_LANG } from './i18n/index.js';
@@ -8,7 +8,7 @@ import { render, t, DEFAULT_LANG } from './i18n/index.js';
 // Схема базы создаётся и меняется только миграциями (папка migrations/, 006).
 // Код лишь проверяет, что миграции применены, и никогда не создаёт и не удаляет таблицы.
 // Индексы, от которых код не зависит, версию не поднимают (0008, 031): бот работает и до такой миграции.
-export const REQUIRED_SCHEMA = 26;
+export const REQUIRED_SCHEMA = 27;
 
 export class SchemaError extends Error {
   constructor(found) {
@@ -408,7 +408,7 @@ export const MEMBER = 'member'; // участник: данные человек
 export const ACTOR = 'actor';
 export const RECIPIENT = 'recipient'; // получатель сообщения очереди — перенос не трогает: оно уходит старому аккаунту
 export const SELF = 'self'; // сама запись человека
-export const NOT_PERSON = 'not-person'; // имя похоже на человека, но это не человек
+export const NOT_PERSON = 'not-person'; // имя похоже на человека или ссылку на него, но это не человек (номер блюда, 078)
 
 // Один список данных события и человека: все таблицы схемы (тест схемы — tests/data-registry.test.mjs — падает, пока
 // новая таблица или колонка с событием или человеком здесь не описана). Внешних ключей в схеме нет: удаление события,
@@ -526,6 +526,11 @@ export const REGISTRY = {
   contests: { event: 'event_id', people: { created_by: ACTOR }, onEventDelete: 'delete', onTransfer: 'update' },
   contest_skips: { event: 'event_id', people: { user_id: MEMBER }, onEventDelete: 'delete', onLeave: 'delete', onTransfer: 'dedupe' },
   contest_roles: { event: 'event_id', people: { user_id: MEMBER }, onEventDelete: 'delete', onLeave: 'delete', onTransfer: 'dedupe' },
+  // 078: меню праздника — блюда уходят с событием и сбросом, добавивший — «кто сделал»; «приготовлю» — данные человека в
+  // событии: уходит с ним, переходит при переносе (у нового аккаунта отметка того же блюда уже есть — остаётся его);
+  // dish_id — номер блюда того же события (блюдо с отметками удаляет src/menu.js)
+  dish_claims: { event: 'event_id', people: { user_id: MEMBER, dish_id: NOT_PERSON }, onEventDelete: 'delete', onLeave: 'delete', onTransfer: 'dedupe' },
+  dishes: { event: 'event_id', people: { created_by: ACTOR }, onEventDelete: 'delete', onTransfer: 'update' },
   outbox: { people: { chat_id: RECIPIENT } },
 };
 

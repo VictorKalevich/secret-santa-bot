@@ -64,12 +64,15 @@
 //   «Показать роль» участнику, удаление дважды).
 //   073 (specs/073-admin-pages/plan.md, R1): черновики писем — в каждом событии, режима нет — 2 ответа («041 member
 //   wishlist.draft», «041 member wishlist.publish» без текста) → 400 «Передай текст письма.» вместо «Черновики выключены…».
+//   078 (specs/078-party-menu/contracts/menu-api.md): действия меню menu.get, menu.add, menu.claim, menu.delete — прежние
+//   ответы те же, новые ключи «078 <ситуация> <действие>» (18 ситуаций × 4) и «078 extra …» (пустое и длинное название,
+//   повтор названия, удалённое блюдо, чужое блюдо, блюдо с чужой отметкой — владельцу и администратору, своё, несуществующее).
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   runRefusals, NEW_ACTIONS, NEW_ACTIONS_038, NEW_ACTIONS_041, NEW_ACTIONS_048, NEW_ACTIONS_051,
-  NEW_ACTIONS_061, NEW_ACTIONS_063, NEW_ACTIONS_067,
+  NEW_ACTIONS_061, NEW_ACTIONS_063, NEW_ACTIONS_067, NEW_ACTIONS_078,
 } from './support/refusals-scenario.mjs';
 import { restoreFetch } from './support/world.mjs';
 import { ACTIONS } from '../src/api.js';
@@ -84,10 +87,10 @@ test('отказы API: каждый код и текст — как в этал
   const names = Object.keys(ACTIONS);
   const later = [
     ...NEW_ACTIONS, ...NEW_ACTIONS_038, ...NEW_ACTIONS_041, ...NEW_ACTIONS_048, ...NEW_ACTIONS_051,
-    ...NEW_ACTIONS_061, ...NEW_ACTIONS_063, ...NEW_ACTIONS_067,
+    ...NEW_ACTIONS_061, ...NEW_ACTIONS_063, ...NEW_ACTIONS_067, ...NEW_ACTIONS_078,
   ];
   assert.deepEqual(names.filter((a) => !later.includes(a)), golden.actions, 'таблица действий — прежние 50 действий в прежнем порядке');
-  assert.deepEqual(names.filter((a) => later.includes(a)).sort(), [...later].sort(), 'новые действия (035, 038, 041, 048, 051, 061, 063, 067) — в таблице');
+  assert.deepEqual(names.filter((a) => later.includes(a)).sort(), [...later].sort(), 'новые действия (035, 038, 041, 048, 051, 061, 063, 067, 078) — в таблице');
   const diff = [];
   for (const key of new Set([...Object.keys(golden.cases), ...Object.keys(now.cases)])) {
     const a = JSON.stringify(golden.cases[key]);

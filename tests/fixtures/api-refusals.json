@@ -5783,6 +5783,346 @@
   "067 extra delete-again": {
    "status": 400,
    "error": "Конкурса нет — создай его в «Управлении»."
+  },
+  "078 stranger menu.get": {
+   "status": 403,
+   "error": "Сначала зарегистрируйся по пригласительной ссылке."
+  },
+  "078 stranger menu.add": {
+   "status": 403,
+   "error": "Сначала зарегистрируйся по пригласительной ссылке."
+  },
+  "078 stranger menu.claim": {
+   "status": 403,
+   "error": "Сначала зарегистрируйся по пригласительной ссылке."
+  },
+  "078 stranger menu.delete": {
+   "status": 403,
+   "error": "Сначала зарегистрируйся по пригласительной ссылке."
+  },
+  "078 outsider menu.get": {
+   "status": 403,
+   "error": "Ты не участвуешь в этом событии."
+  },
+  "078 outsider menu.add": {
+   "status": 403,
+   "error": "Ты не участвуешь в этом событии."
+  },
+  "078 outsider menu.claim": {
+   "status": 403,
+   "error": "Ты не участвуешь в этом событии."
+  },
+  "078 outsider menu.delete": {
+   "status": 403,
+   "error": "Ты не участвуешь в этом событии."
+  },
+  "078 member menu.get": {
+   "status": 200,
+   "error": null
+  },
+  "078 member menu.add": {
+   "status": 400,
+   "error": "Название блюда — от 1 до 100 символов."
+  },
+  "078 member menu.claim": {
+   "status": 200,
+   "error": null
+  },
+  "078 member menu.delete": {
+   "status": 200,
+   "error": null
+  },
+  "078 admin menu.get": {
+   "status": 200,
+   "error": null
+  },
+  "078 admin menu.add": {
+   "status": 400,
+   "error": "Название блюда — от 1 до 100 символов."
+  },
+  "078 admin menu.claim": {
+   "status": 200,
+   "error": null
+  },
+  "078 admin menu.delete": {
+   "status": 200,
+   "error": null
+  },
+  "078 owner menu.get": {
+   "status": 200,
+   "error": null
+  },
+  "078 owner menu.add": {
+   "status": 400,
+   "error": "Название блюда — от 1 до 100 символов."
+  },
+  "078 owner menu.claim": {
+   "status": 200,
+   "error": null
+  },
+  "078 owner menu.delete": {
+   "status": 200,
+   "error": null
+  },
+  "078 missing-owner menu.get": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 missing-owner menu.add": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 missing-owner menu.claim": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 missing-owner menu.delete": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 missing-admin menu.get": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 missing-admin menu.add": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 missing-admin menu.claim": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 missing-admin menu.delete": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 missing-member menu.get": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 missing-member menu.add": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 missing-member menu.claim": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 missing-member menu.delete": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 none-owner menu.get": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 none-owner menu.add": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 none-owner menu.claim": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 none-owner menu.delete": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 none-admin menu.get": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 none-admin menu.add": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 none-admin menu.claim": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 none-admin menu.delete": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 none-member menu.get": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 none-member menu.add": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 none-member menu.claim": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 none-member menu.delete": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "078 finished-owner menu.get": {
+   "status": 200,
+   "error": null
+  },
+  "078 finished-owner menu.add": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "078 finished-owner menu.claim": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "078 finished-owner menu.delete": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "078 finished-admin menu.get": {
+   "status": 200,
+   "error": null
+  },
+  "078 finished-admin menu.add": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "078 finished-admin menu.claim": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "078 finished-admin menu.delete": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "078 finished-member menu.get": {
+   "status": 200,
+   "error": null
+  },
+  "078 finished-member menu.add": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "078 finished-member menu.claim": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "078 finished-member menu.delete": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "078 finished-delivery-member menu.get": {
+   "status": 200,
+   "error": null
+  },
+  "078 finished-delivery-member menu.add": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "078 finished-delivery-member menu.claim": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "078 finished-delivery-member menu.delete": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "078 finished-old-owner menu.get": {
+   "status": 200,
+   "error": null
+  },
+  "078 finished-old-owner menu.add": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "078 finished-old-owner menu.claim": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "078 finished-old-owner menu.delete": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "078 finished-old-admin menu.get": {
+   "status": 200,
+   "error": null
+  },
+  "078 finished-old-admin menu.add": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "078 finished-old-admin menu.claim": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "078 finished-old-admin menu.delete": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "078 finished-old-member menu.get": {
+   "status": 200,
+   "error": null
+  },
+  "078 finished-old-member menu.add": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "078 finished-old-member menu.claim": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "078 finished-old-member menu.delete": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "078 extra add-blank": {
+   "status": 400,
+   "error": "Название блюда — от 1 до 100 символов."
+  },
+  "078 extra add-long": {
+   "status": 400,
+   "error": "Название блюда — от 1 до 100 символов."
+  },
+  "078 extra add": {
+   "status": 200,
+   "error": null
+  },
+  "078 extra add-same": {
+   "status": 400,
+   "error": "Такое блюдо уже есть в меню."
+  },
+  "078 extra add-by-owner": {
+   "status": 200,
+   "error": null
+  },
+  "078 extra claim-missing": {
+   "status": 400,
+   "error": "Этого блюда уже нет в меню."
+  },
+  "078 extra unclaim-missing": {
+   "status": 200,
+   "error": null
+  },
+  "078 extra claim": {
+   "status": 200,
+   "error": null
+  },
+  "078 extra delete-foreign": {
+   "status": 403,
+   "error": "Удалить блюдо может только тот, кто его добавил, или администратор события."
+  },
+  "078 extra delete-taken": {
+   "status": 400,
+   "error": "Это блюдо уже отметили другие — удалить его нельзя, пока они не снимут отметку."
+  },
+  "078 extra delete-taken-admin": {
+   "status": 400,
+   "error": "Это блюдо уже отметили другие — удалить его нельзя, пока они не снимут отметку."
+  },
+  "078 extra delete-own": {
+   "status": 200,
+   "error": null
+  },
+  "078 extra delete-missing": {
+   "status": 200,
+   "error": null
   }
  }
 }
