@@ -58,9 +58,9 @@ before(async () => {
   await grant(w, chief, await fresh(chief), other);
 });
 
-test('права: список действий admin.* — ровно 49, включая действия с «_»; всего действий — 76 (067: конкурс, 078: меню)', () => {
+test('права: список действий admin.* — ровно 49, включая действия с «_»; всего действий — 77 (067: конкурс, 078, 080: меню)', () => {
   assert.equal(ACTIONS.length, 49, ACTIONS.join(', '));
-  assert.equal(Object.keys(TABLE).length, 76);
+  assert.equal(Object.keys(TABLE).length, 77);
   assert.ok(ACTIONS.includes('admin.avoid_previous') && ACTIONS.includes('admin.event.invite_from'));
   for (const a of OWNER_ONLY) assert.ok(ACTIONS.includes(a), 'действие владельца есть в коде: ' + a);
 });

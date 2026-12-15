@@ -2432,9 +2432,9 @@ addEventListener('message', (e) => {
   }
 
   // 078: «Управление» — вкладка во всю ширину над строкой вкладок, «Меню» — после «Инфо»; меню праздника: добавление с
-  // отметкой и без (кнопкой и Enter), повтор названия, отметки нескольких блюд без сброса прокрутки и набранного, «✕» —
-  // только можно удалить: чужая отметка — сообщение без окна, иначе окно подтверждения; завершённое — только просмотр;
-  // 320 px × 11 языков — без прокрутки вбок; светлая и тёмная тема
+  // отметкой и без (кнопкой и Enter), повтор названия, отметки нескольких блюд без сброса прокрутки и набранного; 080: «Все
+  // блюда» / «Только мои», «⋯» у каждого блюда — «Изменить» и «Удалить»: чужая отметка — сообщение без окна, иначе окно
+  // подтверждения; завершённое — только просмотр; 320 px × 11 языков — без прокрутки вбок; светлая и тёмная тема
   async function checkMenu() {
     const problems = [];
     const [petya, anya] = [people[1], people[2]];
@@ -2448,6 +2448,14 @@ addEventListener('message', (e) => {
       await page.locator('#main .ds-section-title', { hasText: /^Блюда · \d+$/ }).waitFor({ timeout: 5000 });
     };
     const toastText = (page, text) => page.locator('#toast.ds-toast--visible', { hasText: text }).waitFor({ timeout: 5000 });
+    // 080: «⋯» строки → пункт меню блюда; выбранный вариант переключателя и названия в списке
+    const dishAction = async (page, name, label) => {
+      await row(page, name).locator('.ds-icon-btn').click();
+      await page.locator('.ds-sheet .ds-btn', { hasText: label }).click();
+    };
+    const filter = (page, label) => page.locator('#main .ds-segmented__item', { hasText: label }).click();
+    const picked = (page) => page.locator('#main .ds-segmented__item--on').allTextContents();
+    const names = (page) => page.locator('#main .ds-list-item .ds-grow > div:first-child').allTextContents();
 
     await onPage(problems, 'меню: организатор', admin, M, async (page) => {
       const dialogs = [];
@@ -2505,16 +2513,20 @@ addEventListener('message', (e) => {
       await input.press('Enter');
       await toastText(page, 'Такое блюдо уже есть в меню.');
       if ((await rows(page).count()) !== 2) problems.push(`повтор названия добавил строку: ${await rows(page).count()}`);
-      // Флажок — касанием названия; «✕» — у добавившего; кнопка «✕» флажок не трогает
-      if ((await row(page, 'Торт').locator('.ds-icon-btn').count()) !== 1) problems.push('у организатора нет «✕»');
-      // Отступы: флажок и текст — внутри строки, «✕» — у правого края карточки, без прокрутки вбок
+      // Отступы: флажок и текст — внутри строки, «⋯» — у правого края карточки, без прокрутки вбок; переключатель (080) —
+      // во всю ширину карточки, между подсказкой и списком
       const geo = await row(page, 'Оливье').evaluate((el) => {
         const r = el.getBoundingClientRect(), x = el.querySelector('.ds-icon-btn').getBoundingClientRect();
         const box = el.querySelector('input').getBoundingClientRect(), card = el.parentElement.getBoundingClientRect();
         return { left: box.left - r.left, right: card.right - x.right, wide: document.documentElement.scrollWidth <= innerWidth };
       });
       if (geo.left < 15 || geo.left > 17 || geo.right < 15 || geo.right > 17 || !geo.wide) problems.push(`отступы строки блюда: ${JSON.stringify(geo)}`);
-      // 079: строка с «✕» — касание в левом нижнем углу (поле строки) переключает флажок, «✕» — свой
+      const seg = await page.locator('#main .ds-segmented').evaluate((el) => {
+        const r = el.getBoundingClientRect(), up = el.previousElementSibling.getBoundingClientRect(), card = el.nextElementSibling.getBoundingClientRect();
+        return { above: r.top - up.bottom, below: card.top - r.bottom, same: r.left === card.left && r.right === card.right, hint: el.previousElementSibling.textContent };
+      });
+      if (seg.above !== 8 || seg.below !== 8 || !seg.same || seg.hint !== 'Отметь блюда, которые приготовишь.') problems.push(`место переключателя: ${JSON.stringify(seg)}`);
+      // 079: строка с «⋯» — касание в левом нижнем углу (поле строки) переключает флажок, «⋯» — свой
       const cake = await row(page, 'Торт').boundingBox();
       await page.mouse.click(cake.x + 4, cake.y + cake.height - 4);
       await page.waitForFunction(() => [...document.querySelectorAll('#main .ds-list-item')]
@@ -2526,14 +2538,15 @@ addEventListener('message', (e) => {
       if (dialogs.length) problems.push(`лишние окна: ${dialogs.join(' | ')}`);
     });
 
-    // Участник: «✕» у чужих блюд нет; отмечает несколько; длинный список — отметка не сбрасывает прокрутку и набранное
+    // Участник: «⋯» у каждого блюда (080); отмечает несколько; длинный список — отметка не сбрасывает прокрутку и набранное
     w.sql(`INSERT INTO dishes (event_id, name, name_key, created_by, created_at) VALUES ${Array.from({ length: 18 },
       (_, i) => `(${Number(M)}, 'Закуска ${i + 1}', 'ЗАКУСКА ${i + 1}', ${anya.id}, ${i + 10})`).join(', ')}`);
     await onPage(problems, 'меню: участник', petya, M, async (page) => {
       await toMenu(page);
-      if (await page.locator('#main .ds-list-item .ds-icon-btn').count()) problems.push('у участника есть «✕» чужих блюд');
-      // 079: касание в поле строки — у «Оливье» в правом нижнем углу (строка без «✕»), у «Торта» в левом верхнем
-      for (const [name, corner] of [['Оливье', (b) => [b.x + b.width - 4, b.y + b.height - 4]], ['Торт', (b) => [b.x + 4, b.y + 4]]]) {
+      const dots = await page.locator('#main .ds-list-item .ds-icon-btn').allTextContents();
+      if (dots.length !== 20 || dots.some((x) => x !== '⋯')) problems.push(`«⋯» у участника: ${dots.join('')}`);
+      // 079: касание в поле строки — у «Оливье» в левом нижнем углу, у «Торта» в левом верхнем
+      for (const [name, corner] of [['Оливье', (b) => [b.x + 4, b.y + b.height - 4]], ['Торт', (b) => [b.x + 4, b.y + 4]]]) {
         await page.mouse.click(...corner(await row(page, name).boundingBox()));
         await page.waitForFunction((n) => [...document.querySelectorAll('#main .ds-list-item')].some((r) => r.textContent.startsWith(n)
           && r.querySelector('input').checked && !r.querySelector('input').disabled), name, { timeout: 5000 });
@@ -2560,6 +2573,67 @@ addEventListener('message', (e) => {
       await target.locator('input').uncheck();
       await page.waitForFunction(() => [...document.querySelectorAll('#main .ds-list-item')]
         .some((r) => r.textContent.startsWith('Закуска 12') && r.textContent.includes('никто не готовит')), null, { timeout: 5000 });
+
+      // 080: «Только мои» — свои отметки (оба блюда добавил Дмитрий), прокрутка и набранное на месте, без запроса
+      if ((await picked(page)).join() !== 'Все блюда') problems.push(`при открытии выбрано: ${await picked(page)}`);
+      let requests = 0;
+      page.on('request', (r) => { if (r.url().includes('/api/')) requests++; });
+      await filter(page, 'Только мои');
+      if ((await picked(page)).join() !== 'Только мои' || (await names(page)).join() !== 'Оливье,Торт' || requests) {
+        problems.push(`«Только мои»: ${await picked(page)} — ${await names(page)}, запросов ${requests}`);
+      }
+      if ((await page.locator('#main .ds-section-title').textContent()) !== 'Блюда · 20') problems.push('«Блюда · N» изменилось от переключателя');
+      if ((await page.locator('#main input.ds-input[type="text"]').inputValue()) !== 'Салат') problems.push('набранное название пропало после переключения');
+      // Снятая отметка убирает блюдо из «Только мои»; без своих блюд — строка «Ты пока ничего не готовишь.»
+      for (const name of ['Торт', 'Оливье']) {
+        await row(page, name).locator('input').uncheck({ noWaitAfter: true }).catch(() => {}); // строка сразу уходит
+        await row(page, name).waitFor({ state: 'detached', timeout: 5000 });
+      }
+      if ((await rows(page).allTextContents()).join('|') !== 'Ты пока ничего не готовишь.') problems.push(`пустое «Только мои»: ${await rows(page).allTextContents()}`);
+      await page.screenshot({ path: snapPath('80-menu-mine-empty') });
+      await filter(page, 'Все блюда');
+      for (const name of ['Торт', 'Оливье']) {
+        await row(page, name).locator('input').check();
+        await page.waitForFunction((n) => [...document.querySelectorAll('#main .ds-list-item')].some((r) => r.textContent.startsWith(n)
+          && r.querySelector('input').checked && !r.querySelector('input').disabled), name, { timeout: 5000 });
+      }
+      await filter(page, 'Только мои');
+      await page.screenshot({ path: snapPath('80-menu-mine') });
+
+      // «⋯» чужого блюда: меню блюда, флажок не меняется; «Изменить» — Enter сохраняет, повтор названия — отказ, шторка ждёт
+      await row(page, 'Торт').locator('.ds-icon-btn').click();
+      const sheet = page.locator('.ds-sheet');
+      const items = await sheet.locator('.ds-btn').allTextContents();
+      if ((await sheet.locator('.ds-sheet__title').textContent()) !== 'Торт' || items.join() !== 'Изменить,Удалить') problems.push(`меню блюда: ${items}`);
+      await page.waitForTimeout(350);
+      await page.screenshot({ path: snapPath('80-dish-menu') });
+      await sheet.locator('.ds-btn', { hasText: 'Изменить' }).click();
+      const name = sheet.locator('input.ds-input');
+      if ((await name.inputValue()) !== 'Торт') problems.push(`поле названия: ${await name.inputValue()}`);
+      await name.fill('ОЛИВЬЕ');
+      await name.press('Enter');
+      await toastText(page, 'Такое блюдо уже есть в меню.');
+      if ((await name.inputValue()) !== 'ОЛИВЬЕ') problems.push('после отказа шторка названия закрылась или очистилась');
+      await page.waitForTimeout(350);
+      await page.screenshot({ path: snapPath('80-dish-rename') });
+      await name.fill('Торт «Наполеон»');
+      await sheet.locator('.ds-btn', { hasText: 'Сохранить' }).click();
+      await toastText(page, 'Блюдо изменено.');
+      await sheet.waitFor({ state: 'detached', timeout: 5000 });
+      if ((await names(page)).join() !== 'Оливье,Торт «Наполеон»' || (await picked(page)).join() !== 'Только мои') problems.push(`после переименования: ${await names(page)}`);
+      if (!(await row(page, 'Торт «Наполеон»').locator('input').isChecked())) problems.push('переименование сняло отметку');
+      // «Сохранить» без изменений — без запроса
+      requests = 0;
+      await dishAction(page, 'Торт «Наполеон»', 'Изменить');
+      await sheet.locator('.ds-btn', { hasText: 'Сохранить' }).click();
+      await sheet.waitFor({ state: 'detached', timeout: 5000 });
+      if (requests) problems.push(`«Сохранить» без изменений — запросов ${requests}`);
+      // Чужое блюдо без отметок участник удаляет
+      page.on('dialog', (d) => d.accept());
+      await filter(page, 'Все блюда');
+      await dishAction(page, 'Закуска 18', 'Удалить');
+      await toastText(page, 'Блюдо удалено.');
+      if (await row(page, 'Закуска 18').count()) problems.push('участник не удалил чужое блюдо без отметок');
     });
     if (w.query(`SELECT COUNT(*) AS n FROM dish_claims WHERE event_id = ${Number(M)} AND user_id = ${petya.id}`)[0].n !== 2) problems.push('у Пети не две отметки');
 
@@ -2568,15 +2642,16 @@ addEventListener('message', (e) => {
       const dialogs = [];
       page.on('dialog', (d) => { dialogs.push(d.message()); d.accept(); });
       await toMenu(page);
-      await row(page, 'Оливье').locator('.ds-icon-btn').click();
+      await dishAction(page, 'Оливье', 'Удалить');
       await toastText(page, 'Это блюдо уже отметили другие');
+      if (await page.locator('.ds-sheet').count()) problems.push('меню блюда осталось открытым после «Удалить»');
       if (dialogs.length) problems.push(`окно при чужой отметке: ${dialogs.join(' | ')}`);
-      if (!(await row(page, 'Оливье').locator('input').isChecked())) problems.push('касание «✕» сняло свою отметку');
+      if (!(await row(page, 'Оливье').locator('input').isChecked())) problems.push('«⋯» и «Удалить» сняли свою отметку');
       const olivier = w.query(`SELECT id FROM dishes WHERE event_id = ${Number(M)} AND name = 'Оливье'`)[0].id;
       await w.api(petya, 'menu.claim', { event: M, dish: olivier, on: false });
       await page.locator('.ds-tab', { hasText: 'Инфо' }).click();
       await toMenu(page);
-      await row(page, 'Оливье').locator('.ds-icon-btn').click();
+      await dishAction(page, 'Оливье', 'Удалить');
       await toastText(page, 'Блюдо удалено.');
       if (dialogs.join() !== 'Удалить «Оливье» из меню?') problems.push(`окно подтверждения: ${dialogs.join(' | ')}`);
       if (await row(page, 'Оливье').count()) problems.push('«Оливье» не удалено');
@@ -2593,6 +2668,8 @@ addEventListener('message', (e) => {
         del: document.querySelectorAll('#main .ds-icon-btn').length,
       }));
       if (r.form || r.del || !r.boxes.length || r.boxes.some((d) => !d)) problems.push(`завершённое: ${JSON.stringify(r)}`);
+      await filter(page, 'Только мои');
+      if ((await rows(page).allTextContents()).join('|') !== 'Ты пока ничего не готовишь.') problems.push('завершённое: «Только мои» не переключает');
     });
 
     // 320 px на каждом языке: «Управление» и четыре вкладки без прокрутки вбок, подписи — в строке
@@ -2611,12 +2688,22 @@ addEventListener('message', (e) => {
         });
         if (r.page > r.view || !r.row || r.right > r.view || r.lines !== 1) problems.push(`вкладки 320 px (${lang}): ${JSON.stringify(r)}`);
         if (lang === 'de') await page.screenshot({ path: snapPath('78-tabs-320-de'), clip: { x: 0, y: 0, width: 320, height: 200 } });
+        // 080: подписи переключателя — целиком, в одну строку
+        await page.locator('#tabs .ds-tabs__row .ds-tab').last().click();
+        await page.waitForSelector('#main .ds-segmented__item');
+        const seg = await page.evaluate(() => ({
+          page: document.documentElement.scrollWidth, view: innerWidth,
+          cut: [...document.querySelectorAll('#main .ds-segmented__item')].filter((b) => b.scrollWidth > b.clientWidth).map((b) => b.textContent),
+          over: document.querySelector('#main .ds-segmented').scrollWidth > document.querySelector('#main .ds-segmented').clientWidth,
+        }));
+        if (seg.page > seg.view || seg.cut.length || seg.over) problems.push(`переключатель 320 px (${lang}): ${JSON.stringify(seg)}`);
+        if (lang === 'fr') await page.screenshot({ path: snapPath('80-menu-320-fr') });
       }, { viewport: { width: 320, height: 640 } });
     }
     await w.api(admin, 'lang.set', { lang: '' });
 
     if (problems.length) colorProblems.push(...problems.map((x) => 'меню (078): ' + x));
-    else console.log('✔ меню (078): «Управление» над вкладками (и на 320 px × 11 языков), добавление, отметки без прыжка прокрутки, удаление с подтверждением, завершённое — только просмотр');
+    else console.log('✔ меню (078): «Управление» над вкладками (и на 320 px × 11 языков), добавление, отметки без прыжка прокрутки, «Только мои», «⋯» — изменить и удалить с подтверждением, завершённое — только просмотр');
   }
 
   async function checkDonate() {

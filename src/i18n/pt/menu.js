@@ -4,5 +4,4 @@ export default {
   'menu.exists': "Este prato já está no menu.",
   'menu.full': "O menu já tem o máximo de pratos: {max}.",
   'menu.gone': "Este prato não está mais no menu.",
-  'menu.notYours': "Só quem adicionou o prato, o dono ou um administrador pode excluí-lo.",
 };

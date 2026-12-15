@@ -44,7 +44,7 @@ async function legacyWorld() {
 
 test('сервер: пяти действий нет в таблице, трёх параметров — в списке параметров (они в EVENT_RETIRED)', () => {
   assert.deepEqual(GONE_ACTIONS.filter((a) => a in ACTIONS), []);
-  assert.equal(Object.keys(ACTIONS).length, 76); // 067: +8 действий конкурса, 078: +4 меню
+  assert.equal(Object.keys(ACTIONS).length, 77); // 067: +8 действий конкурса, 078: +4 меню, 080: +1 меню
   assert.deepEqual(GONE_PARAMS.filter((c) => c in EVENT_PARAMS), []);
   assert.deepEqual(GONE_PARAMS.filter((c) => !EVENT_RETIRED.includes(c)), []);
 });

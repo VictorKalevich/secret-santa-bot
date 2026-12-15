@@ -6105,8 +6105,8 @@
    "error": null
   },
   "078 extra delete-foreign": {
-   "status": 403,
-   "error": "Удалить блюдо может только тот, кто его добавил, или администратор события."
+   "status": 400,
+   "error": "Это блюдо уже отметили другие — удалить его нельзя, пока они не снимут отметку."
   },
   "078 extra delete-taken": {
    "status": 400,
@@ -6121,6 +6121,102 @@
    "error": null
   },
   "078 extra delete-missing": {
+   "status": 200,
+   "error": null
+  },
+  "080 stranger menu.rename": {
+   "status": 403,
+   "error": "Сначала зарегистрируйся по пригласительной ссылке."
+  },
+  "080 outsider menu.rename": {
+   "status": 403,
+   "error": "Ты не участвуешь в этом событии."
+  },
+  "080 member menu.rename": {
+   "status": 400,
+   "error": "Название блюда — от 1 до 100 символов."
+  },
+  "080 admin menu.rename": {
+   "status": 400,
+   "error": "Название блюда — от 1 до 100 символов."
+  },
+  "080 owner menu.rename": {
+   "status": 400,
+   "error": "Название блюда — от 1 до 100 символов."
+  },
+  "080 missing-owner menu.rename": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "080 missing-admin menu.rename": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "080 missing-member menu.rename": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "080 none-owner menu.rename": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "080 none-admin menu.rename": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "080 none-member menu.rename": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "080 finished-owner menu.rename": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "080 finished-admin menu.rename": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "080 finished-member menu.rename": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "080 finished-delivery-member menu.rename": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "080 finished-old-owner menu.rename": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "080 finished-old-admin menu.rename": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "080 finished-old-member menu.rename": {
+   "status": 400,
+   "error": "Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление)."
+  },
+  "080 extra rename-blank": {
+   "status": 400,
+   "error": "Название блюда — от 1 до 100 символов."
+  },
+  "080 extra rename-long": {
+   "status": 400,
+   "error": "Название блюда — от 1 до 100 символов."
+  },
+  "080 extra rename-missing": {
+   "status": 400,
+   "error": "Этого блюда уже нет в меню."
+  },
+  "080 extra rename-same": {
+   "status": 400,
+   "error": "Такое блюдо уже есть в меню."
+  },
+  "080 extra rename-foreign": {
+   "status": 200,
+   "error": null
+  },
+  "080 extra delete-foreign-free": {
    "status": 200,
    "error": null
   }

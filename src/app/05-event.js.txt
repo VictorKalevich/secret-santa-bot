@@ -472,9 +472,9 @@
 
   // ---------- вкладка «Меню» (078) ----------
   // Блюда праздника: добавляет любой человек события (участник и организатор), «приготовлю» — своя отметка, одно блюдо
-  // готовят сколько угодно человек, снять отметку может только сам отметивший. «✕» — добавившему и организатору; блюдо с
-  // чужими отметками не удалить (specs/078-party-menu/contracts/menu-api.md). Ответ каждого действия — меню целиком:
-  // перерисовывается только список — прокрутка и набранное в поле нового блюда остаются
+  // готовят сколько угодно человек, снять отметку может только сам отметивший. «⋯» — изменить название и удалить: любому,
+  // любое блюдо (080), но блюдо с чужими отметками не удалить (contracts 078 — menu-api.md, 080 — dish-menu.md). Ответ
+  // каждого действия — меню целиком: перерисовывается только список — прокрутка и набранное в поле нового блюда остаются
   const renderMenu = screen(async () => {
     const nav = state.nav, evId = state.evId;
     showLoader();
@@ -483,12 +483,22 @@
     if (nav !== state.nav) return;
     const open = !finished();
     const title = ui.section('');
+    const seg = h('div', { class: 'ds-segmented ds-segmented--page' });
     const list = h('div', { class: 'ds-card ds-card--flush' });
-    const paint = (menu) => {
+    // «Только мои» (080) — блюда со своей отметкой; переключение — по меню экрана, без запроса
+    let shown = d.menu, onlyMine = false;
+    const paint = (menu = shown) => {
       if (state.nav !== nav || state.evId !== evId) return;
+      shown = menu;
       title.textContent = t('app.event.menu.title', { count: menu.dishes.length });
-      list.replaceChildren(...(menu.dishes.length ? menu.dishes.map(dishRow)
-        : [h('div', { class: 'ds-list-item ds-text-muted' }, t('app.event.menu.empty'))]));
+      seg.replaceChildren(...[[false, t('app.event.menu.all')], [true, t('app.event.menu.mine')]].map(([on, label]) => h('button', {
+        class: 'ds-segmented__item' + (on === onlyMine ? ' ds-segmented__item--on' : ''),
+        'aria-pressed': String(on === onlyMine),
+        onclick: () => { onlyMine = on; paint(); },
+      }, label)));
+      const dishes = onlyMine ? menu.dishes.filter((x) => x.mine) : menu.dishes;
+      list.replaceChildren(...(dishes.length ? dishes.map(dishRow)
+        : [h('div', { class: 'ds-list-item ds-text-muted' }, t(menu.dishes.length ? 'app.event.menu.emptyMine' : 'app.event.menu.empty'))]));
     };
     // Список — по ответу последнего запроса экрана: ответ более раннего, пришедший позже, не возвращает прежние флажки.
     // Отказ (блюдо удалили, событие завершили) — свежий список без загрузчика
@@ -509,6 +519,35 @@
       const names = (dish.mine ? [t('app.event.menu.you'), ...others] : others).join(', ');
       return ui.hint(t(dish.mine || others.length > 1 ? 'app.event.menu.cooksMany' : 'app.event.menu.cooksOne', { names }));
     }
+    const onEnter = (input, btn, submit) => input.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
+      if (!btn.disabled) submit();
+    });
+    // «⋯» (080): «Изменить» и «Удалить»
+    function dishMenu(btn, dish) {
+      const edit = ui.btn(t('app.event.menu.edit'), 'secondary', 'ds-btn--block');
+      const del = ui.btn(t('app.event.menu.delete'), 'danger', 'ds-btn--block');
+      edit.addEventListener('click', () => renameSheet(dish));
+      del.addEventListener('click', () => { closeSheet(); removeDish(btn, dish); });
+      openSheet(dish.name, [edit, del]);
+    }
+    function renameSheet(dish) {
+      const input = h('input', { class: 'ds-input', type: 'text', maxlength: shown.max.name, value: dish.name, enterkeyhint: 'done', autocomplete: 'off' });
+      const save = ui.btn(t('app.core.save'), '', 'ds-btn--block');
+      const submit = () => busy(save, async () => {
+        const name = input.value.trim();
+        if (!name) { input.focus(); return; }
+        if (name !== dish.name) {
+          await act('menu.rename', { dish: dish.id, name });
+          toast(t('app.event.menu.renamed'));
+        }
+        closeSheet();
+      });
+      save.addEventListener('click', submit);
+      onEnter(input, save, submit);
+      openSheet(t('app.event.menu.nameTitle'), [clearable(input, t('app.event.menu.nameTitle')), save]);
+    }
     async function removeDish(btn, dish) {
       if (dish.cooks.some((c) => c.id !== state.me.id)) {
         haptic('error');
@@ -526,9 +565,7 @@
       if (open) bindToggle(box, (on) => act('menu.claim', { dish: dish.id, on }));
       const row = h('div', { class: 'ds-list-item' }, h('label', { class: 'ds-list-item__check' }, box,
         h('div', { class: 'ds-grow' }, h('div', {}, dish.name), cooksLine(dish))));
-      if (open && dish.can_delete) {
-        row.append(h('button', { class: 'ds-icon-btn', title: t('app.event.menu.delete'), onclick: (e) => removeDish(e.currentTarget, dish) }, '✕'));
-      }
+      if (open) row.append(h('button', { class: 'ds-icon-btn', title: t('app.event.menu.actions'), onclick: (e) => dishMenu(e.currentTarget, dish) }, '⋯'));
       return row;
     }
     // Новое блюдо: поле, «Я приготовлю», «Добавить» (и Enter в поле)
@@ -544,15 +581,11 @@
         toast(t('app.event.menu.added'));
       });
       add.addEventListener('click', submit);
-      input.addEventListener('keydown', (e) => {
-        if (e.key !== 'Enter' || e.isComposing) return;
-        e.preventDefault();
-        if (!add.disabled) submit();
-      });
+      onEnter(input, add, submit);
       return ui.card(field(t('app.event.menu.newLabel'), input), h('label', { class: 'ds-check ds-check--target' }, mine, t('app.event.menu.cookCheck')), add);
     }
 
-    paint(d.menu);
+    paint();
     main.replaceChildren(...[finishedNotice(), open ? addCard() : null, title,
-      open ? ui.hint(t('app.event.menu.hint'), 'ds-hint--inset') : null, list].filter(Boolean));
+      open ? ui.hint(t('app.event.menu.hint'), 'ds-hint--inset') : null, seg, list].filter(Boolean));
   });

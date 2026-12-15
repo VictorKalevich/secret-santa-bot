@@ -34,10 +34,10 @@ function rowProblems(name, row) {
   return p;
 }
 
-test('таблица действий: 76 строк (22 действия участника, 49 admin.*, 5 bot.*), каждая — по правилам (064, 067, 078)', () => {
+test('таблица действий: 77 строк (23 действия участника, 49 admin.*, 5 bot.*), каждая — по правилам (064, 067, 078, 080)', () => {
   const names = Object.keys(ACTIONS);
-  assert.equal(names.length, 76);
-  assert.deepEqual(names.filter((a) => a.startsWith('menu.')), ['menu.get', 'menu.add', 'menu.claim', 'menu.delete']);
+  assert.equal(names.length, 77);
+  assert.deepEqual(names.filter((a) => a.startsWith('menu.')), ['menu.get', 'menu.add', 'menu.claim', 'menu.rename', 'menu.delete']);
   assert.equal(names.filter((a) => a.startsWith('admin.')).length, 49);
   assert.deepEqual(names.filter((a) => a.startsWith('bot.')).sort(), ['bot.audit', 'bot.creator.set', 'bot.events', 'bot.owner.transfer', 'bot.people']);
   assert.deepEqual(names.flatMap((n) => rowProblems(n, ACTIONS[n])), []);

@@ -249,7 +249,7 @@ select.ds-input {
 .ds-list-item--link:active { background: var(--ds-color-fill); }
 .ds-list-item__chevron { flex: none; color: var(--ds-color-text-muted); font-size: var(--ds-text-xl); line-height: 1; }
 /* Флажок строки (078): подпись с флажком занимает строку до кнопок справа (они вне подписи — нажатие на них флажок не
- * меняет); флажок — у поля строки, как «✕» справа (без системного внешнего отступа), до текста — отступ строки; длинный
+ * меняет); флажок — у поля строки, как «⋯» справа (без системного внешнего отступа), до текста — отступ строки; длинный
  * текст переносится. 079: подпись нажимается и в полях строки — сверху, снизу, слева, без кнопок справа — и справа:
  * отрицательные поля и такие же внутренние отступы, содержимое на прежнем месте */
 .ds-list-item__check {
@@ -317,6 +317,8 @@ select.ds-input {
 
 /* ========== Сегменты ========== */
 .ds-segmented { display: flex; gap: var(--ds-space-1); padding: var(--ds-space-1); border-radius: var(--ds-radius-md); background: var(--ds-color-fill); }
+/* 080: на странице, над списком — отступ до карточки */
+.ds-segmented--page { margin-bottom: var(--ds-space-2); }
 .ds-segmented__item {
   flex: 1; border: 0; cursor: pointer; background: transparent; white-space: nowrap;
   border-radius: var(--ds-radius-sm); padding: var(--ds-space-2) var(--ds-space-1); font-size: var(--ds-text-md);

@@ -1,8 +1,9 @@
 // Меню праздника (078, specs/078-party-menu/): блюда события и кто что приготовит. Блюдо добавляет любой человек события
 // (участник или организатор — роль VIEWER в api.js) и может сразу взять его на себя; «приготовлю» — своя отметка: одно
-// блюдо берут сколько угодно человек, снять отметку может только отметивший. Удалить блюдо — добавивший или организатор,
-// пока его не отметил никто, кроме удаляющего: иначе удаление сняло бы чужую отметку. Права и «событие идёт» проверены в
-// api.js, в момент записи — ещё раз (условие пакета). Журнала и сообщений нет. Контракт — contracts/menu-api.md.
+// блюдо берут сколько угодно человек, снять отметку может только отметивший. Переименовать и удалить блюдо — любой человек
+// события (080); удалить — пока его не отметил никто, кроме удаляющего: иначе удаление сняло бы чужую отметку. Роль и
+// «событие идёт» проверены в api.js, «идёт» в момент записи — ещё раз. Журнала и сообщений нет. Контракты —
+// contracts/menu-api.md, specs/080-dish-menu-filter/contracts/dish-menu.md.
 
 import { atomic } from './claim.js';
 import { oneLine, displayName } from './format.js';
@@ -15,7 +16,7 @@ const ACTIVE = "EXISTS (SELECT 1 FROM events WHERE id = ? AND status = 'active')
 // Отметки блюда кроме человека — удаление их не трогает
 const OTHERS = 'EXISTS (SELECT 1 FROM dish_claims WHERE dish_id = ? AND user_id != ?)';
 
-export const dishesQuery = (db, eventId) => db.prepare('SELECT id, name, created_by FROM dishes WHERE event_id = ? ORDER BY id').bind(eventId);
+export const dishesQuery = (db, eventId) => db.prepare('SELECT id, name FROM dishes WHERE event_id = ? ORDER BY id').bind(eventId);
 export const claimsQuery = (db, eventId) => db.prepare(
   `SELECT c.dish_id, c.user_id, u.name, u.username FROM dish_claims c JOIN users u ON u.tg_id = c.user_id
     WHERE c.event_id = ? ORDER BY c.created_at, c.user_id`
@@ -36,7 +37,6 @@ function view(ctx, { dishes, claims }) {
       name: d.name,
       cooks: cooks.get(d.id),
       mine: cooks.get(d.id).some((c) => c.id === me),
-      can_delete: d.created_by === me || !!ctx.me.is_admin,
     })),
   };
 }
@@ -90,20 +90,33 @@ export async function claimDish(ctx, ev, body) {
   return { ok: true, menu: view(ctx, s) };
 }
 
-// Удаление: добавивший или организатор; чужих отметок нет — в момент записи. Своя отметка — под тем же условием перед
+// Новое название (080): любой человек события, любое блюдо; отметки и место в списке прежние. Условия — в самой записи
+export async function renameDish(ctx, ev, body) {
+  const id = Number(body.dish) || 0;
+  const name = oneLine(body.name);
+  if (!name || name.length > MENU_MAX.name) return no(tx('menu.nameRule', { max: MENU_MAX.name }));
+  const key = foldWord(name);
+  const r = await ctx.db.prepare(`UPDATE dishes SET name = ?, name_key = ? WHERE id = ? AND event_id = ? AND ${ACTIVE}
+      AND NOT EXISTS (SELECT 1 FROM dishes WHERE event_id = ? AND name_key = ? AND id != ?)`)
+    .bind(name, key, id, ev.id, ev.id, ev.id, key, id).run();
+  const s = await readMenu(ctx, ev);
+  if (r.meta.changes) return { ok: true, menu: view(ctx, s) };
+  if (!s.dishes.some((d) => d.id === id)) return no(tx('menu.gone'));
+  if (s.dishes.some((d) => d.id !== id && foldWord(d.name) === key)) return no(tx('menu.exists'));
+  return no(tx('api.closed'));
+}
+
+// Удаление: любой человек события (080); чужих отметок нет — в момент записи. Своя отметка — под тем же условием перед
 // блюдом (по прежнему состоянию). Блюда уже нет — успех
 export async function deleteDish(ctx, ev, body) {
   const { db, me } = ctx;
   const id = Number(body.dish) || 0;
   const s = await readMenu(ctx, ev);
-  const dish = s.dishes.find((d) => d.id === id);
-  if (!dish) return { ok: true, menu: view(ctx, s) };
-  const admin = ctx.me.is_admin ? 1 : 0;
-  if (dish.created_by !== me.tg_id && !admin) return no(tx('menu.notYours'), 403);
+  if (!s.dishes.some((d) => d.id === id)) return { ok: true, menu: view(ctx, s) };
   const taken = (rows) => rows.some((c) => c.dish_id === id && c.user_id !== me.tg_id);
   if (taken(s.claims)) return no(tx('app.event.menu.taken'));
-  const a = atomic(db, `EXISTS (SELECT 1 FROM dishes WHERE id = ? AND event_id = ? AND (created_by = ? OR ? = 1))
-      AND NOT ${OTHERS} AND ${ACTIVE}`, id, ev.id, me.tg_id, admin, id, me.tg_id, ev.id);
+  const a = atomic(db, `EXISTS (SELECT 1 FROM dishes WHERE id = ? AND event_id = ?) AND NOT ${OTHERS} AND ${ACTIVE}`,
+    id, ev.id, id, me.tg_id, ev.id);
   a.where('DELETE FROM dish_claims WHERE dish_id = ?', id);
   a.claim(a.where('DELETE FROM dishes WHERE id = ?', id));
   if ((await a.run()).won) return menuOk(ctx, ev);

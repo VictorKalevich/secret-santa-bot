@@ -67,12 +67,16 @@
 //   078 (specs/078-party-menu/contracts/menu-api.md): действия меню menu.get, menu.add, menu.claim, menu.delete — прежние
 //   ответы те же, новые ключи «078 <ситуация> <действие>» (18 ситуаций × 4) и «078 extra …» (пустое и длинное название,
 //   повтор названия, удалённое блюдо, чужое блюдо, блюдо с чужой отметкой — владельцу и администратору, своё, несуществующее).
+//   080 (specs/080-dish-menu-filter/contracts/dish-menu.md): удаляет любой человек события — 1 ответ («078 extra
+//   delete-foreign» — чужое блюдо с чужой отметкой): 403 «Удалить блюдо может только тот, кто его добавил…» → 400 «Это блюдо
+//   уже отметили другие…»; menu.rename — новые ключи «080 <ситуация> menu.rename» (18 ситуаций) и «080 extra …» (пустое,
+//   длинное, повтор названия, удалённое блюдо, чужое блюдо, удаление чужого без отметок).
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   runRefusals, NEW_ACTIONS, NEW_ACTIONS_038, NEW_ACTIONS_041, NEW_ACTIONS_048, NEW_ACTIONS_051,
-  NEW_ACTIONS_061, NEW_ACTIONS_063, NEW_ACTIONS_067, NEW_ACTIONS_078,
+  NEW_ACTIONS_061, NEW_ACTIONS_063, NEW_ACTIONS_067, NEW_ACTIONS_078, NEW_ACTIONS_080,
 } from './support/refusals-scenario.mjs';
 import { restoreFetch } from './support/world.mjs';
 import { ACTIONS } from '../src/api.js';
@@ -87,10 +91,10 @@ test('отказы API: каждый код и текст — как в этал
   const names = Object.keys(ACTIONS);
   const later = [
     ...NEW_ACTIONS, ...NEW_ACTIONS_038, ...NEW_ACTIONS_041, ...NEW_ACTIONS_048, ...NEW_ACTIONS_051,
-    ...NEW_ACTIONS_061, ...NEW_ACTIONS_063, ...NEW_ACTIONS_067, ...NEW_ACTIONS_078,
+    ...NEW_ACTIONS_061, ...NEW_ACTIONS_063, ...NEW_ACTIONS_067, ...NEW_ACTIONS_078, ...NEW_ACTIONS_080,
   ];
   assert.deepEqual(names.filter((a) => !later.includes(a)), golden.actions, 'таблица действий — прежние 50 действий в прежнем порядке');
-  assert.deepEqual(names.filter((a) => later.includes(a)).sort(), [...later].sort(), 'новые действия (035, 038, 041, 048, 051, 061, 063, 067, 078) — в таблице');
+  assert.deepEqual(names.filter((a) => later.includes(a)).sort(), [...later].sort(), 'новые действия (035, 038, 041, 048, 051, 061, 063, 067, 078, 080) — в таблице');
   const diff = [];
   for (const key of new Set([...Object.keys(golden.cases), ...Object.keys(now.cases)])) {
     const a = JSON.stringify(golden.cases[key]);

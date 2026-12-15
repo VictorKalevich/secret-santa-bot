@@ -7,7 +7,7 @@
 // слов подтверждения, людей и текстов) — опасные действия получают отказ по данным, а не по правам. Админ и владелец
 // в ситуациях `admin` и `owner` вызывают каждое действие на свежем событии (как tests/rights.test.mjs).
 //
-// Действия, появившиеся после эталона (035: NEW_ACTIONS, 038: NEW_ACTIONS_038, 041, 048, 051, 061, 063, 067, 078), проходят те
+// Действия, появившиеся после эталона (035: NEW_ACTIONS, 038: NEW_ACTIONS_038, 041, 048, 051, 061, 063, 067, 078, 080), проходят те
 // же ситуации отдельными проходами в самом конце — номера событий и тексты прежних случаев не сдвигаются; их ответы —
 // новые ключи эталона «035 …», «038 …», «041 …», «048 …», «051 …», «061 …» и «063 …» (063 — ещё и второй мир,
 // открытый бот: «063 open …»). 062: действий семей и маски (040) нет; 063: нет действий комнат (051, 052) и
@@ -52,6 +52,8 @@ export const NEW_ACTIONS_067 = [
 ];
 // 078: меню праздника
 export const NEW_ACTIONS_078 = ['menu.get', 'menu.add', 'menu.claim', 'menu.delete'];
+// 080: переименование блюда
+export const NEW_ACTIONS_080 = ['menu.rename'];
 
 const MISSING = 999999;
 const WEEK = 7 * 24 * 3600 * 1000;
@@ -334,6 +336,23 @@ export async function runRefusals() {
   ];
   for (const [name, user, action, b] of extra078) {
     await record(`078 extra ${name}`, user, action, typeof b.dish === 'function' ? { ...b, dish: b.dish() } : b);
+  }
+
+  // ---------- 080: переименование блюда — те же ситуации; правила названия, чужое блюдо; удаление чужого без отметок ----------
+  for (const [name, user, ev] of situations) {
+    for (const a of NEW_ACTIONS_080) await record(`080 ${name} ${a}`, user, a, body(await ev()));
+  }
+  await w.api(adm, 'menu.add', { event: E, name: 'Салат' });
+  const extra080 = [
+    ['rename-blank', member, 'menu.rename', { name: '   ' }, 'Торт'],
+    ['rename-long', member, 'menu.rename', { name: 'я'.repeat(101) }, 'Торт'],
+    ['rename-missing', member, 'menu.rename', { name: 'Пирог' }, null],
+    ['rename-same', member, 'menu.rename', { name: 'ТОРТ' }, 'Салат'],
+    ['rename-foreign', member, 'menu.rename', { name: 'Наполеон' }, 'Торт'],
+    ['delete-foreign-free', member, 'menu.delete', {}, 'Салат'],
+  ];
+  for (const [name, user, action, b, title] of extra080) {
+    await record(`080 extra ${name}`, user, action, { event: E, dish: title ? dish(title) : MISSING, ...b });
   }
   await openRefusals(cases);
   return { actions: ACTION_LIST, cases };

@@ -1,6 +1,6 @@
 // Меню праздника (078, specs/078-party-menu/): блюда добавляет любой человек события (участник и организатор), сразу или
-// потом отмечает «приготовлю» — своя отметка, одно блюдо — сколько угодно человек, снять может только отметивший; удалить
-// блюдо — добавивший или администратор события, пока его не отметил кто-то другой. Повторы и одновременные вызовы — один
+// потом отмечает «приготовлю» — своя отметка, одно блюдо — сколько угодно человек, снять может только отметивший.
+// Переименовать и удалить блюдо — любой человек события (080); удалить — пока его не отметил кто-то другой. Повторы и одновременные вызовы — один
 // результат; каскады REGISTRY; завершённое событие; планы запросов; склейка приложения («Управление» над вкладками).
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,7 +21,6 @@ const NAME_RULE = 'Название блюда — от 1 до 100 символ�
 const EXISTS = 'Такое блюдо уже есть в меню.';
 const FULL = 'В меню уже максимум блюд: 100.';
 const GONE = 'Этого блюда уже нет в меню.';
-const NOT_YOURS = 'Удалить блюдо может только тот, кто его добавил, или администратор события.';
 const TAKEN = 'Это блюдо уже отметили другие — удалить его нельзя, пока они не снимут отметку.';
 const CLOSED = 'Событие завершено — менять его уже нельзя (доступны просмотр, раскрытие и удаление).';
 const NOT_MEMBER = 'Ты не участвуешь в этом событии.';
@@ -77,12 +76,10 @@ describe('меню: кто видит и добавляет (078)', () => {
     const olivier = z.dishId('Оливье с горошком');
     const cake = z.dishId('Торт');
     assert.deepEqual(m.dishes, [
-      { id: olivier, name: 'Оливье с горошком', cooks: [cook(anya)], mine: false, can_delete: true },
-      { id: cake, name: 'Торт', cooks: [], mine: false, can_delete: true },
-    ], 'владелец события удаляет любое блюдо');
-    const forAnya = (await z.menu(anya)).dishes.map((d) => [d.name, d.mine, d.can_delete]);
-    assert.deepEqual(forAnya, [['Оливье с горошком', true, true], ['Торт', false, false]]);
-    assert.deepEqual((await z.menu(adm)).dishes.map((d) => d.can_delete), [true, true], 'администратор события');
+      { id: olivier, name: 'Оливье с горошком', cooks: [cook(anya)], mine: false },
+      { id: cake, name: 'Торт', cooks: [], mine: false },
+    ]);
+    assert.deepEqual((await z.menu(anya)).dishes.map((d) => [d.name, d.mine]), [['Оливье с горошком', true], ['Торт', false]]);
   });
 
   it('то же название без учёта регистра и «ё» — отказ; пустое и длиннее 100 — отказ', async () => {
@@ -154,32 +151,83 @@ describe('меню: отметки «приготовлю» (078)', () => {
   });
 });
 
-describe('меню: удаление (078)', () => {
+describe('меню: переименование (080)', () => {
+  let z;
+  let soup;
+  before(async () => {
+    z = await world();
+    await z.add(adm, 'Суп');
+    await z.add(anya, 'Салат', true);
+    soup = z.dishId('Суп');
+    await z.call(borya, 'menu.claim', { dish: soup, on: true });
+  });
+
+  it('любой человек события — любое блюдо, и отмеченное другими: отметки, автор и место прежние, название — одна строка', async () => {
+    for (const [u, name] of [[vera, '  Борщ  со\nсметаной '], [boss, 'Щи'], [adm, 'Уха']]) {
+      const r = await z.call(u, 'menu.rename', { dish: soup, name });
+      assert.ok(r.data.ok, u.name);
+      assert.deepEqual(r.data.menu.dishes.map((d) => [d.id, d.name, d.cooks]), [
+        [soup, name.trim().split(/\s+/).join(' '), [cook(borya)]],
+        [z.dishId('Салат'), 'Салат', [cook(anya)]],
+      ]);
+    }
+    assert.equal(z.w.query('SELECT created_by FROM dishes WHERE id = ?', soup)[0].created_by, adm.id);
+    assert.equal(z.w.query('SELECT name_key FROM dishes WHERE id = ?', soup)[0].name_key, 'УХА');
+    assert.equal((await z.call(dima, 'menu.rename', { dish: soup, name: 'Чужой' })).status, 403);
+  });
+
+  it('название другого блюда — отказ; регистр своего и то же название — успех; прежнее название снова свободно', async () => {
+    assert.equal((await z.call(vera, 'menu.rename', { dish: soup, name: 'САЛАТ' })).data.error, EXISTS);
+    for (const name of ['', '  ', 'я'.repeat(101), undefined]) {
+      assert.equal((await z.call(vera, 'menu.rename', { dish: soup, name })).data.error, NAME_RULE, String(name));
+    }
+    assert.equal(z.w.query('SELECT name FROM dishes WHERE id = ?', soup)[0].name, 'Уха');
+    for (const name of ['УХА', 'УХА', 'Уха царская']) assert.ok((await z.call(vera, 'menu.rename', { dish: soup, name })).data.ok, name);
+    assert.ok((await z.call(vera, 'menu.add', { name: 'уха' })).data.ok);
+  });
+
+  it('удалённое блюдо и блюдо чужого события — отказ без записи; журнала и сообщений нет', async () => {
+    await z.add(dima, 'Пирог', false, z.other);
+    const foreign = z.dishId('Пирог', z.other);
+    const sent = z.w.calls.filter((c) => c.method === 'sendMessage').length;
+    for (const dish of [999999, foreign, undefined]) {
+      assert.equal((await z.call(anya, 'menu.rename', { dish, name: 'Кекс' })).data.error, GONE, String(dish));
+    }
+    assert.equal(z.dishId('Пирог', z.other), foreign);
+    assert.equal(z.w.calls.filter((c) => c.method === 'sendMessage').length, sent);
+    assert.deepEqual(z.w.query("SELECT action FROM audit WHERE action LIKE 'menu%' OR action LIKE 'dish%'"), []);
+  });
+});
+
+describe('меню: удаление (078, 080)', () => {
   let z;
   before(async () => {
     z = await world();
   });
 
-  it('добавивший удаляет своё блюдо (и свою отметку с ним); чужое участнику — 403', async () => {
-    await z.add(anya, 'Холодец', true);
-    const id = z.dishId('Холодец');
-    assert.deepEqual([(await z.call(borya, 'menu.delete', { dish: id })).status, (await z.call(borya, 'menu.delete', { dish: id })).data.error], [403, NOT_YOURS]);
-    const r = await z.call(anya, 'menu.delete', { dish: id });
-    assert.ok(r.data.ok);
-    assert.deepEqual(r.data.menu.dishes, []);
-    assert.equal(z.claims().length, 0);
+  it('любой человек события удаляет своё и чужое блюдо — и свою отметку с ним; человек другого события — нет', async () => {
+    for (const [author, u] of [[anya, anya], [anya, borya], [adm, vera], [vera, boss]]) {
+      await z.add(author, 'Холодец');
+      const id = z.dishId('Холодец');
+      await z.call(u, 'menu.claim', { dish: id, on: true });
+      assert.equal((await z.call(dima, 'menu.delete', { dish: id })).status, 403);
+      const r = await z.call(u, 'menu.delete', { dish: id });
+      assert.ok(r.data.ok, `${author.name} → ${u.name}`);
+      assert.deepEqual(r.data.menu.dishes, []);
+      assert.equal(z.claims().length, 0);
+    }
   });
 
   it('блюдо с чужой отметкой не удалить никому — ни добавившему, ни администратору, ни владельцу', async () => {
     await z.add(anya, 'Пельмени', true);
     const id = z.dishId('Пельмени');
     await z.call(borya, 'menu.claim', { dish: id, on: true });
-    for (const u of [anya, adm, boss]) assert.equal((await z.call(u, 'menu.delete', { dish: id })).data.error, TAKEN, u.name);
+    for (const u of [anya, vera, adm, boss]) assert.equal((await z.call(u, 'menu.delete', { dish: id })).data.error, TAKEN, u.name);
     assert.deepEqual(z.claims().map((c) => c.user_id), [anya.id, borya.id]);
     await z.call(anya, 'menu.claim', { dish: id, on: false });
     assert.equal((await z.call(anya, 'menu.delete', { dish: id })).data.error, TAKEN, 'Боря ещё готовит');
     await z.call(borya, 'menu.claim', { dish: id, on: false });
-    assert.ok((await z.call(adm, 'menu.delete', { dish: id })).data.ok, 'никто не готовит — администратор удаляет чужое');
+    assert.ok((await z.call(vera, 'menu.delete', { dish: id })).data.ok, 'никто не готовит — удаляет любой');
     assert.equal(z.count('dishes'), 0);
   });
 
@@ -239,6 +287,40 @@ describe('меню: одновременные вызовы — один рез�
     }
   });
 
+  it('080: переименование ↔ добавление того же названия и двое в одно название — одно блюдо с ним, второму отказ', async () => {
+    for (const writeOrder of [[0, 1], [1, 0]]) {
+      const z = await world();
+      await z.add(anya, 'Сок');
+      await z.add(anya, 'Чай');
+      const [juice, tea] = [z.dishId('Сок'), z.dishId('Чай')];
+      const rename = (u, dish) => () => z.call(u, 'menu.rename', { dish, name: 'Морс' });
+      for (const other of [() => z.call(borya, 'menu.add', { name: 'морс' }), rename(borya, tea)]) {
+        const rs = await z.w.together([rename(vera, juice), other], { writeOrder });
+        assert.equal(ok(rs), 1, `порядок ${writeOrder}`);
+        assert.equal(rs.find((r) => !r.data.ok).data.error, EXISTS);
+        assert.equal(z.w.query("SELECT COUNT(*) AS n FROM dishes WHERE name_key = 'МОРС'")[0].n, 1);
+        z.w.sql("UPDATE dishes SET name = 'Сок', name_key = 'СОК' WHERE id = " + juice);
+        z.w.sql("UPDATE dishes SET name = 'Чай', name_key = 'ЧАЙ' WHERE id = " + tea);
+        z.w.sql("DELETE FROM dishes WHERE name_key = 'МОРС'");
+      }
+    }
+  });
+
+  it('080: переименование ↔ удаление — блюда нет: удалившему успех, переименовавшему успех или «уже нет»', async () => {
+    for (const writeOrder of [[0, 1], [1, 0]]) {
+      const z = await world();
+      await z.add(anya, 'Квас');
+      const id = z.dishId('Квас');
+      const [ren, del] = await z.w.together([
+        () => z.call(vera, 'menu.rename', { dish: id, name: 'Компот' }),
+        () => z.call(borya, 'menu.delete', { dish: id }),
+      ], { writeOrder });
+      assert.ok(del.data.ok);
+      assert.equal(z.count('dishes'), 0);
+      if (!ren.data.ok) assert.equal(ren.data.error, GONE);
+    }
+  });
+
   it('отметка ×2 и снятие ×2 одного человека в одну миллисекунду — одна строка / ни одной', async () => {
     const z = await world();
     await z.add(adm, 'Компот');
@@ -284,7 +366,7 @@ describe('меню: данные уходят с человеком и собы�
     assert.deepEqual(z.claims().map((c) => c.user_id).sort(), [dima.id, dima.id, vera.id].sort());
     assert.equal(z.w.query('SELECT created_by FROM dishes WHERE name = ?', 'Оливье')[0].created_by, dima.id);
     const m = await z.menu(dima);
-    assert.deepEqual(m.dishes.map((d) => [d.mine, d.can_delete]), [[true, true], [true, false]]);
+    assert.deepEqual(m.dishes.map((d) => d.mine), [true, true]);
   });
 
   it('полный сброс и удаление события — меню нет', async () => {
@@ -301,7 +383,8 @@ describe('меню: данные уходят с человеком и собы�
     await z.w.api(boss, 'admin.event.finish', { event: z.E });
     assert.equal((await z.menu(anya)).dishes.length, 2);
     const id = z.dishId('Оливье');
-    for (const [action, body] of [['menu.add', { name: 'Суп' }], ['menu.claim', { dish: id, on: false }], ['menu.delete', { dish: id }]]) {
+    for (const [action, body] of [['menu.add', { name: 'Суп' }], ['menu.claim', { dish: id, on: false }],
+      ['menu.rename', { dish: id, name: 'Винегрет' }], ['menu.delete', { dish: id }]]) {
       assert.equal((await z.call(anya, action, body)).data.error, CLOSED, action);
     }
     assert.equal(z.claims().length, 3);
@@ -319,6 +402,7 @@ describe('меню: запросы (078)', () => {
       () => z.call(borya, 'menu.add', { name: 'Торт', claim: true }),
       () => z.call(borya, 'menu.claim', { dish: id, on: true }),
       () => z.call(borya, 'menu.claim', { dish: id, on: false }),
+      () => z.call(borya, 'menu.rename', { dish: id, name: 'Винегрет' }),
       () => z.call(anya, 'menu.delete', { dish: id }),
     ];
     for (const run of calls) {
@@ -343,14 +427,28 @@ describe('меню: приложение (078, по склейке)', () => {
     assert.match(APP, /menu: renderMenu, admin: renderAdmin \}\[state\.tab\]/);
   });
 
-  it('экран: под screen; отметка — bindToggle; «✕» — только can_delete, чужие отметки — без запроса, иначе окно подтверждения', () => {
+  it('экран: под screen; отметка — bindToggle; удаление: чужие отметки — без запроса, иначе окно подтверждения', () => {
     assert.match(APP, /const renderMenu = screen\(async \(\) => \{/);
     assert.match(APP, /bindToggle\(box, \(on\) => act\('menu\.claim', \{ dish: dish\.id, on \}\)\)/);
-    assert.match(APP, /if \(open && dish\.can_delete\) \{/);
     const remove = APP.slice(APP.indexOf('async function removeDish('), APP.indexOf('function dishRow('));
     assert.ok(remove.indexOf("t('app.event.menu.taken')") < remove.indexOf('confirmBox('), 'чужие отметки — до окна подтверждения');
     assert.match(remove, /confirmBox\(t\('app\.event\.menu\.deleteConfirm', \{ name: dish\.name \}\)\)/);
     assert.match(APP, /load\(eapi\('menu\.get'\)\)/);
+  });
+
+  it('080: «⋯» — у каждой строки идущего события, ведёт в шторку «Изменить» / «Удалить»; «✕» и can_delete нет', () => {
+    const screen = APP.slice(APP.indexOf('const renderMenu = screen('), APP.indexOf('// Новое блюдо: поле'));
+    assert.match(screen, /if \(open\) row\.append\(h\('button', \{ class: 'ds-icon-btn', title: t\('app\.event\.menu\.actions'\), onclick: \(e\) => dishMenu\(e\.currentTarget, dish\) \}, '⋯'\)\);/);
+    assert.ok(!/✕|can_delete/.test(screen));
+    assert.match(screen, /del\.addEventListener\('click', \(\) => \{ closeSheet\(\); removeDish\(btn, dish\); \}\);/);
+    assert.match(screen, /await act\('menu\.rename', \{ dish: dish\.id, name \}\);/);
+  });
+
+  it('080: «Все блюда» / «Только мои» — сегменты над списком, выбран один, по своей отметке, без запроса', () => {
+    assert.match(APP, /let shown = d\.menu, onlyMine = false;/);
+    assert.match(APP, /onclick: \(\) => \{ onlyMine = on; paint\(\); \},/);
+    assert.match(APP, /const dishes = onlyMine \? menu\.dishes\.filter\(\(x\) => x\.mine\) : menu\.dishes;/);
+    assert.match(APP, /'ds-hint--inset'\) : null, seg, list\]\.filter\(Boolean\)\)/);
   });
 
   it('079: «Я приготовлю» — подпись с полосой нажатия (ds-check--target); другие флажки приложения — прежние', () => {

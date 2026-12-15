@@ -4,5 +4,4 @@ export default {
   'menu.exists': "Bu yemek menüde zaten var.",
   'menu.full': "Menüde zaten en fazla yemek var: {max}.",
   'menu.gone': "Bu yemek artık menüde yok.",
-  'menu.notYours': "Yemeği yalnızca ekleyen kişi, sahip ya da bir yönetici silebilir.",
 };

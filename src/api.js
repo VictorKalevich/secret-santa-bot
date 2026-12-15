@@ -33,7 +33,7 @@ import { changeExclusions, changeFixed } from './constraints.js';
 import {
   contestView, createContest, saveContest, skipContest, drawContest, deleteContest, contestRole, markContestSeen,
 } from './contest.js';
-import { menuView, addDish, claimDish, deleteDish } from './menu.js';
+import { menuView, addDish, claimDish, renameDish, deleteDish } from './menu.js';
 
 // ---------- роли и общие отказы ----------
 
@@ -192,6 +192,7 @@ export const ACTIONS = {
   'menu.get': { role: VIEWER, event: true, finished: true, run: async (ctx, body, ev) => ({ menu: await menuView(ctx, ev) }) },
   'menu.add': { role: VIEWER, event: true, finished: CLOSED, run: async (ctx, body, ev) => out(await addDish(ctx, ev, body)) },
   'menu.claim': { role: VIEWER, event: true, finished: CLOSED, run: async (ctx, body, ev) => out(await claimDish(ctx, ev, body)) },
+  'menu.rename': { role: VIEWER, event: true, finished: CLOSED, run: async (ctx, body, ev) => out(await renameDish(ctx, ev, body)) },
   'menu.delete': { role: VIEWER, event: true, finished: CLOSED, run: async (ctx, body, ev) => out(await deleteDish(ctx, ev, body)) },
 
   // ---------- владелец бота: люди (без события) ----------

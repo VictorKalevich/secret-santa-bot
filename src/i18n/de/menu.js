@@ -4,5 +4,4 @@ export default {
   'menu.exists': "Dieses Gericht steht schon im Menü.",
   'menu.full': "Das Menü hat bereits die Höchstzahl an Gerichten: {max}.",
   'menu.gone': "Dieses Gericht steht nicht mehr im Menü.",
-  'menu.notYours': "Löschen können nur, wer das Gericht hinzugefügt hat, der Inhaber oder ein Admin.",
 };
