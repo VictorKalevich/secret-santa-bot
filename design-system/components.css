@@ -317,14 +317,16 @@ select.ds-input {
 
 /* ========== Сегменты ========== */
 .ds-segmented { display: flex; gap: var(--ds-space-1); padding: var(--ds-space-1); border-radius: var(--ds-radius-md); background: var(--ds-color-fill); }
-/* 080: на странице, над списком — отступ до карточки */
-.ds-segmented--page { margin-bottom: var(--ds-space-2); }
 .ds-segmented__item {
   flex: 1; border: 0; cursor: pointer; background: transparent; white-space: nowrap;
   border-radius: var(--ds-radius-sm); padding: var(--ds-space-2) var(--ds-space-1); font-size: var(--ds-text-md);
 }
 .ds-segmented__item--on { background: var(--ds-color-surface); font-weight: var(--ds-weight-semibold); box-shadow: var(--ds-shadow-sm); }
 .ds-segmented__item:disabled { opacity: var(--ds-opacity-disabled); cursor: default; }
+/* 080: на странице, над списком — вид вкладок: фон карточки, выбранный — цветом кнопки (фон поля в тёмной теме почти
+ * совпадает с карточкой, выбор был бы не виден); отступ до карточки списка */
+.ds-segmented--page { margin-bottom: var(--ds-space-2); background: var(--ds-color-surface); }
+.ds-segmented--page > .ds-segmented__item--on { background: var(--ds-color-accent); color: var(--ds-color-on-accent); box-shadow: none; }
 
 /* ========== Карточка подопечного ========== */
 .ds-ward-card {

@@ -2523,9 +2523,11 @@ addEventListener('message', (e) => {
       if (geo.left < 15 || geo.left > 17 || geo.right < 15 || geo.right > 17 || !geo.wide) problems.push(`отступы строки блюда: ${JSON.stringify(geo)}`);
       const seg = await page.locator('#main .ds-segmented').evaluate((el) => {
         const r = el.getBoundingClientRect(), up = el.previousElementSibling.getBoundingClientRect(), card = el.nextElementSibling.getBoundingClientRect();
-        return { above: r.top - up.bottom, below: card.top - r.bottom, same: r.left === card.left && r.right === card.right, hint: el.previousElementSibling.textContent };
+        const color = (x) => getComputedStyle(x).backgroundColor;
+        const on = el.querySelector('.ds-segmented__item--on'), tab = document.querySelector('.ds-tab--active');
+        return { tab: color(on) === color(tab) && color(on) !== color(el), above: r.top - up.bottom, below: card.top - r.bottom, same: r.left === card.left && r.right === card.right, hint: el.previousElementSibling.textContent };
       });
-      if (seg.above !== 8 || seg.below !== 8 || !seg.same || seg.hint !== 'Отметь блюда, которые приготовишь.') problems.push(`место переключателя: ${JSON.stringify(seg)}`);
+      if (!seg.tab || seg.above !== 8 || seg.below !== 8 || !seg.same || seg.hint !== 'Отметь блюда, которые приготовишь.') problems.push(`вид и место переключателя: ${JSON.stringify(seg)}`);
       // 079: строка с «⋯» — касание в левом нижнем углу (поле строки) переключает флажок, «⋯» — свой
       const cake = await row(page, 'Торт').boundingBox();
       await page.mouse.click(cake.x + 4, cake.y + cake.height - 4);
