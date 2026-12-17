@@ -73,6 +73,8 @@
 //   длинное, повтор названия, удалённое блюдо, чужое блюдо, удаление чужого без отметок).
 //   081 (specs/081-chat-remind-receipts/contracts/chat.md): chat.remind — прежние ответы те же, новые ключи «081 <ситуация>
 //   chat.remind» (18 ситуаций) и «081 extra …» (до жеребьёвки, нет сообщений, проверка, успех, повтор, подопечный ответил).
+//   082 (specs/082-remind-after-reply/spec.md): ответ подопечного напоминанию не мешает — 1 ответ («081 extra answered»):
+//   400 «Подопечный уже ответил — ответ в переписке.» → 400 «Напоминание уже отправлено — повторить можно раз в час.»
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

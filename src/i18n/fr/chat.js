@@ -15,6 +15,5 @@ export default {
   'chat.historyButton': "💬 Toute la conversation",
   'chat.remind': '🔔 <b>Le Père Noël attend ta réponse</b> ({title})',
   'chat.remindEmpty': "Pose d'abord une question — il n'y a encore rien à rappeler.",
-  'chat.remindAnswered': 'Ton destinataire a déjà répondu — la réponse est dans la conversation.',
   'chat.remindRecent': 'Le rappel est déjà envoyé — tu peux recommencer une fois par heure.',
 };

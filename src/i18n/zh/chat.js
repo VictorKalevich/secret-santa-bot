@@ -15,6 +15,5 @@ export default {
   'chat.historyButton': '💬 全部聊天记录',
   'chat.remind': '🔔 <b>圣诞老人在等你的回复</b>（{title}）',
   'chat.remindEmpty': '请先提问，现在还没有什么可提醒的。',
-  'chat.remindAnswered': '收礼人已经回复了，请查看聊天。',
   'chat.remindRecent': '提醒已经发出，每小时只能发一次。',
 };

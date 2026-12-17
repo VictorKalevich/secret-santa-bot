@@ -78,23 +78,21 @@ export async function sendChatMessage(ctx, ev, fromId, to, rawText, { expectOthe
 
 // Чаще напоминать нельзя: сообщение бота приходит со звуком
 export const REMIND_MS = 60 * 60 * 1000;
-// Чьё сообщение в переписке пары последнее ('santa' | 'ward', нет сообщений — NULL)
-const LAST_SENDER = `(SELECT m.sender FROM messages m WHERE m.event_id = pairs.event_id AND m.santa = pairs.santa
-  AND m.ward = pairs.ward ORDER BY m.id DESC LIMIT 1)`;
 
-// Подопечный и причина, по которой напомнить нельзя (error: null — можно)
+// Подопечный и причина, по которой напомнить нельзя (error: null — можно). Кто написал последним, не важно (082):
+// подопечный мог ответить «напишу позже»
 async function remindTarget(db, ev, santa) {
-  const pair = await db.prepare(`SELECT ward, reminded_at, ${LAST_SENDER} AS last FROM pairs WHERE event_id = ? AND santa = ?`)
+  const pair = await db.prepare(`SELECT ward, reminded_at, EXISTS (SELECT 1 FROM messages m WHERE m.event_id = pairs.event_id
+      AND m.santa = pairs.santa AND m.ward = pairs.ward) AS talked FROM pairs WHERE event_id = ? AND santa = ?`)
     .bind(ev.id, santa).first();
   if (!pair) return { ward: 0, error: tx('chat.noWard') };
   let error = null;
-  if (!pair.last) error = tx('chat.remindEmpty');
-  else if (pair.last === 'ward') error = tx('chat.remindAnswered');
+  if (!pair.talked) error = tx('chat.remindEmpty');
   else if (pair.reminded_at > Date.now() - REMIND_MS) error = tx('chat.remindRecent');
   return { ward: pair.ward, error };
 }
 
-// chat.remind: «Санта ждёт вашего ответа» — пока последнее слово за Сантой и не чаще REMIND_MS. check — только проверить.
+// chat.remind: «Санта ждёт вашего ответа» — когда переписка начата, не чаще REMIND_MS. check — только проверить.
 // В журнал не пишется: организаторы узнали бы, кто Санта
 export async function remindWard(ctx, ev, { check = false } = {}) {
   const { db, me } = ctx;
@@ -104,9 +102,9 @@ export async function remindWard(ctx, ev, { check = false } = {}) {
   if (check) return { ok: true };
   const settings = await ctx.settings();
   const now = Date.now();
-  // По прежнему состоянию: второе нажатие, ответ подопечного или смена пары после проверки — ничего не уходит
-  const a = atomic(db, `EXISTS (SELECT 1 FROM pairs WHERE event_id = ? AND santa = ? AND ward = ? AND reminded_at <= ?
-    AND ${LAST_SENDER} = 'santa')`, ev.id, me.tg_id, ward, now - REMIND_MS);
+  // По прежнему состоянию: второе нажатие или смена пары после проверки — ничего не уходит
+  const a = atomic(db, 'EXISTS (SELECT 1 FROM pairs WHERE event_id = ? AND santa = ? AND ward = ? AND reminded_at <= ?)',
+    ev.id, me.tg_id, ward, now - REMIND_MS);
   a.enqueue(ward, msg(tx('chat.remind', { title: q({ title: shortTitle(ev.title) }) }), { reply_markup: chatButtons(settings, ev, 'ward') }));
   a.claim(a.where('UPDATE pairs SET reminded_at = ? WHERE event_id = ? AND santa = ? AND ward = ?', now, ev.id, me.tg_id, ward));
   if ((await a.run()).won) return { ok: true };

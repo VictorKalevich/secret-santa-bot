@@ -15,7 +15,6 @@ after(restoreFetch);
 
 const CLOSED = 'Событие завершено больше недели назад — переписка только для чтения.';
 const EMPTY = 'Сначала задай вопрос — напоминать пока не о чем.';
-const ANSWERED = 'Подопечный уже ответил — ответ в переписке.';
 const RECENT = 'Напоминание уже отправлено — повторить можно раз в час.';
 const CHANGED = 'Пара изменилась — обнови экран.';
 
@@ -100,7 +99,7 @@ test('напоминание: подопечному — одно сообщен
   assert.ok(toSanta().some((x) => x.text.includes('Размер M')));
 });
 
-test('напоминание: причины отказа — нет сообщений, ответили, раз в час; те же — у проверки', async () => {
+test('напоминание: причины отказа — нет сообщений, раз в час; те же — у проверки; кто написал последним — не важно (082)', async () => {
   const z = await chatWorld();
   const both = async (expected, why) => {
     assert.equal(await z.raw(z.santa, 'chat.remind', { check: true }), expected, why + ' (проверка)');
@@ -110,7 +109,7 @@ test('напоминание: причины отказа — нет сообщ�
   };
   await both('400 ' + EMPTY, 'переписки нет');
   await z.api(z.ward, 'message.send', { to: 'santa', text: 'Привет' });
-  await both('400 ' + ANSWERED, 'последнее слово за подопечным');
+  await both('ok', 'подопечный написал последним — напомнить можно (082)');
   await z.api(z.santa, 'message.send', { to: 'ward', text: 'Какой размер?' });
   await both('ok', 'вопрос без ответа');
   await z.api(z.santa, 'chat.remind');
@@ -145,14 +144,15 @@ test('напоминание: два нажатия в одну миллисек
   assert.equal(got().length, 1);
 });
 
-test('напоминание ↔ ответ подопечного и смена пары перед записью: лишнего и чужого напоминания нет', async () => {
+test('напоминание ↔ ответ подопечного — одно напоминание; смена пары перед записью — ни прежнему, ни новому подопечному', async () => {
   const z = await chatWorld({ asked: true });
   let got = z.inbox(z.ward);
   const rs = await z.w.together([
     () => z.raw(z.santa, 'chat.remind'), () => z.raw(z.ward, 'message.send', { to: 'santa', text: 'M' }),
   ], { writeOrder: [1, 0] });
-  assert.deepEqual(rs, ['400 ' + ANSWERED, 'ok']);
-  assert.deepEqual(got(), []);
+  assert.deepEqual(rs, ['ok', 'ok'], 'ответ в ту же секунду напоминанию не мешает (082)');
+  assert.equal(got().length, 1);
+  z.w.query('UPDATE pairs SET reminded_at = 0');
 
   await z.api(z.santa, 'message.send', { to: 'ward', text: 'А цвет?' });
   got = z.inbox(z.ward);

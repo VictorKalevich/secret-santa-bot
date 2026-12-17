@@ -15,6 +15,5 @@ export default {
   'chat.historyButton': '💬 Ganzer Chat',
   'chat.remind': '🔔 <b>Dein Wichtel wartet auf deine Antwort</b> ({title})',
   'chat.remindEmpty': 'Stell zuerst eine Frage – noch gibt es nichts, woran du erinnern könntest.',
-  'chat.remindAnswered': 'Dein Wichtelkind hat schon geantwortet – die Antwort steht im Chat.',
   'chat.remindRecent': 'Die Erinnerung ist bereits verschickt – wiederholen kannst du sie einmal pro Stunde.',
 };

@@ -13,6 +13,5 @@ export default {
   'chat.historyButton': '💬 Todo el chat',
   'chat.remind': '🔔 <b>Santa espera tu respuesta</b> ({title})',
   'chat.remindEmpty': 'Primero haz una pregunta: todavía no hay nada que recordar.',
-  'chat.remindAnswered': 'Tu destinatario ya respondió: la respuesta está en el chat.',
   'chat.remindRecent': 'El recordatorio ya se envió: puedes repetirlo una vez por hora.',
 };

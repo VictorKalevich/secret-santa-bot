@@ -113,6 +113,16 @@ test('081: напоминание подопечному и галочки в п
   await page.waitForFunction(() => /раз в час/.test(document.querySelector('.ds-toast').textContent));
   assert.equal(page.asked.length, 2, 'повтор — причина без окна');
   assert.equal(z.reminders(), 1);
+  // 082: подопечный ответил «напишу позже» — окно всё равно есть, напоминание уходит
+  await send(z.ward, 'santa', 'Сейчас не помню, напишу вечером');
+  z.w.query('UPDATE pairs SET reminded_at = 0');
+  await remind.click();
+  await page.waitForFunction(() => /Напоминание отправлено\./.test(document.querySelector('.ds-toast').textContent));
+  assert.deepEqual(page.asked, [ASK, ASK, ASK]);
+  assert.equal(z.reminders(), 2);
+  // Дальше — галочки: одно сообщение Санты, ещё не прочитанное
+  z.w.query('DELETE FROM messages WHERE sender = ?', 'ward');
+  z.w.query('UPDATE messages SET read_at = 0');
 
   // ---------- галочки у Санты: вживую ----------
   await card.locator('.ds-btn', { hasText: 'Написать подопечному' }).click();
