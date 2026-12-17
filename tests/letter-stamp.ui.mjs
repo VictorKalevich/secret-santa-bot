@@ -164,6 +164,7 @@ function assertInline(m, what) {
   assert.ok(m.passes, `${what}: нажатие проходит сквозь печать`);
 }
 
+const PUBLISH = '.ds-card--draft > .ds-btn:last-child';
 const shot = (page, name) => page.locator('.ds-card--draft').screenshot({ path: fileURLToPath(new URL(`070-${name}.png`, OUT)) });
 const shotNotice = (page, name) => page.locator('.ds-notice--letter').screenshot({ path: fileURLToPath(new URL(`071-${name}.png`, OUT)) });
 
@@ -233,11 +234,11 @@ test('070, 071: черновики — печать в строке плашки
   await shotNotice(p.page, 'draft-faded');
   // «Раскрасить письмо» — прямо над «Опубликовать изменения», последней
   const order = await p.page.evaluate((label) => {
-    const publish = document.querySelector('.ds-btn--letter-publish');
-    return [publish.previousElementSibling?.textContent === label, publish.nextElementSibling === null];
+    const publish = document.querySelector('.ds-card--draft').lastElementChild;
+    return [publish.previousElementSibling?.textContent === label, publish.textContent];
   }, ru['app.event.card.button']);
-  assert.deepEqual(order, [true, true], 'кнопка открытки над публикацией');
-  await p.page.locator('.ds-btn--letter-publish').click();
+  assert.deepEqual(order, [true, ru['app.event.draft.publishChanges']], 'кнопка открытки над публикацией');
+  await p.page.locator(PUBLISH).click();
   await p.page.waitForFunction(() => document.querySelector('.ds-stamp').hidden);
   m = await measureInline(p.page);
   assert.ok(m.hidden, 'после публикации изменений — печати нет');
@@ -309,7 +310,7 @@ test('070, 073: завершённое событие — поле только 
     await z.api(z.anya, 'card.set', { card }).catch(() => z.w.sql(`UPDATE members SET card = '${card}' WHERE user_id = ${z.anya.id}`));
     const p = await openAnya(t, browser, z);
     assert.equal(await p.page.locator('textarea[readonly]').count(), 1, 'только для чтения');
-    assert.equal(await p.page.locator('.ds-btn--letter-publish:not([hidden])').count(), 0, 'без «Опубликовать»');
+    assert.equal(await p.page.locator(PUBLISH + ':not([hidden])').count(), 0, 'без «Опубликовать»');
     assert.equal(await cardOf(p.page), card);
     const m = await measureInline(p.page);
     assertInline(m, `только для чтения, ${card || 'без открытки'}`);

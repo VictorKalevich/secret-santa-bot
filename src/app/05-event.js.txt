@@ -93,7 +93,7 @@
     if (!m.letter_read || !m.wishlist.trim()) return '';
     return shown === m.wishlist ? 'read' : 'faded';
   }
-  // Обёртка письма с печатью последним узлом (поверх письма, под липкой кнопкой); без содержимого (071) — сама печать в
+  // Обёртка письма с печатью последним узлом (поверх письма); без содержимого (071) — сама печать в
   // строке плашки черновика рядом с «Опубликовано»; set(stampState(…))
   function letterStamp(...content) {
     const inline = !content.length;
@@ -159,7 +159,7 @@
     preview.onclick = () => openSheet(t('app.event.draft.previewTitle'), h('div', { class: 'ds-letter' }, linkText(m.wishlist)));
     const restore = ui.btn(t('app.event.draft.restore'), 'secondary');
     const retry = ui.btn(t('app.event.draft.retry'), 'secondary');
-    const publish = ui.btn('', '', 'ds-btn--block ds-btn--letter-publish');
+    const publish = ui.btn('', '', 'ds-btn--block');
     const paper = h('div', {}, postcard(m.card, field));
     const card = ui.btn(t('app.event.card.button'), 'secondary', 'ds-btn--block');
     card.onclick = () => openPostcardSheet((id) => paper.replaceChildren(postcard(id, field)));
@@ -262,13 +262,6 @@
     publish.onclick = () => write(true);
     field.addEventListener('input', edited);
     saveLetterNow = saveNow;
-    // Место под липкой кнопкой при прокрутке к курсору (069) — по её настоящей высоте; сменённый редактор не пишет.
-    // Плашка статуса не липнет (071) — сверху место не нужно
-    const sticky = new ResizeObserver(() => {
-      if (!status.isConnected) { sticky.disconnect(); return; }
-      document.documentElement.style.setProperty('--ds-letter-sticky-bottom', publish.offsetHeight + 'px');
-    });
-    sticky.observe(publish);
     if (resume && field.value !== savedText()) edited(); else paint();
     return h('div', { class: 'ds-card ds-stack ds-card--draft' }, status, preview, restore, paper, counter, retry, card, publish);
   }

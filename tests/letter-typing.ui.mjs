@@ -1,8 +1,8 @@
 // node --test tests/letter-typing.ui.mjs (Chrome или CHROME_PATH); Worker и D1 из локального тестового мира.
 // 069 (specs/069-letter-typing/): длинное письмо в узком окне ПК (как Telegram Desktop — WebView на Chromium). Строка с
-// курсором после каждого нажатия — между верхом окна и верхом липкой кнопки «Опубликовать письмо» (071: плашка статуса не
-// липнет — уходит вверх вместе с письмом); подстройка высоты поля без набора не двигает прокрутку; черновик — через 5 с
-// после правки. 073: обычного редактора нет — только черновик.
+// курсором после каждого нажатия — в окне; плашка статуса (071) и кнопка «Опубликовать» (085) не липнут — прокручиваются
+// вместе с письмом; подстройка высоты поля без набора не двигает прокрутку; черновик — через 5 с после правки. 073:
+// обычного редактора нет — только черновик.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
@@ -52,9 +52,6 @@ async function openLetter(t, browser, { w, owner, event }) {
   await page.goto(`https://w.test/app?event=${event}#tgWebAppData=` + encodeURIComponent(initData(owner)));
   const field = page.locator('textarea.ds-input--letter');
   await field.waitFor();
-  // Высоту липкой кнопки редактор черновика пишет после первой отрисовки (ResizeObserver) — до неё человек не печатает
-  await page.waitForFunction(() => !document.querySelector('.ds-card--draft')
-    || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ds-letter-sticky-bottom')) > 0);
   return { page, field, errors, count: (action) => requests.filter((r) => r === action).length };
 }
 
@@ -74,12 +71,12 @@ function caretLine(page) {
     mirror.append(mark);
     document.body.append(mirror);
     const top = ta.getBoundingClientRect().top + mark.offsetTop - ta.scrollTop;
+    const bottom = top + mark.offsetHeight; // высота букв (и курсора), без межстрочного запаса
     mirror.remove();
-    const bottom = top + parseFloat(cs.lineHeight);
     const above = 0;
-    const below = document.querySelector('.ds-btn--letter-publish')?.getBoundingClientRect().top ?? innerHeight;
+    const below = innerHeight;
     const notice = document.querySelector('.ds-notice--letter')?.getBoundingClientRect().bottom ?? 0;
-    return { top: Math.round(top), bottom: Math.round(bottom), above, below: Math.round(below), notice: Math.round(notice),
+    return { top: Math.round(top), bottom: Math.round(bottom), above, below, notice: Math.round(notice),
       visible: top >= above - 0.5 && bottom <= below + 0.5 };
   });
 }
@@ -121,6 +118,36 @@ test('069: длинное письмо в узком окне — строка �
   await put(p.page, 900);
   await p.page.keyboard.insertText('\nвставка\nиз трёх\nстрок\n');
   await check('вставка в середину');
+  assert.deepEqual(p.errors, []);
+});
+
+test('085: «Опубликовать» — на своём месте внизу письма, поверх экрана не висит', async (t) => {
+  const browser = await launch(t);
+  const z = await letterWorld();
+  const p = await openLetter(t, browser, z);
+  const publish = () => p.page.evaluate(() => {
+    const b = document.querySelector('.ds-card--draft').lastElementChild, r = b.getBoundingClientRect();
+    const card = b.previousElementSibling.getBoundingClientRect();
+    return { text: b.textContent, y: Math.round(r.top + scrollY), shown: r.top < innerHeight && r.bottom > 0, whole: r.top >= 0 && r.bottom <= innerHeight,
+      gap: Math.round(r.top - card.bottom) };
+  });
+  const scroll = (part) => p.page.evaluate((part) => scrollTo(0, Math.round((document.documentElement.scrollHeight - innerHeight) * part)), part);
+  const walk = async (text) => {
+    const at = [];
+    for (const part of [0, 0.5, 1]) { await scroll(part); at.push(await publish()); }
+    assert.deepEqual(at.map((b) => b.text), [text, text, text]);
+    assert.deepEqual(at.map((b) => b.shown), [false, false, true], `«${text}»: видна только внизу`);
+    assert.ok(at[2].whole, `«${text}»: внизу видна целиком`);
+    assert.equal(new Set(at.map((b) => b.y)).size, 1, `«${text}»: место на странице не зависит от прокрутки`);
+    assert.ok(at[2].gap > 0 && at[2].gap < 24, `«${text}»: сразу под кнопкой открытки, промежуток ${at[2].gap}`);
+  };
+  await p.field.fill(LONG);
+  await walk('Опубликовать письмо');
+  await p.page.locator('.ds-card--draft > .ds-btn:last-child').click();
+  await p.page.waitForFunction(() => document.querySelector('.ds-card--draft').lastElementChild.textContent === 'Опубликовать изменения');
+  await walk('Опубликовать изменения');
+  await p.field.fill(LONG + '\nи ещё шапку');
+  await walk('Опубликовать изменения');
   assert.deepEqual(p.errors, []);
 });
 
