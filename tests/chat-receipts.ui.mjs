@@ -1,6 +1,6 @@
 // 081 (specs/081-chat-remind-receipts/): в Chrome — «🔔 Напомнить об ответе» под «Написать подопечному»: причина отказа без
 // окна, отказ в окне — ничего не уходит, подтверждение — одно сообщение подопечному; в завершённом больше недели назад кнопки
-// нет. Галочки: у Санты «✓» → «✓✓» вживую (опрос), у подопечного — при новом открытии или с ответом Санты; у чужих
+// нет. Галочки: у Санты галочка → галочка с чертой вживую (опрос), у подопечного — при новом открытии или с ответом Санты; у чужих
 // сообщений галочек нет. 320 px × 11 языков — без горизонтальной прокрутки. Снимки — при SHOTS=<папка>.
 // node --test tests/chat-receipts.ui.mjs (Chrome или CHROME_PATH).
 import { test } from 'node:test';
@@ -63,7 +63,7 @@ const toastText = async (page) => {
 };
 const marks = (page) => page.locator('.ds-sheet .ds-chat__msg').evaluateAll((els) => els.map((el) => {
   const mark = el.querySelector('.ds-chat__ticks');
-  return (el.classList.contains('ds-chat__msg--mine') ? 'я' : 'он') + (mark ? mark.textContent + mark.getAttribute('aria-label') : '');
+  return (el.classList.contains('ds-chat__msg--mine') ? 'я' : 'он') + (mark ? (mark.classList.contains('ds-chat__ticks--read') ? '✓/' : '✓') + mark.getAttribute('aria-label') : '');
 }));
 // Дождаться галочек; часы страницы идут вперёд — опрос раз в 6 с
 async function marksBecome(page, expected, why) {
@@ -76,18 +76,28 @@ async function marksBecome(page, expected, why) {
   }
   assert.deepEqual(now, expected, why);
 }
-// 083: «✓✓» — цветом текста сообщения и чуть жирнее, «✓» и время — бледные, как были
+// 083: прочитанное — цветом текста сообщения и чуть жирнее, отправленное и время — бледные. 084: у прочитанного справа черта —
+// тот же наклон, длина и толщина, что у длинного плеча галочки, сдвиг только вбок; строка не выше, чем с одним временем
 async function looksRight(page, why) {
   const own = await page.locator('.ds-sheet .ds-chat__msg--mine').evaluateAll((els) => els.map((el) => {
     const mark = el.querySelector('.ds-chat__ticks'), meta = el.querySelector('.ds-chat__meta');
-    const css = getComputedStyle(mark);
-    return { read: mark.textContent === '✓✓', color: css.color === getComputedStyle(el).color, stroke: css.webkitTextStrokeWidth,
-      opacity: getComputedStyle(meta).opacity * css.opacity, time: getComputedStyle(meta).opacity * getComputedStyle(meta.firstElementChild).opacity };
+    const css = getComputedStyle(mark), tick = getComputedStyle(mark, '::before'), slash = getComputedStyle(mark, '::after');
+    const same = ['transform', 'height', 'width', 'bottom', 'left', 'borderRightWidth', 'borderRightColor'].filter((k) => tick[k] !== slash[k]);
+    return { read: mark.classList.contains('ds-chat__ticks--read'), color: tick.borderRightColor === getComputedStyle(el).color,
+      stroke: parseFloat(tick.borderRightWidth), slash: slash.content !== 'none' && { differs: same, step: slash.marginLeft, short: slash.borderBottomWidth },
+      opacity: getComputedStyle(meta).opacity * css.opacity, time: getComputedStyle(meta).opacity * getComputedStyle(meta.firstElementChild).opacity,
+      tall: meta.getBoundingClientRect().height > parseFloat(getComputedStyle(meta).lineHeight) + 0.5 };
   }));
-  assert.ok(own.length, why);
-  for (const m of own) assert.deepEqual(m, { read: m.read, color: true, stroke: m.read ? '0.3px' : '0px', opacity: m.read ? 1 : 0.7, time: 0.7 }, why);
+  assert.ok(own.some((m) => m.read), why);
+  assert.ok(await page.locator('.ds-sheet .ds-chat').evaluate((el) => el.scrollWidth <= el.clientWidth), `${why}: прокрутка вбок`);
+  const thin = own.find((m) => !m.read);
+  for (const m of own) {
+    assert.deepEqual(m, { read: m.read, color: true, stroke: m.stroke, slash: m.read && { differs: [], step: '3.5px', short: '0px' },
+      opacity: m.read ? 1 : 0.7, time: 0.7, tall: false }, why);
+    if (m.read && thin) assert.ok(m.stroke > thin.stroke, `${why}: прочитанное жирнее`);
+  }
 }
-const SENT = 'я✓Отправлено', READ = 'я✓✓Прочитано';
+const SENT = 'я✓Отправлено', READ = 'я✓/Прочитано';
 
 test('081: напоминание подопечному и галочки в переписке', async (t) => {
   const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
@@ -141,7 +151,7 @@ test('081: напоминание подопечному и галочки в п
   const wardPage = await openApp(t, browser, z, z.ward);
   await wardPage.locator('#main .ds-btn', { hasText: 'Написать Санте' }).click();
   await marksBecome(wardPage, ['он'], 'у чужого сообщения галочек нет');
-  await marksBecome(page, [READ], 'подопечный открыл — «✓✓» без повторного входа');
+  await marksBecome(page, [READ], 'подопечный открыл — прочитано без повторного входа');
 
   // ---------- галочки у подопечного: не вживую ----------
   await wardPage.locator('.ds-sheet textarea').fill('Привет, Санта! Размер M');

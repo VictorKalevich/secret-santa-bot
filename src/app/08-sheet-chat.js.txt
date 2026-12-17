@@ -217,7 +217,7 @@
     const title = withWhom === 'ward' ? t('app.event.chat.wardTitle') : t('app.sheet.chat.yourSanta');
     const note = ui.hint(withWhom === 'ward' ? t('app.sheet.chat.youAre', { santa: t('app.event.santa') }) : t('app.sheet.chat.santaKnows'));
 
-    // Галочки у своих сообщений (081): «✓» — отправлено, «✓✓» — собеседник открыл переписку или ответил. readTo —
+    // Галочки у своих сообщений (081): галочка — отправлено, с чертой (084) — собеседник открыл переписку или ответил. readTo —
     // номер последнего прочитанного: read_to из chat.get (подопечному — только при открытии) или любое сообщение
     // собеседника (ответил — прочитал всё до ответа)
     let readTo = 0;
@@ -225,7 +225,6 @@
     const paintTick = (id) => {
       const read = id <= readTo;
       const el = ticks.get(id);
-      el.textContent = read ? '✓✓' : '✓';
       el.classList.toggle('ds-chat__ticks--read', read);
       el.setAttribute('aria-label', t(read ? 'app.sheet.chat.read' : 'app.sheet.chat.sent'));
     };

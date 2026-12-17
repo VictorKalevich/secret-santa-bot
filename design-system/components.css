@@ -576,16 +576,23 @@ select.ds-input {
   background: var(--ds-color-surface); color: var(--ds-color-text);
 }
 .ds-chat__meta { margin-top: var(--ds-space-0-5); text-align: right; font-size: var(--ds-text-xs); opacity: var(--ds-opacity-meta); }
-/* Галочки своего сообщения (081): «✓» — отправлено, «✓✓» — прочитано. Сжатие действует и после последней галочки — правый
- * отступ его возвращает */
-.ds-chat__ticks {
-  margin-left: var(--ds-space-1); padding-right: calc(-1 * var(--ds-tracking-ticks));
-  letter-spacing: var(--ds-tracking-ticks); white-space: nowrap;
+/* Галочка своего сообщения (081, 084): одна — отправлено, с чертой справа (--read) — прочитано. Нарисована рамками, а не
+ * знаком «✓»: у знака угол зависит от шрифта устройства, и черта не была бы параллельна */
+.ds-chat__ticks { position: relative; display: inline-block; width: var(--ds-tick-box); height: var(--ds-tick-box); margin-left: var(--ds-space-1); }
+.ds-chat__ticks--read { width: calc(var(--ds-tick-box) + var(--ds-tick-step)); }
+.ds-chat__ticks::before, .ds-chat__ticks--read::after {
+  content: ""; position: absolute; box-sizing: border-box; width: var(--ds-tick-short); height: var(--ds-tick-long);
+  bottom: calc(var(--ds-tick-long) * (var(--ds-tick-scale) - 1) / 2); left: calc((var(--ds-tick-box) - var(--ds-tick-short)) / 2);
+  transform: scale(var(--ds-tick-scale)) rotate(var(--ds-tick-tilt));
+  border: 0 solid currentColor; border-right-width: var(--ds-tick-stroke);
 }
-/* Строка с галочками (083): бледность — у её частей, а не у всей строки, иначе «✓✓» не сделать цветом текста сообщения */
+.ds-chat__ticks::before { border-bottom-width: var(--ds-tick-stroke); }
+.ds-chat__ticks--read::before { border-right-width: var(--ds-tick-stroke-read); border-bottom-width: var(--ds-tick-stroke-read); }
+.ds-chat__ticks--read::after { margin-left: var(--ds-tick-step); border-right-width: var(--ds-tick-stroke-read); }
+/* Строка с галочками (083): бледность — у её частей, а не у всей строки, иначе «прочитано» не сделать цветом текста сообщения */
 .ds-chat__meta--ticks { opacity: 1; }
 .ds-chat__meta--ticks > * { opacity: var(--ds-opacity-meta); }
-.ds-chat__meta--ticks > .ds-chat__ticks--read { opacity: 1; -webkit-text-stroke: var(--ds-stroke-ticks) currentColor; }
+.ds-chat__meta--ticks > .ds-chat__ticks--read { opacity: 1; }
 .ds-chat__empty { margin: auto; padding: var(--ds-space-8) var(--ds-space-5); text-align: center; color: var(--ds-color-text-muted); }
 /* Служебная строка в переписке (012): «Обращение закрыто», «Ведёт: Имя» — по центру, мелко, приглушённо */
 .ds-chat__note { align-self: center; max-width: var(--ds-bubble-max-w); padding: var(--ds-space-1) var(--ds-space-3); text-align: center; font-size: var(--ds-text-xs); color: var(--ds-color-text-muted); }
