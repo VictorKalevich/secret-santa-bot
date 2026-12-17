@@ -226,6 +226,7 @@
       const read = id <= readTo;
       const el = ticks.get(id);
       el.textContent = read ? '✓✓' : '✓';
+      el.classList.toggle('ds-chat__ticks--read', read);
       el.setAttribute('aria-label', t(read ? 'app.sheet.chat.read' : 'app.sheet.chat.sent'));
     };
     // истина — прочитано что-то ещё
@@ -243,7 +244,7 @@
     };
     const bubble = (m) => {
       const el = h('div', { class: 'ds-chat__msg ' + (m.mine ? 'ds-chat__msg--mine' : 'ds-chat__msg--theirs') },
-        linkText(m.text), h('div', { class: 'ds-chat__meta' }, fmtTime(m.created_at), tick(m)));
+        linkText(m.text), h('div', { class: 'ds-chat__meta ds-chat__meta--ticks' }, h('span', null, fmtTime(m.created_at)), tick(m)));
       el.dataset.id = m.id;
       return el;
     };

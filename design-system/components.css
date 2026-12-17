@@ -582,6 +582,10 @@ select.ds-input {
   margin-left: var(--ds-space-1); padding-right: calc(-1 * var(--ds-tracking-ticks));
   letter-spacing: var(--ds-tracking-ticks); white-space: nowrap;
 }
+/* Строка с галочками (083): бледность — у её частей, а не у всей строки, иначе «✓✓» не сделать цветом текста сообщения */
+.ds-chat__meta--ticks { opacity: 1; }
+.ds-chat__meta--ticks > * { opacity: var(--ds-opacity-meta); }
+.ds-chat__meta--ticks > .ds-chat__ticks--read { opacity: 1; -webkit-text-stroke: var(--ds-stroke-ticks) currentColor; }
 .ds-chat__empty { margin: auto; padding: var(--ds-space-8) var(--ds-space-5); text-align: center; color: var(--ds-color-text-muted); }
 /* Служебная строка в переписке (012): «Обращение закрыто», «Ведёт: Имя» — по центру, мелко, приглушённо */
 .ds-chat__note { align-self: center; max-width: var(--ds-bubble-max-w); padding: var(--ds-space-1) var(--ds-space-3); text-align: center; font-size: var(--ds-text-xs); color: var(--ds-color-text-muted); }

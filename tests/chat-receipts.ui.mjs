@@ -76,6 +76,17 @@ async function marksBecome(page, expected, why) {
   }
   assert.deepEqual(now, expected, why);
 }
+// 083: «✓✓» — цветом текста сообщения и чуть жирнее, «✓» и время — бледные, как были
+async function looksRight(page, why) {
+  const own = await page.locator('.ds-sheet .ds-chat__msg--mine').evaluateAll((els) => els.map((el) => {
+    const mark = el.querySelector('.ds-chat__ticks'), meta = el.querySelector('.ds-chat__meta');
+    const css = getComputedStyle(mark);
+    return { read: mark.textContent === '✓✓', color: css.color === getComputedStyle(el).color, stroke: css.webkitTextStrokeWidth,
+      opacity: getComputedStyle(meta).opacity * css.opacity, time: getComputedStyle(meta).opacity * getComputedStyle(meta.firstElementChild).opacity };
+  }));
+  assert.ok(own.length, why);
+  for (const m of own) assert.deepEqual(m, { read: m.read, color: true, stroke: m.read ? '0.3px' : '0px', opacity: m.read ? 1 : 0.7, time: 0.7 }, why);
+}
 const SENT = 'я✓Отправлено', READ = 'я✓✓Прочитано';
 
 test('081: напоминание подопечному и галочки в переписке', async (t) => {
@@ -145,6 +156,8 @@ test('081: напоминание подопечному и галочки в п
   await marksBecome(wardPage, ['он', READ], 'при новом открытии — прочитано');
   await send(z.ward, 'santa', 'И синий цвет');
   await marksBecome(wardPage, ['он', READ, SENT], 'новое — не прочитано');
+  await looksRight(wardPage, 'прочитанное и отправленное рядом');
+  await snap(wardPage, '06-read-and-sent');
   await send(z.santa, 'ward', 'Понял!');
   await marksBecome(wardPage, ['он', READ, READ, 'он'], 'Санта ответил — прочитано всё до ответа');
   await marksBecome(page, [READ, 'он', 'он', READ], 'подопечный читает с открытой перепиской');
@@ -154,6 +167,7 @@ test('081: напоминание подопечному и галочки в п
   await dark.locator('.ds-tab', { hasText: 'Подопечный' }).click();
   await dark.locator('#main .ds-btn', { hasText: 'Написать подопечному' }).click();
   await marksBecome(dark, [READ, 'он', 'он', READ]);
+  await looksRight(dark, 'тёмная тема');
   await snap(dark, '05-chat-dark');
 
   // ---------- 320 px на каждом языке ----------
