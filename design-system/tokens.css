@@ -80,6 +80,7 @@
   --ds-weight-bold: 750;
   --ds-tracking-tight: -0.01em;
   --ds-tracking-caps: 0.03em;
+  --ds-tracking-ticks: -0.3em; /* «✓✓» в переписке (081): вторая галочка заходит на первую */
 
   /* ---------- Отступы: шкала 4 px ---------- */
   --ds-space-0: 0;

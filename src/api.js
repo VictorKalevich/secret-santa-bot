@@ -16,7 +16,7 @@ import {
   saveEventSettings, setRing, setRegistration, regenInvite, setAvoidPrevious,
 } from './events.js';
 import { checkDraw, runDraw, removeMember, insertMember, cancelDraw, forceCancelDraw, checkSwap, swapWards } from './pairs.js';
-import { sendChatMessage, chatHistory } from './chat.js';
+import { sendChatMessage, chatHistory, remindWard } from './chat.js';
 import { grantAdmin, revokeAdmin, transferEventOwner, transferBotOwnership, transferAccount } from './roles.js';
 import { canCreate, CREATE_RIGHT } from './creation.js';
 import { botAudit, eventsPage, peopleView, setCreator } from './bot-owner.js';
@@ -169,6 +169,8 @@ export const ACTIONS = {
     finished: true,
     run: (ctx, body, ev) => chatHistory(ctx, ev, body.with === 'santa' ? 'santa' : 'ward', Number(body.after) || 0),
   },
+  // 081: Санта напоминает подопечному об ответе; check — только проверить, до окна подтверждения
+  'chat.remind': { role: MEMBER, event: true, finished: true, run: async (ctx, body, ev) => out(await remindWard(ctx, ev, { check: !!body.check }), none) },
   // ---------- обращения к организатору (012): изменения — пока открыта переписка (support.js) ----------
   'support.get': { role: MEMBER, event: true, finished: true, run: (ctx, body, ev) => participantView(ctx, ev) },
   'support.send': {

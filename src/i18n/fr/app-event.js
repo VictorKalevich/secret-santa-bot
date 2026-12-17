@@ -19,6 +19,9 @@ export default {
   'app.event.chat.santaHint': 'Besoin de préciser quelque chose ou de répondre à une question ?',
   'app.event.chat.wardTitle': "Conversation avec ton destinataire",
   'app.event.chat.wardHint': 'Une question ?',
+  'app.event.chat.remind': '🔔 Rappeler de répondre',
+  'app.event.chat.remindConfirm': 'Rappeler à ton destinataire que le Père Noël attend sa réponse ?',
+  'app.event.chat.reminded': 'Rappel envoyé.',
   // "Letter"
   'app.event.letter.title': "Lettre au Père Noël secret",
   'app.event.letter.placeholderShort': "Cher Père Noël, cette année, je rêve de…",

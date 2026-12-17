@@ -21,6 +21,8 @@ export default {
   'app.sheet.chat.emptyWard': 'Aquí todavía no hay nada. Escribe a tu destinatario: verá el mensaje de parte de «Santa secreto» y podrá responder.',
   'app.sheet.chat.emptySanta': 'Aquí todavía no hay nada. Escribe a tu Santa: te responderá aquí mismo.',
   'app.sheet.chat.unsent': 'El mensaje no se envió. ¿Cerrar el chat?',
+  'app.sheet.chat.sent': 'Enviado',
+  'app.sheet.chat.read': 'Leído',
   // Participant support requests
   'app.sheet.support.title': 'Consultas',
   'app.sheet.support.placeholder': 'Mensaje sobre el evento…',

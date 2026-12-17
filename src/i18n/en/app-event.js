@@ -19,6 +19,9 @@ export default {
   'app.event.chat.santaHint': 'Want to clarify something or answer a question?',
   'app.event.chat.wardTitle': 'Chat with giftee',
   'app.event.chat.wardHint': 'Got a question?',
+  'app.event.chat.remind': '🔔 Remind to reply',
+  'app.event.chat.remindConfirm': 'Send your giftee a reminder that Santa is waiting for a reply?',
+  'app.event.chat.reminded': 'Reminder sent.',
   // "Letter"
   'app.event.letter.title': 'Letter to Secret Santa',
   'app.event.letter.placeholderShort': 'Dear Santa! This year I’m dreaming of…',

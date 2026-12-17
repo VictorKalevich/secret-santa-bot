@@ -19,6 +19,10 @@ export default {
   'app.event.chat.santaHint': 'Хочешь что-то уточнить или ответить на вопрос?',
   'app.event.chat.wardTitle': 'Переписка с подопечным',
   'app.event.chat.wardHint': 'Есть вопрос?',
+  // 081: напоминание подопечному об ответе
+  'app.event.chat.remind': '🔔 Напомнить об ответе',
+  'app.event.chat.remindConfirm': 'Отправить подопечному напоминание, что Санта ждёт ответа?',
+  'app.event.chat.reminded': 'Напоминание отправлено.',
   // «Письмо»
   'app.event.letter.title': 'Письмо Тайному Санте',
   'app.event.letter.placeholderShort': 'Дорогой Санта! В этом году я мечтаю о…',

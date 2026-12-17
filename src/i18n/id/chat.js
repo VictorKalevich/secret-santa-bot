@@ -13,4 +13,8 @@ export default {
   'chat.fromSanta': '💬 <b>{santa} ({title}) menulis:</b>\n\n{text}',
   'chat.fromWard': '💬 <b>Penerima kadomu menulis ({title}):</b>\n\n{text}',
   'chat.historyButton': '💬 Semua obrolan',
+  'chat.remind': '🔔 <b>Santa menunggu balasanmu</b> ({title})',
+  'chat.remindEmpty': 'Ajukan pertanyaan dulu — belum ada yang perlu diingatkan.',
+  'chat.remindAnswered': 'Penerima kado sudah membalas — balasannya ada di obrolan.',
+  'chat.remindRecent': 'Pengingat sudah dikirim — bisa diulang sekali per jam.',
 };

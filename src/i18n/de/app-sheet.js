@@ -21,6 +21,8 @@ export default {
   'app.sheet.chat.emptyWard': 'Hier ist noch nichts. Schreib deinem Wichtelkind – es bekommt die Nachricht von «Wichtel» und kann antworten.',
   'app.sheet.chat.emptySanta': 'Hier ist noch nichts. Schreib deinem Wichtel – er antwortet hier.',
   'app.sheet.chat.unsent': 'Nachricht nicht gesendet. Chat schließen?',
+  'app.sheet.chat.sent': 'Gesendet',
+  'app.sheet.chat.read': 'Gelesen',
   // Participant requests (012)
   'app.sheet.support.title': 'Anliegen',
   'app.sheet.support.placeholder': 'Nachricht zur Runde…',

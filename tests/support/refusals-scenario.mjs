@@ -7,7 +7,7 @@
 // слов подтверждения, людей и текстов) — опасные действия получают отказ по данным, а не по правам. Админ и владелец
 // в ситуациях `admin` и `owner` вызывают каждое действие на свежем событии (как tests/rights.test.mjs).
 //
-// Действия, появившиеся после эталона (035: NEW_ACTIONS, 038: NEW_ACTIONS_038, 041, 048, 051, 061, 063, 067, 078, 080), проходят те
+// Действия, появившиеся после эталона (035: NEW_ACTIONS, 038: NEW_ACTIONS_038, 041, 048, 051, 061, 063, 067, 078, 080, 081), проходят те
 // же ситуации отдельными проходами в самом конце — номера событий и тексты прежних случаев не сдвигаются; их ответы —
 // новые ключи эталона «035 …», «038 …», «041 …», «048 …», «051 …», «061 …» и «063 …» (063 — ещё и второй мир,
 // открытый бот: «063 open …»). 062: действий семей и маски (040) нет; 063: нет действий комнат (051, 052) и
@@ -54,6 +54,8 @@ export const NEW_ACTIONS_067 = [
 export const NEW_ACTIONS_078 = ['menu.get', 'menu.add', 'menu.claim', 'menu.delete'];
 // 080: переименование блюда
 export const NEW_ACTIONS_080 = ['menu.rename'];
+// 081: напоминание подопечному об ответе
+export const NEW_ACTIONS_081 = ['chat.remind'];
 
 const MISSING = 999999;
 const WEEK = 7 * 24 * 3600 * 1000;
@@ -354,6 +356,25 @@ export async function runRefusals() {
   for (const [name, user, action, b, title] of extra080) {
     await record(`080 extra ${name}`, user, action, { event: E, dish: title ? dish(title) : MISSING, ...b });
   }
+
+  // ---------- 081: напоминание подопечному — те же ситуации; сообщений нет, вопрос задан, повтор, ответили ----------
+  for (const [name, user, ev] of situations) {
+    for (const a of NEW_ACTIONS_081) await record(`081 ${name} ${a}`, user, a, body(await ev()));
+  }
+  // Своё событие после жеребьёвки: три участника, Санта — первый
+  const R = (await w.api(boss, 'event.create', { title: 'Напоминание', participate: true })).event.id;
+  const code = /start=(inv_[a-z0-9]+)/.exec((await w.api(boss, 'admin.state', { event: R })).settings.invite_link)[1];
+  for (const u of [adm, member]) await w.say(u, '/start ' + code);
+  await record('081 extra before-draw', member, 'chat.remind', { event: R });
+  await w.api(boss, 'admin.draw', { event: R });
+  const ward = w.query('SELECT ward FROM pairs WHERE event_id = ? AND santa = ?', R, member.id)[0].ward;
+  await record('081 extra empty', member, 'chat.remind', { event: R, check: true });
+  await w.api(member, 'message.send', { event: R, to: 'ward', text: 'Какой размер?' });
+  await record('081 extra check', member, 'chat.remind', { event: R, check: true });
+  await record('081 extra sent', member, 'chat.remind', { event: R });
+  await record('081 extra recent', member, 'chat.remind', { event: R });
+  await w.api([boss, adm].find((u) => u.id === ward), 'message.send', { event: R, to: 'santa', text: 'M' });
+  await record('081 extra answered', member, 'chat.remind', { event: R });
   await openRefusals(cases);
   return { actions: ACTION_LIST, cases };
 }

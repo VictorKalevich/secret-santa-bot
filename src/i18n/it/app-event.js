@@ -19,6 +19,9 @@ export default {
   'app.event.chat.santaHint': 'Vuoi chiarire qualcosa o rispondere a una domanda?',
   'app.event.chat.wardTitle': "Chat con il destinatario",
   'app.event.chat.wardHint': 'Hai una domanda?',
+  'app.event.chat.remind': '🔔 Ricorda di rispondere',
+  'app.event.chat.remindConfirm': 'Inviare al destinatario un promemoria che Babbo Natale aspetta la sua risposta?',
+  'app.event.chat.reminded': 'Promemoria inviato.',
   // "Letter"
   'app.event.letter.title': "Letterina a Babbo Natale",
   'app.event.letter.placeholderShort': "Caro Babbo Natale, quest'anno vorrei tanto…",

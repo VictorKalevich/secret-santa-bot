@@ -17,6 +17,8 @@ export default {
   'app.sheet.chat.emptyWard': "Burası henüz boş. Alıcına yaz — mesajı Gizli Noel Baba'dan gelmiş olarak görecek ve yanıt verebilecek.",
   'app.sheet.chat.emptySanta': "Burası henüz boş. Noel Baba'na yaz — yanıtı da burada verecek.",
   'app.sheet.chat.unsent': "Mesaj gönderilmedi. Yazışma kapatılsın mı?",
+  'app.sheet.chat.sent': 'Gönderildi',
+  'app.sheet.chat.read': 'Okundu',
   'app.sheet.support.title': "Talepler",
   'app.sheet.support.placeholder': "Etkinlikle ilgili mesaj…",
   'app.sheet.support.intro': "Yeni talebi sahip ve yöneticiler alır. Talebi üstlenen kişi yanıt verir. Alıcının ismini gizli tut.",

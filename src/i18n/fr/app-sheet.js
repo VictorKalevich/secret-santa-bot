@@ -21,6 +21,8 @@ export default {
   'app.sheet.chat.emptyWard': "C'est encore vide ici. Écris à ton destinataire — il verra un message du « Père Noël secret » et pourra répondre.",
   'app.sheet.chat.emptySanta': "C'est encore vide ici. Écris à ton Père Noël — il te répondra ici.",
   'app.sheet.chat.unsent': "Le message n'est pas envoyé. Fermer la conversation ?",
+  'app.sheet.chat.sent': 'Envoyé',
+  'app.sheet.chat.read': 'Lu',
   // Participant requests (012)
   'app.sheet.support.title': "Questions",
   'app.sheet.support.placeholder': "Message sur l'événement…",

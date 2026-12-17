@@ -19,6 +19,9 @@ export default {
   'app.event.chat.santaHint': '¿Quieres aclarar algo o responder a una pregunta?',
   'app.event.chat.wardTitle': 'Chat con tu destinatario',
   'app.event.chat.wardHint': '¿Tienes una pregunta?',
+  'app.event.chat.remind': '🔔 Recordar que responda',
+  'app.event.chat.remindConfirm': '¿Enviar a tu destinatario un recordatorio de que Santa espera su respuesta?',
+  'app.event.chat.reminded': 'Recordatorio enviado.',
   // Letter
   'app.event.letter.title': 'Carta a tu Santa secreto',
   'app.event.letter.placeholderShort': 'Querido Santa: este año sueño con…',

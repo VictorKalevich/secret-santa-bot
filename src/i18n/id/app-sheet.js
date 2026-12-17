@@ -21,6 +21,8 @@ export default {
   'app.sheet.chat.emptyWard': 'Masih kosong. Kirim pesan ke penerima kado — dia akan melihat pesan dari «Secret Santa» dan bisa membalas.',
   'app.sheet.chat.emptySanta': 'Masih kosong. Kirim pesan ke Santa-mu — dia akan membalas di sini.',
   'app.sheet.chat.unsent': 'Pesan belum terkirim. Tutup obrolan?',
+  'app.sheet.chat.sent': 'Terkirim',
+  'app.sheet.chat.read': 'Dibaca',
   // Participant support requests
   'app.sheet.support.title': 'Tiket',
   'app.sheet.support.placeholder': 'Pesan tentang acara…',

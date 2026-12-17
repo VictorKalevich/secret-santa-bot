@@ -19,6 +19,9 @@ export default {
   'app.event.chat.santaHint': 'Quer esclarecer algo ou responder a uma pergunta?',
   'app.event.chat.wardTitle': 'Conversa com o presenteado',
   'app.event.chat.wardHint': 'Tem alguma dúvida?',
+  'app.event.chat.remind': '🔔 Lembrar de responder',
+  'app.event.chat.remindConfirm': 'Enviar ao presenteado um lembrete de que o Papai Noel está esperando a resposta?',
+  'app.event.chat.reminded': 'Lembrete enviado.',
   // "Letter"
   'app.event.letter.title': 'Carta ao Papai Noel secreto',
   'app.event.letter.placeholderShort': 'Querido Papai Noel! Este ano eu sonho com…',

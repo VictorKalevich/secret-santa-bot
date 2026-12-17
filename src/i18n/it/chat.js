@@ -13,4 +13,8 @@ export default {
   'chat.fromSanta': "💬 <b>{santa} ({title}) scrive:</b>\n\n{text}",
   'chat.fromWard': "💬 <b>Ti scrive il tuo destinatario ({title}):</b>\n\n{text}",
   'chat.historyButton': "💬 Tutta la chat",
+  'chat.remind': '🔔 <b>Babbo Natale aspetta la tua risposta</b> ({title})',
+  'chat.remindEmpty': "Prima fai una domanda: non c'è ancora nulla da ricordare.",
+  'chat.remindAnswered': 'Il destinatario ha già risposto: la risposta è nella chat.',
+  'chat.remindRecent': "Il promemoria è già stato inviato: puoi ripeterlo una volta all'ora.",
 };

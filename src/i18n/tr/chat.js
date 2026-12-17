@@ -10,4 +10,8 @@ export default {
   'chat.fromSanta': "💬 <b>{santa} ({title}) yazıyor:</b>\n\n{text}",
   'chat.fromWard': "💬 <b>Alıcın sana yazıyor ({title}):</b>\n\n{text}",
   'chat.historyButton': "💬 Tüm yazışma",
+  'chat.remind': '🔔 <b>Noel Baba cevabını bekliyor</b> ({title})',
+  'chat.remindEmpty': 'Önce bir soru sor — henüz hatırlatacak bir şey yok.',
+  'chat.remindAnswered': 'Alıcın zaten cevap verdi — cevap yazışmada.',
+  'chat.remindRecent': 'Hatırlatma zaten gönderildi — saatte bir kez tekrarlayabilirsin.',
 };

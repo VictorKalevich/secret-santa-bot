@@ -19,6 +19,9 @@ export default {
   'app.event.chat.santaHint': 'Chcesz coś doprecyzować albo odpowiedzieć na pytanie?',
   'app.event.chat.wardTitle': 'Czat z podopiecznym',
   'app.event.chat.wardHint': 'Masz pytanie?',
+  'app.event.chat.remind': '🔔 Przypomnij o odpowiedzi',
+  'app.event.chat.remindConfirm': 'Wysłać podopiecznemu przypomnienie, że Mikołaj czeka na odpowiedź?',
+  'app.event.chat.reminded': 'Przypomnienie wysłane.',
   // "Letter"
   'app.event.letter.title': 'List do Tajemniczego Mikołaja',
   'app.event.letter.placeholderShort': 'Drogi Mikołaju! W tym roku marzę o…',

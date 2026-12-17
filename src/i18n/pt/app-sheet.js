@@ -21,6 +21,8 @@ export default {
   'app.sheet.chat.emptyWard': 'Ainda está vazio. Escreva para o presenteado — ele vai ver a mensagem do “Papai Noel secreto” e poderá responder.',
   'app.sheet.chat.emptySanta': 'Ainda está vazio. Escreva para seu Papai Noel — ele vai responder aqui mesmo.',
   'app.sheet.chat.unsent': 'A mensagem não foi enviada. Fechar a conversa?',
+  'app.sheet.chat.sent': 'Enviada',
+  'app.sheet.chat.read': 'Lida',
   // Participant support requests (012)
   'app.sheet.support.title': 'Chamados',
   'app.sheet.support.placeholder': 'Mensagem sobre o evento…',

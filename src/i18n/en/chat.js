@@ -13,4 +13,8 @@ export default {
   'chat.fromSanta': '💬 <b>{santa} ({title}) writes:</b>\n\n{text}',
   'chat.fromWard': '💬 <b>Your giftee ({title}) writes:</b>\n\n{text}',
   'chat.historyButton': '💬 Whole chat',
+  'chat.remind': '🔔 <b>Santa is waiting for your reply</b> ({title})',
+  'chat.remindEmpty': 'Ask a question first — there’s nothing to remind about yet.',
+  'chat.remindAnswered': 'Your giftee has already replied — see the chat.',
+  'chat.remindRecent': 'A reminder has already been sent — you can send one once an hour.',
 };

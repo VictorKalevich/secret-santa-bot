@@ -21,6 +21,8 @@ export default {
   'app.sheet.chat.emptyWard': 'Na razie pusto. Napisz do podopiecznego — zobaczy wiadomość od „Tajemniczego Mikołaja” i będzie mógł odpowiedzieć.',
   'app.sheet.chat.emptySanta': 'Na razie pusto. Napisz do swojego Mikołaja — odpowie tutaj.',
   'app.sheet.chat.unsent': 'Wiadomość nie została wysłana. Zamknąć czat?',
+  'app.sheet.chat.sent': 'Wysłano',
+  'app.sheet.chat.read': 'Przeczytano',
   // Participant requests (012)
   'app.sheet.support.title': 'Zgłoszenia',
   'app.sheet.support.placeholder': 'Wiadomość w sprawie wydarzenia…',

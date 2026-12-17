@@ -25,8 +25,10 @@ async function join(w, u, code) {
 
 // Колонки пар: у Санты — его статусы, у подопечного — его. Новая колонка в pairs — решить, чья она, здесь.
 // Маска (040) — выбор Санты: остаётся у него (с 062 код её не пишет, колонка осталась ради отката); отметки подарка и
-// посылка — с 064 так же; что Санта видел из письма (070, seen_letter_at) — его статус, как seen_text
-const SANTA_COLS = ['seen_text', 'seen_letter_at', 'notified_at', 'gift_ready', 'mask', 'gift_sent', 'sent_date', 'carrier', 'tracking', 'shipment_version'];
+// посылка — с 064 так же; что Санта видел из письма (070, seen_letter_at) — его статус, как seen_text; когда
+// напоминал подопечному (081) — тоже
+const SANTA_COLS = ['seen_text', 'seen_letter_at', 'notified_at', 'gift_ready', 'mask', 'gift_sent', 'sent_date', 'carrier', 'tracking', 'shipment_version',
+  'reminded_at'];
 const WARD_COLS = ['gift_received', 'gift_received_at'];
 
 // Другая допустимая расстановка: у каждого Санты подопечный сменился, никто не дарит себе. Колонки Санты остаются у
@@ -101,6 +103,7 @@ before(async () => {
   w.sql(`UPDATE pairs SET gift_sent = 1, tracking = 'PRIVATE-042', shipment_version = 2 WHERE event_id = ${E1} AND santa = ${people[0].id}`);
   w.sql(`UPDATE pairs SET gift_received = 1, gift_received_at = 1 WHERE event_id = ${E1} AND ward IN (${people[5].id}, ${people[6].id})`);
   await w.api(people[1], 'message.send', { event: E1, to: 'ward', text: 'Привет, подопечный!' });
+  await w.api(people[1], 'chat.remind', { event: E1 });
   await w.api(people[2], 'message.send', { event: E1, to: 'santa', text: 'Привет, Санта!' });
   await w.api(people[6], 'support.send', { event: E1, text: 'Вопрос организатору: метка обращения S7Q.' });
   thread = w.query('SELECT id FROM support_threads WHERE event_id = ?', E1)[0].id;
@@ -186,6 +189,7 @@ test('тайна: закреплённые пары видит только вл
 test('тайна: действия участника — только участникам события', async () => {
   const actions = [
     ['ward.get', {}], ['chat.get', { with: 'ward' }], ['chat.get', { with: 'santa' }], ['message.send', { to: 'ward', text: 'x' }],
+    ['chat.remind', {}], ['chat.remind', { check: true }],
     ['wishlist.save', { text: 'x' }], ['support.get', {}], ['support.send', { text: 'x' }], ['support.close', {}],
   ];
   // Посторонний — участник только E2; админ и владелец не участвуют в E1
@@ -245,6 +249,7 @@ test('тайна: сообщения участникам — без имени 
   for (const [i, u] of people.slice(0, 7).entries()) {
     await z.api(u, 'ward.get', { event: F });
     await z.api(u, 'message.send', { event: F, to: 'ward', text: 'Привет! Как дела?' });
+    await z.api(u, 'chat.remind', { event: F });
     await z.api(u, 'message.send', { event: F, to: 'santa', text: 'Спасибо, Санта!' });
     await z.api(u, 'wishlist.save', { event: F, text: seq(i) }); // Санте — «письмо обновлено» (cron)
   }

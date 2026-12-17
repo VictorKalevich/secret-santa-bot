@@ -19,6 +19,9 @@ export default {
   'app.event.chat.santaHint': 'Mau menanyakan sesuatu atau menjawab pertanyaan?',
   'app.event.chat.wardTitle': 'Obrolan dengan penerima kado',
   'app.event.chat.wardHint': 'Ada pertanyaan?',
+  'app.event.chat.remind': '🔔 Ingatkan untuk membalas',
+  'app.event.chat.remindConfirm': 'Kirim pengingat ke penerima kado bahwa Santa menunggu balasan?',
+  'app.event.chat.reminded': 'Pengingat terkirim.',
   // "Letter"
   'app.event.letter.title': 'Surat untuk Secret Santa',
   'app.event.letter.placeholderShort': 'Santa yang baik! Tahun ini aku ingin sekali…',

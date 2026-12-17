@@ -21,6 +21,8 @@ export default {
   'app.sheet.chat.emptyWard': 'Nothing here yet. Write to your giftee — they’ll see a message from “Secret Santa” and can reply.',
   'app.sheet.chat.emptySanta': 'Nothing here yet. Write to your Santa — they’ll reply right here.',
   'app.sheet.chat.unsent': 'Your message wasn’t sent. Close the chat?',
+  'app.sheet.chat.sent': 'Sent',
+  'app.sheet.chat.read': 'Read',
   // Participant support requests (012)
   'app.sheet.support.title': 'Support requests',
   'app.sheet.support.placeholder': 'Message about the event…',

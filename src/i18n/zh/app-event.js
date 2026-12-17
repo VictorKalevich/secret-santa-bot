@@ -19,6 +19,9 @@ export default {
   'app.event.chat.santaHint': '想确认点什么或回答问题？',
   'app.event.chat.wardTitle': '与收礼人的聊天',
   'app.event.chat.wardHint': '有问题？',
+  'app.event.chat.remind': '🔔 提醒回复',
+  'app.event.chat.remindConfirm': '要提醒收礼人，圣诞老人在等回复吗？',
+  'app.event.chat.reminded': '提醒已发送。',
   // "Letter"
   'app.event.letter.title': '给神秘圣诞老人的心愿信',
   'app.event.letter.placeholderShort': '亲爱的圣诞老人！今年我最想要的是…',

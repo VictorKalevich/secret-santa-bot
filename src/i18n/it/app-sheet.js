@@ -21,6 +21,8 @@ export default {
   'app.sheet.chat.emptyWard': "Ancora niente qui. Scrivi al destinatario: vedrà un messaggio da «Babbo Natale segreto» e potrà rispondere.",
   'app.sheet.chat.emptySanta': "Ancora niente qui. Scrivi al tuo Babbo Natale: ti risponderà qui.",
   'app.sheet.chat.unsent': "Il messaggio non è stato inviato. Chiudere la chat?",
+  'app.sheet.chat.sent': 'Inviato',
+  'app.sheet.chat.read': 'Letto',
   // Participant tickets (012)
   'app.sheet.support.title': "Assistenza",
   'app.sheet.support.placeholder': "Messaggio sull'evento…",

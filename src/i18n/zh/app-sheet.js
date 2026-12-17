@@ -21,6 +21,8 @@ export default {
   'app.sheet.chat.emptyWard': '这里还是空的。给收礼人发条消息吧：对方会看到来自“神秘圣诞老人”的消息，并且可以回复。',
   'app.sheet.chat.emptySanta': '这里还是空的。给你的圣诞老人发条消息吧，对方会在这里回复。',
   'app.sheet.chat.unsent': '消息还没发送。要关闭聊天吗？',
+  'app.sheet.chat.sent': '已发送',
+  'app.sheet.chat.read': '已读',
   // Participant requests (012)
   'app.sheet.support.title': '求助',
   'app.sheet.support.placeholder': '关于活动的消息…',

@@ -11,4 +11,8 @@ export default {
   'chat.fromSanta': '💬 <b>{santa} ({title}) pisze:</b>\n\n{text}',
   'chat.fromWard': '💬 <b>Pisze do Ciebie Twój podopieczny ({title}):</b>\n\n{text}',
   'chat.historyButton': '💬 Cały czat',
+  'chat.remind': '🔔 <b>Mikołaj czeka na twoją odpowiedź</b> ({title})',
+  'chat.remindEmpty': 'Najpierw zadaj pytanie — na razie nie ma o czym przypominać.',
+  'chat.remindAnswered': 'Podopieczny już odpowiedział — odpowiedź jest na czacie.',
+  'chat.remindRecent': 'Przypomnienie zostało już wysłane — ponowić można raz na godzinę.',
 };

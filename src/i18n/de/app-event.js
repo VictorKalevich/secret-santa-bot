@@ -19,6 +19,9 @@ export default {
   'app.event.chat.santaHint': 'Möchtest du etwas klären oder eine Frage beantworten?',
   'app.event.chat.wardTitle': 'Chat mit deinem Wichtelkind',
   'app.event.chat.wardHint': 'Eine Frage?',
+  'app.event.chat.remind': '🔔 An die Antwort erinnern',
+  'app.event.chat.remindConfirm': 'Dein Wichtelkind daran erinnern, dass sein Wichtel auf eine Antwort wartet?',
+  'app.event.chat.reminded': 'Erinnerung verschickt.',
   // "Wish list"
   'app.event.letter.title': 'Wunschzettel für deinen Wichtel',
   'app.event.letter.placeholderShort': 'Lieber Wichtel! Dieses Jahr wünsche ich mir …',

@@ -774,3 +774,25 @@ test('база с данными «до 0027»: прежние строки те
   // от противного: таблица уже есть — повтор миграции падает (Wrangler применяет её один раз)
   assert.throws(() => w.sql(SQL27), /table dishes already exists/);
 });
+
+// ---------- 081: миграция 0028 — напоминание подопечному (specs/081-chat-remind-receipts/contracts/chat.md) ----------
+
+const SQL28 = readFileSync(new URL('0028_chat_remind.sql', MIGRATIONS_DIR), 'utf8');
+
+test('0028: только колонка pairs.reminded_at и версия схемы 28; база с данными — прежние строки те же', async () => {
+  assert.deepEqual(statementsOf(SQL28), [
+    'ALTER TABLE pairs ADD COLUMN reminded_at INTEGER NOT NULL DEFAULT 0',
+    "INSERT INTO settings (key, value) VALUES ('schema', '28') ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+  ]);
+  const { w } = await filledWorld();
+  w.sql("ALTER TABLE pairs DROP COLUMN reminded_at; UPDATE settings SET value = '27' WHERE key = 'schema'");
+  const before = snapshot(w);
+  w.sql(SQL28);
+  const after = snapshot(w);
+  assert.ok(after.pairs.length && after.pairs.every((r) => JSON.parse(r).reminded_at === 0), 'никому не напоминали');
+  assert.deepEqual(stripped(after.pairs, 'reminded_at'), before.pairs, 'пары — те же значения');
+  const schema = (snap) => snap.settings.map((r) => JSON.parse(r)).find((r) => r.key === 'schema').value;
+  assert.deepEqual([schema(before), schema(after)], ['27', '28']);
+  for (const t of Object.keys(before).filter((t) => !['pairs', 'settings'].includes(t))) assert.deepEqual(after[t], before[t], t);
+  assert.throws(() => w.sql(SQL28), /duplicate column name: reminded_at/);
+});

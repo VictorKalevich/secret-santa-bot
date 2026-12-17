@@ -6219,6 +6219,102 @@
   "080 extra delete-foreign-free": {
    "status": 200,
    "error": null
+  },
+  "081 stranger chat.remind": {
+   "status": 403,
+   "error": "Сначала зарегистрируйся по пригласительной ссылке."
+  },
+  "081 outsider chat.remind": {
+   "status": 403,
+   "error": "Ты не участвуешь в этом событии."
+  },
+  "081 member chat.remind": {
+   "status": 400,
+   "error": "У тебя пока нет подопечного."
+  },
+  "081 admin chat.remind": {
+   "status": 403,
+   "error": "Ты не участвуешь в этом событии."
+  },
+  "081 owner chat.remind": {
+   "status": 403,
+   "error": "Ты не участвуешь в этом событии."
+  },
+  "081 missing-owner chat.remind": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "081 missing-admin chat.remind": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "081 missing-member chat.remind": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "081 none-owner chat.remind": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "081 none-admin chat.remind": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "081 none-member chat.remind": {
+   "status": 404,
+   "error": "Событие не найдено."
+  },
+  "081 finished-owner chat.remind": {
+   "status": 403,
+   "error": "Ты не участвуешь в этом событии."
+  },
+  "081 finished-admin chat.remind": {
+   "status": 403,
+   "error": "Ты не участвуешь в этом событии."
+  },
+  "081 finished-member chat.remind": {
+   "status": 400,
+   "error": "У тебя пока нет подопечного."
+  },
+  "081 finished-delivery-member chat.remind": {
+   "status": 400,
+   "error": "У тебя пока нет подопечного."
+  },
+  "081 finished-old-owner chat.remind": {
+   "status": 403,
+   "error": "Ты не участвуешь в этом событии."
+  },
+  "081 finished-old-admin chat.remind": {
+   "status": 403,
+   "error": "Ты не участвуешь в этом событии."
+  },
+  "081 finished-old-member chat.remind": {
+   "status": 400,
+   "error": "Событие завершено больше недели назад — переписка только для чтения."
+  },
+  "081 extra before-draw": {
+   "status": 400,
+   "error": "У тебя пока нет подопечного."
+  },
+  "081 extra empty": {
+   "status": 400,
+   "error": "Сначала задай вопрос — напоминать пока не о чем."
+  },
+  "081 extra check": {
+   "status": 200,
+   "error": null
+  },
+  "081 extra sent": {
+   "status": 200,
+   "error": null
+  },
+  "081 extra recent": {
+   "status": 400,
+   "error": "Напоминание уже отправлено — повторить можно раз в час."
+  },
+  "081 extra answered": {
+   "status": 400,
+   "error": "Подопечный уже ответил — ответ в переписке."
   }
  }
 }

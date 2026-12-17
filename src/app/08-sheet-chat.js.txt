@@ -217,9 +217,33 @@
     const title = withWhom === 'ward' ? t('app.event.chat.wardTitle') : t('app.sheet.chat.yourSanta');
     const note = ui.hint(withWhom === 'ward' ? t('app.sheet.chat.youAre', { santa: t('app.event.santa') }) : t('app.sheet.chat.santaKnows'));
 
+    // Галочки у своих сообщений (081): «✓» — отправлено, «✓✓» — собеседник открыл переписку или ответил. readTo —
+    // номер последнего прочитанного: read_to из chat.get (подопечному — только при открытии) или любое сообщение
+    // собеседника (ответил — прочитал всё до ответа)
+    let readTo = 0;
+    const ticks = new Map();
+    const paintTick = (id) => {
+      const read = id <= readTo;
+      const el = ticks.get(id);
+      el.textContent = read ? '✓✓' : '✓';
+      el.setAttribute('aria-label', t(read ? 'app.sheet.chat.read' : 'app.sheet.chat.sent'));
+    };
+    // истина — прочитано что-то ещё
+    const markRead = (to) => {
+      if (!(to > readTo)) return false;
+      readTo = to;
+      for (const id of ticks.keys()) paintTick(id);
+      return true;
+    };
+    const tick = (m) => {
+      if (!m.mine) return null;
+      ticks.set(m.id, h('span', { class: 'ds-chat__ticks', role: 'img' }));
+      paintTick(m.id);
+      return ticks.get(m.id);
+    };
     const bubble = (m) => {
       const el = h('div', { class: 'ds-chat__msg ' + (m.mine ? 'ds-chat__msg--mine' : 'ds-chat__msg--theirs') },
-        linkText(m.text), h('div', { class: 'ds-chat__meta' }, fmtTime(m.created_at)));
+        linkText(m.text), h('div', { class: 'ds-chat__meta' }, fmtTime(m.created_at), tick(m)));
       el.dataset.id = m.id;
       return el;
     };
@@ -232,6 +256,7 @@
         shown.add(m.id);
         const next = [...list.children].find((el) => Number(el.dataset.id) > m.id);
         list.insertBefore(bubble(m), next || null);
+        if (!m.mine) markRead(m.id);
       }
       list.scrollTop = list.scrollHeight;
       return true;
@@ -246,7 +271,8 @@
         list.replaceChildren(h('div', { class: 'ds-chat__empty' }, !d.writable ? t('app.sheet.chat.noneWere')
           : withWhom === 'ward' ? t('app.sheet.chat.emptyWard') : t('app.sheet.chat.emptySanta')));
       }
-      return add(d.messages);
+      const read = markRead(d.read_to);
+      return add(d.messages) || read;
     };
     c.send.addEventListener('click', () => busy(c.send, async () => {
       const text = c.ta.value;

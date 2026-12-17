@@ -71,6 +71,21 @@
     return btn;
   }
 
+  // «🔔 Напомнить об ответе» (081) — пока переписка открыта. Сначала проверка без отправки: причина отказа — до окна
+  function remindButton() {
+    if (!state.can.chat_write) return null;
+    const evId = state.evId;
+    const btn = ui.btn(t('app.event.chat.remind'), 'secondary', 'ds-btn--block');
+    btn.addEventListener('click', () => busy(btn, async () => {
+      await api('chat.remind', { event: evId, check: true });
+      if (!(await confirmBox(t('app.event.chat.remindConfirm')))) return;
+      await api('chat.remind', { event: evId });
+      haptic('success');
+      toast(t('app.event.chat.reminded'));
+    }));
+    return btn;
+  }
+
   // ---------- вкладка «Письмо» ----------
   // Печать «Прочитано» (070): Санта видел нынешнюю публикацию письма (letter_read). На экране то же, что он видел, —
   // печать; правки, которых он не видит, — бледная; новая публикация снимает letter_read до его следующего открытия
@@ -313,7 +328,7 @@
       ui.section(t('app.event.ward.letterTitle')),
       ui.card(letter, d.ward.updated_at && text.trim() ? ui.hint(t('app.event.ward.updated', { time: fmtTime(d.ward.updated_at) })) : null),
       ui.section(t('app.event.chat.wardTitle')),
-      ui.card(ui.hint(t('app.event.chat.wardHint')), chatButton('ward')),
+      ui.card(ui.hint(t('app.event.chat.wardHint')), chatButton('ward'), remindButton()),
     ].filter(Boolean));
   });
 
