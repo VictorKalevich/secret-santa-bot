@@ -2,7 +2,7 @@
 -- версии. Прежний код между миграцией 0023 и выкатом мог создать семью или надеть маску: семьи событий с «Учитывать
 -- семьи» становятся исключениями, маски стираются, семьи удаляются — те же операторы, что в 0023_remove_masks_families.sql.
 -- Схему не меняет; повтор ничего не меняет.
--- npx wrangler d1 execute <база> [--env second] --remote --file tools/masks-families-reconcile.sql
+-- npx wrangler d1 execute <база> --remote --file tools/masks-families-reconcile.sql
 
 INSERT OR IGNORE INTO exclusions (event_id, giver, receiver)
 SELECT e.id, a.user_id, b.user_id

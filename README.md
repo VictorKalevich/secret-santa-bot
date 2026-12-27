@@ -211,7 +211,7 @@ npx wrangler secret put ADMIN_SECRET
 | `TIMEZONE_OFFSET_HOURS` | `3` (Минск, UTC+3) | часовой пояс: по нему считаются даты события, час напоминаний и время в сообщениях |
 | `REMINDER_HOUR` | `10` | с какого часа по местному времени бот шлёт ежедневные напоминания и выполняет расписание событий |
 | `NOTIFY_DELAY_MINUTES` | `10` | сколько минут после последней правки письма бот ждёт, прежде чем сообщить Санте (чтобы не слать сообщение на каждую правку) |
-| `OPEN_BOT` | не задано (бот закрытый); у второго бота — `"1"` | `"1"` — [открытый бот](#открытый-бот): человек без ссылки регистрируется, назвав имя, и любой может создать своё событие. Убрать строку и выкатить заново — бот снова закрытый: созданные события остаются у своих владельцев, а новые создают только владелец бота и те, кому он разрешил |
+| `OPEN_BOT` | не задано (бот закрытый) | `"1"` — [открытый бот](#открытый-бот): человек без ссылки регистрируется, назвав имя, и любой может создать своё событие. Убрать строку и выкатить заново — бот снова закрытый: созданные события остаются у своих владельцев, а новые создают только владелец бота и те, кому он разрешил |
 
 Секреты задаются только командой `npx wrangler secret put <ИМЯ>` — в `wrangler.toml` их писать нельзя:
 
@@ -228,64 +228,7 @@ npx wrangler secret put ADMIN_SECRET
 поместилось в один запрос (всего 60 вызовов Telegram), досылает понемногу после обычных обращений людей к боту. Тексты
 профиля поменялись в новой версии — бот сам отправит их заново, открывать `/setup` не нужно.
 
-### Второй бот на отдельном аккаунте Cloudflare
-
-Тот же код можно запустить вторым ботом: другое имя в Telegram, свои люди и события, свой владелец. Код один — папка и
-git те же, а у второго бота свой Worker, своя база и свои секреты в окружении `second` (`wrangler.toml`, раздел
-`[env.second]`). Если он живёт на отдельном аккаунте Cloudflare, бесплатные лимиты (запросы, база, cron) у него свои,
-они считаются на аккаунт. Бот сам узнаёт своё имя и адрес на странице `/setup`, поэтому в коде менять ничего не надо.
-Нужна просто ещё одна группа людей в том же боте — это ещё одно событие со своим владельцем и администраторами
-([«Создание событий и права»](#создание-событий-и-права)), второй бот для этого не нужен.
-
-**Один раз:**
-
-1. У @BotFather — `/newbot`, запишите токен второго бота.
-2. Зарегистрируйте второй аккаунт Cloudflare на другую почту и подтвердите адрес. В нём откройте **Workers & Pages** и,
-   если попросит, выберите поддомен `workers.dev` (любой свободный).
-3. Во втором аккаунте: **Manage Account → Members → Invite** — пригласите почту основного аккаунта с ролью
-   **Super Administrator**, примите приглашение из письма. Теперь один вход Wrangler видит оба аккаунта:
-   `npx wrangler whoami` покажет два Account ID (если второго нет — `npx wrangler login` ещё раз).
-4. Впишите Account ID второго аккаунта в `[env.second]` → `account_id`. У первого бота `account_id` наверху файла
-   должен быть заполнен — иначе Wrangler, видя два аккаунта, спросит, куда выкатывать.
-5. База, таблицы, выкат — во втором аккаунте (это делает `--env second`):
-
-   ```powershell
-   npx wrangler d1 create secret-santa-db-2 --env second
-   # database_id из ответа → [[env.second.d1_databases]] в wrangler.toml
-   npx wrangler d1 migrations apply secret-santa-db-2 --env second --remote
-   npm run deploy:second
-   ```
-
-6. Секреты второго бота — свои, пароль `ADMIN_SECRET` — не такой, как у первого:
-
-   ```powershell
-   npx wrangler secret put BOT_TOKEN --env second
-   npx wrangler secret put ADMIN_SECRET --env second
-   ```
-
-7. Откройте `https://secret-santa-bot-2.<поддомен второго аккаунта>.workers.dev/setup`, введите `ADMIN_SECRET` второго
-   бота и перейдите по ссылке владельца в Telegram — дальше как в шагах 8–9 выше.
-
-**Дальше** каждая команда из этого README для второго бота — с `--env second` и базой `secret-santa-db-2` вместо
-`secret-santa-db`: `npm run deploy:second` вместо `npm run deploy`, копия базы, миграции, `deployments list`,
-`rollback`, `secret put` (шпаргалка — [ниже](#команды-для-каждого-бота)). Команды без `--env` относятся к первому
-боту; Wrangler при этом пишет «Multiple environments are defined…» — это предупреждение, для первого бота так и должно
-быть. Настройки `[vars]` у второго бота свои (`[env.second.vars]`): поменяли наверху — поменяйте и там. Второй бот
-**открытый** — у него в `[env.second.vars]` есть `OPEN_BOT = "1"` (у первого этой строки нет); сделать его закрытым —
-удалить строку и выполнить `npm run deploy:second`.
-
-### Команды для каждого бота
-
-У каждого бота свой Worker, своя база, свои секреты и своя история версий: команда для одного бота другого не трогает.
-
-| | Первый бот | Второй бот |
-|---|---|---|
-| Окружение Wrangler | без `--env` (верх `wrangler.toml`) | `--env second` (`[env.second]`) |
-| Worker | `secret-santa-bot` | `secret-santa-bot-2` |
-| База D1 | `secret-santa-db` | `secret-santa-db-2` |
-| Выкат | `npm run deploy` | `npm run deploy:second` |
-
-Первый бот:
+### Команды для управления ботом
 
 ```powershell
 npm run deploy                                               # выкатить код
@@ -298,27 +241,12 @@ npx wrangler d1 time-travel restore secret-santa-db --timestamp="2026-12-20T18:0
 npx wrangler tail                                            # логи в реальном времени
 ```
 
-Второй бот:
-
-```powershell
-npm run deploy:second
-npx wrangler deployments list --env second
-npx wrangler rollback <Version ID> --env second -m "откат"
-npx wrangler d1 migrations list secret-santa-db-2 --env second --remote
-npx wrangler d1 migrations apply secret-santa-db-2 --env second --remote
-npx wrangler d1 export secret-santa-db-2 --env second --remote --output "backup-secret-santa-db-2-$(Get-Date -Format yyyy-MM-dd-HHmm).sql"
-npx wrangler d1 time-travel restore secret-santa-db-2 --env second --timestamp="2026-12-20T18:00:00+03:00"
-npx wrangler tail --env second
-```
-
-- **Миграции** применяются к каждой базе отдельно. Новый код без своей миграции пишет «База не подготовлена» — порядок
+- **Миграции** применяются отдельной командой, выкат их не запускает. Новый код без своей миграции пишет «База не подготовлена» — порядок
   «миграция ↔ выкат» для конкретного обновления описан в [«Обновлении бота»](#обновление-бота).
-- **Обновить оба бота:** сначала второй, проверить его в Telegram, затем первый.
 - **Откат кода** базу не меняет. Если Wrangler при откате пишет «The following secrets have changed since version …»,
   ответьте `n`: у той версии прежние секреты, и бот вернулся бы к старому токену или паролю. Выберите версию, выкаченную
   после последней смены секретов.
-- **Откат базы** (`time-travel restore`) возвращает всю базу одного бота — всё, что сделано после того момента, пропадёт;
-  база другого бота не меняется. Сначала прочитайте [«Резервную копию и восстановление»](#резервная-копия-и-восстановление).
+- **Откат базы** (`time-travel restore`) возвращает всю базу — всё, что сделано после того момента, пропадёт. Сначала прочитайте [«Резервную копию и восстановление»](#резервная-копия-и-восстановление).
 
 ---
 
@@ -785,7 +713,7 @@ Italiano, Türkçe, Bahasa Indonesia, Polski. Язык выбирается та
 
 #### Открытый бот
 
-Бот открытый, если в его настройках `OPEN_BOT = "1"` ([«Настройки бота»](#настройки-бота); у второго бота так и есть).
+Бот открытый, если в его настройках `OPEN_BOT = "1"` ([«Настройки бота»](#настройки-бота)).
 Что меняется:
 
 - **Без ссылки.** Человек, который просто нашёл бота и нажал «Запустить», называет имя (бот предложит имя из Telegram), и
@@ -818,7 +746,7 @@ Italiano, Türkçe, Bahasa Indonesia, Polski. Язык выбирается та
 
 ### Брошенные события
 
-В обоих ботах (с обновления 064) раз в сутки, в час напоминаний, бот проверяет каждое идущее событие **без даты
+С обновления 064 раз в сутки, в час напоминаний, бот проверяет каждое идущее событие **без даты
 вручения** (событие с датой завершается само на 3-й день после неё):
 
 - жеребьёвки нет и в событие никто не вступил, кроме владельца и администраторов события (и владельца бота), — на **23-й
@@ -916,17 +844,11 @@ Wrangler пропускает. Миграция `0008_unread_index.sql` — то
 миграция `0015_companies.sql` применяется по порядку вместе с остальными, а сверку `tools/companies-reconcile.sql`
 выполнять не нужно.
 
-**Открытый бот (052).** Миграция `0016_open_bot.sql` (схема 18). Примените её **до** выката, в базу каждого бота своей
-командой: новый код без неё не работает («База не подготовлена»), прежний код с ней работает, так что откат кода
-безопасен. Первый бот остаётся закрытым (`OPEN_BOT` у него не задан), второй после выката становится открытым.
+**Открытый бот (052).** Миграция `0016_open_bot.sql` (схема 18). Примените её **до** выката:
+новый код без неё не работает («База не подготовлена»), прежний код с ней работает, так что откат кода безопасен. Бот
+остаётся закрытым, пока не задан `OPEN_BOT`.
 
 ```powershell
-# второй бот — сначала он, проверка, потом первый
-npx wrangler deployments list --env second                                   # Version ID — точка отката
-npx wrangler d1 export secret-santa-db-2 --env second --remote --output "backup-secret-santa-db-2-$(Get-Date -Format yyyy-MM-dd-HHmm).sql"
-npx wrangler d1 migrations apply secret-santa-db-2 --env second --remote     # 0016_open_bot.sql, схема 18
-npm run deploy:second
-# первый бот
 npx wrangler deployments list
 npx wrangler d1 export secret-santa-db --remote --output "backup-secret-santa-db-$(Get-Date -Format yyyy-MM-dd-HHmm).sql"
 npx wrangler d1 migrations apply secret-santa-db --remote                    # 0016_open_bot.sql, схема 18
@@ -936,10 +858,9 @@ npm run deploy
 **Минутная проверка (054).** Миграция `0017_active_events_index.sql` — только индекс идущих событий: раз в минуту бот
 находит их по индексу и читает пары только этих событий, а не всю историю, так что прошлые сезоны больше не расходуют
 бесплатный лимит чтений базы (5 млн строк в сутки). Строки в базе она не меняет, версию схемы не поднимает, бот работает
-и до неё, и после — как с `0008`, порядок «миграция ↔ выкат» не важен. Примените её в базу каждого бота своей командой:
+и до неё, и после — как с `0008`, порядок «миграция ↔ выкат» не важен:
 
 ```powershell
-npx wrangler d1 migrations apply secret-santa-db-2 --env second --remote     # 0017_active_events_index.sql
 npx wrangler d1 migrations apply secret-santa-db --remote                    # 0017_active_events_index.sql
 ```
 
@@ -948,26 +869,18 @@ npx wrangler d1 migrations apply secret-santa-db --remote                    # 0
 читает только свои события и их людей, а не всех людей и все события бота — расход чтений больше не растёт как квадрат
 числа людей (важно для открытого бота). Строки в базе она не
 меняет, версию схемы не поднимает, бот работает и до неё, и после — как с `0008` и `0017`, порядок «миграция ↔ выкат» не
-важен. Примените её в базу каждого бота своей командой:
+важен:
 
 ```powershell
-npx wrangler d1 migrations apply secret-santa-db-2 --env second --remote     # 0018_read_indexes.sql
 npx wrangler d1 migrations apply secret-santa-db --remote                    # 0018_read_indexes.sql
 ```
 
 **Автозавершение брошенных событий (056).** Миграция `0019_finish_warned.sql` (схема 19) добавляет событию отметку
-«администраторы предупреждены об автозавершении» (у всех существующих — нет). Примените её **до** выката, в базу каждого
-бота своей командой: новый код без неё не работает («База не подготовлена»), прежний код с ней работает, так что откат
-кода безопасен. Правила включаются только в открытом боте ([«Открытый бот»](#открытый-бот)); у первого бота поведение
-не меняется, миграция нужна, потому что код общий.
+«администраторы предупреждены об автозавершении» (у всех существующих — нет). Примените её **до** выката:
+новый код без неё не работает («База не подготовлена»), прежний код с ней работает, так что откат
+кода безопасен. Правила — в [«Брошенных событиях»](#брошенные-события).
 
 ```powershell
-# второй бот — сначала он, проверка, потом первый
-npx wrangler deployments list --env second                                   # Version ID — точка отката
-npx wrangler d1 export secret-santa-db-2 --env second --remote --output "backup-secret-santa-db-2-$(Get-Date -Format yyyy-MM-dd-HHmm).sql"
-npx wrangler d1 migrations apply secret-santa-db-2 --env second --remote     # 0019_finish_warned.sql, схема 19
-npm run deploy:second
-# первый бот
 npx wrangler deployments list
 npx wrangler d1 export secret-santa-db --remote --output "backup-secret-santa-db-$(Get-Date -Format yyyy-MM-dd-HHmm).sql"
 npx wrangler d1 migrations apply secret-santa-db --remote                    # 0019_finish_warned.sql, схема 19
@@ -980,18 +893,11 @@ npm run deploy
 письма или адреса ждёт уведомления Санте», событию — «на сегодня проверено» и индексы по ним: минутная проверка больше
 не перебирает каждую минуту все идущие события и пары, и расход чтений базы перестаёт расти с числом людей. Для людей
 ничего не меняется: уведомления, напоминания и автодействия — как раньше. Правки, которые уже ждут уведомления, миграция
-отмечает сама. Примените её **до** выката, в базу каждого бота своей командой (новый код без неё не работает, прежний с
+отмечает сама. Примените её **до** выката (новый код без неё не работает, прежний с
 ней работает — откат кода безопасен), а **после** выката выполните сверку `tools/notify-reconcile.sql`: она отметит
 правки писем, принятые прежним кодом в минуты между миграцией и выкатом (повтор ничего не меняет, схему не трогает).
 
 ```powershell
-# второй бот — сначала он, проверка, потом первый
-npx wrangler deployments list --env second                                   # Version ID — точка отката
-npx wrangler d1 export secret-santa-db-2 --env second --remote --output "backup-secret-santa-db-2-$(Get-Date -Format yyyy-MM-dd-HHmm).sql"
-npx wrangler d1 migrations apply secret-santa-db-2 --env second --remote     # 0020_cron_marks.sql, схема 20
-npm run deploy:second
-npx wrangler d1 execute secret-santa-db-2 --env second --remote --file tools/notify-reconcile.sql   # сверка
-# первый бот
 npx wrangler deployments list
 npx wrangler d1 export secret-santa-db --remote --output "backup-secret-santa-db-$(Get-Date -Format yyyy-MM-dd-HHmm).sql"
 npx wrangler d1 migrations apply secret-santa-db --remote                    # 0020_cron_marks.sql, схема 20
@@ -1005,16 +911,10 @@ npx wrangler d1 execute secret-santa-db --remote --file tools/notify-reconcile.s
 **Тексты из словаря (060).** Миграция `0021_user_lang.sql` (схема 21) добавляет человеку язык интерфейса (`users.lang`,
 пусто — русский). Это подготовка к другим языкам: все тексты бота и приложения теперь берутся из словаря
 (`src/i18n/ru/`), но для людей ничего не меняется — язык у всех русский, тексты прежние. Примените миграцию **до**
-выката, в базу каждого бота своей командой (новый код без неё не работает, прежний с ней работает — откат кода
+выката (новый код без неё не работает, прежний с ней работает — откат кода
 безопасен):
 
 ```powershell
-# второй бот — сначала он, проверка, потом первый
-npx wrangler deployments list --env second                                   # Version ID — точка отката
-npx wrangler d1 export secret-santa-db-2 --env second --remote --output "backup-secret-santa-db-2-$(Get-Date -Format yyyy-MM-dd-HHmm).sql"
-npx wrangler d1 migrations apply secret-santa-db-2 --env second --remote     # 0021_user_lang.sql, схема 21
-npm run deploy:second
-# первый бот
 npx wrangler deployments list
 npx wrangler d1 export secret-santa-db --remote --output "backup-secret-santa-db-$(Get-Date -Format yyyy-MM-dd-HHmm).sql"
 npx wrangler d1 migrations apply secret-santa-db --remote                    # 0021_user_lang.sql, схема 21
@@ -1025,16 +925,10 @@ npm run deploy
 
 **Языки (061).** Миграция `0022_languages.sql` (схема 22) добавляет человеку язык его Telegram (`users.tg_lang`) и язык
 кнопки меню (`users.menu_lang`), журналу — отложенный текст подробностей (`audit.details_tx`). Если 0021 ещё не
-применена — `migrations apply` применит обе по порядку. Примените **до** выката, в базу каждого бота (новый код без неё
+применена — `migrations apply` применит обе по порядку. Примените **до** выката (новый код без неё
 не работает, прежний с ней работает — откат кода безопасен):
 
 ```powershell
-# второй бот — сначала он, проверка, потом первый
-npx wrangler deployments list --env second                                   # Version ID — точка отката
-npx wrangler d1 export secret-santa-db-2 --env second --remote --output "backup-secret-santa-db-2-$(Get-Date -Format yyyy-MM-dd-HHmm).sql"
-npx wrangler d1 migrations apply secret-santa-db-2 --env second --remote     # 0022_languages.sql, схема 22
-npm run deploy:second
-# первый бот
 npx wrangler deployments list
 npx wrangler d1 export secret-santa-db --remote --output "backup-secret-santa-db-$(Get-Date -Format yyyy-MM-dd-HHmm).sql"
 npx wrangler d1 migrations apply secret-santa-db --remote                    # 0022_languages.sql, схема 22
@@ -1047,19 +941,12 @@ npm run deploy
 
 **Без масок и семей (062).** Масок Санты и семей больше нет. Миграция `0023_remove_masks_families.sql` (схема 23) в
 каждом событии, где было включено «Учитывать семьи» (и в завершённых), делает людей одной семьи, которые оба участники
-события, взаимными исключениями; стирает маски у всех пар и удаляет записи семей. Примените её **до** выката, в базу
-каждого бота (новый код без неё не работает, прежний с ней работает — откат кода безопасен, но семьи и маски он не вернёт:
+события, взаимными исключениями; стирает маски у всех пар и удаляет записи семей. Примените её **до** выката
+(новый код без неё не работает, прежний с ней работает — откат кода безопасен, но семьи и маски он не вернёт:
 только копия базы). После выката — сверка `tools/masks-families-reconcile.sql` (то, что прежний код успел создать между
 миграцией и выкатом; схему не меняет, повтор ничего не меняет):
 
 ```powershell
-# второй бот — сначала он, проверка, потом первый
-npx wrangler deployments list --env second                                   # Version ID — точка отката
-npx wrangler d1 export secret-santa-db-2 --env second --remote --output "backup-secret-santa-db-2-$(Get-Date -Format yyyy-MM-dd-HHmm).sql"
-npx wrangler d1 migrations apply secret-santa-db-2 --env second --remote     # 0023_remove_masks_families.sql, схема 23
-npm run deploy:second
-npx wrangler d1 execute secret-santa-db-2 --env second --remote --file tools/masks-families-reconcile.sql
-# первый бот
 npx wrangler deployments list
 npx wrangler d1 export secret-santa-db --remote --output "backup-secret-santa-db-$(Get-Date -Format yyyy-MM-dd-HHmm).sql"
 npx wrangler d1 migrations apply secret-santa-db --remote                    # 0023_remove_masks_families.sql, схема 23
@@ -1076,21 +963,13 @@ npx wrangler d1 execute secret-santa-db --remote --file tools/masks-families-rec
 события, включая завершённые; бывшие администраторы и владельцы комнат получают разрешение создавать события; события,
 созданные до обновления, засчитываются в лимит их создателя. Прежние записи о комнатах остаются в журнале бота как
 история, ссылки владельца комнаты больше не действуют. Таблицы комнат миграция не трогает — ради отката. Примените
-её **до** выката, в базу каждого бота (новый код без неё не работает, прежний с ней работает). После выката — сверка
+её **до** выката (новый код без неё не работает, прежний с ней работает). После выката — сверка
 `tools/rooms-reconcile.sql`: события, которые прежний код успел создать между миграцией и выкатом, получают владельца и
 администраторов по тому же правилу (схему не меняет, повтор ничего не меняет). Если 062 ещё не выкачен,
 `migrations apply` применит `0023` и `0024` по порядку, а после выката нужны обе сверки — и
 `tools/masks-families-reconcile.sql` (как в 062), и `tools/rooms-reconcile.sql`.
 
 ```powershell
-# второй бот — сначала он, проверка, потом первый
-npx wrangler deployments list --env second                                   # Version ID — точка отката
-npx wrangler d1 migrations list secret-santa-db-2 --env second --remote      # ждёт 0024_events_without_rooms.sql
-npx wrangler d1 export secret-santa-db-2 --env second --remote --output "backup-secret-santa-db-2-$(Get-Date -Format yyyy-MM-dd-HHmm).sql"
-npx wrangler d1 migrations apply secret-santa-db-2 --env second --remote     # 0024_events_without_rooms.sql, схема 24
-npm run deploy:second
-npx wrangler d1 execute secret-santa-db-2 --env second --remote --file tools/rooms-reconcile.sql
-# первый бот
 npx wrangler deployments list
 npx wrangler d1 migrations list secret-santa-db --remote
 npx wrangler d1 export secret-santa-db --remote --output "backup-secret-santa-db-$(Get-Date -Format yyyy-MM-dd-HHmm).sql"
@@ -1099,8 +978,7 @@ npm run deploy
 npx wrangler d1 execute secret-santa-db --remote --file tools/rooms-reconcile.sql
 ```
 
-Перенос можно проверить сразу после `migrations apply`, до выката, — в базе каждого бота (для второго —
-`secret-santa-db-2 --env second`). Ожидается `schema = 24`, `no_owner = 0` (если владелец бота настроен),
+Перенос можно проверить сразу после `migrations apply`, до выката. Ожидается `schema = 24`, `no_owner = 0` (если владелец бота настроен),
 `owner_not_admin = 0`, `creations = created`:
 
 ```powershell
@@ -1112,17 +990,17 @@ npx wrangler d1 execute secret-santa-db --remote --command "SELECT (SELECT value
 снова — всё вернётся (данные на месте), затем ещё раз выполните сверку `rooms-reconcile.sql`. Проверка на iPhone —
 `specs/063-events-without-rooms/quickstart.md`.
 
-**Тексты и упрощение (064).** Миграций нет — хватит `npm run deploy:second`, проверки и `npm run deploy`. Убраны адрес
+**Тексты и упрощение (064).** Миграций нет — хватит `npm run deploy`. Убраны адрес
 доставки и отправка подарка, отметки «подарок готов» и «получил», напоминания Сантам, «Как это работает», «О боте»,
 параметр «Участники могут писать друг другу» (@username на «Инфо» теперь виден всегда), кнопки «Завершить» и «Полный
 сброс». Колонки этих данных в базе остались ради отката, код их не читает. Сразу после выката учтите: в первую же
 ежедневную проверку (10:00 по Минску) бот **завершит** каждое идущее событие, дата вручения которого прошла 3 и больше
-дней назад, а события без даты в обоих ботах начнут получать предупреждения ([«Брошенные события»](#брошенные-события)).
+дней назад, а события без даты начнут получать предупреждения ([«Брошенные события»](#брошенные-события)).
 Откат кода на 063 безопасен: прежние данные на месте, но события, завершённые новым кодом, завершёнными и останутся.
 Проверка — `specs/064-texts-cleanup/quickstart.md`.
 
 **Конкурс на празднике (067).** Миграция `0025_party_contest.sql` (схема 25) только добавляет таблицы конкурса.
-Примените её **до** выката, в базу каждого бота (новый код без неё не работает, прежний с ней работает); откат кода
+Примените её **до** выката (новый код без неё не работает, прежний с ней работает); откат кода
 безопасен — таблицы остаются. Шаги и проверка на iPhone — `specs/067-party-contest/quickstart.md`.
 
 ```powershell
@@ -1133,11 +1011,9 @@ npx wrangler d1 migrations apply secret-santa-db --remote                    # 0
 npm run deploy
 ```
 
-Второй бот — те же команды с `secret-santa-db-2 --env second` и `npm run deploy:second`.
-
 **Печать «Прочитано» (070).** Миграция `0026_letter_seen.sql` (схема 26) добавляет к паре время письма, которое видел
 Санта, и переносит прежние прочтения: где Санта уже видел нынешний текст письма, печать будет сразу. Примените её
-**до** выката, в базу каждого бота (новый код без неё не работает, прежний с ней работает); откат кода безопасен —
+**до** выката (новый код без неё не работает, прежний с ней работает); откат кода безопасен —
 колонка остаётся. Шаги и проверка на iPhone — `specs/070-letter-read-stamp/quickstart.md`.
 
 ```powershell
@@ -1148,10 +1024,8 @@ npx wrangler d1 migrations apply secret-santa-db --remote                    # 0
 npm run deploy
 ```
 
-Второй бот — те же команды с `secret-santa-db-2 --env second` и `npm run deploy:second`.
-
 **Меню праздника (078).** Миграция `0027_party_menu.sql` (схема 27) только добавляет таблицы меню (блюда и отметки
-«приготовлю»). Примените её **до** выката, в базу каждого бота (новый код без неё не работает, прежний с ней работает);
+«приготовлю»). Примените её **до** выката (новый код без неё не работает, прежний с ней работает);
 откат кода безопасен — таблицы остаются. Шаги и проверка на iPhone — `specs/078-party-menu/quickstart.md`.
 
 ```powershell
@@ -1162,10 +1036,8 @@ npx wrangler d1 migrations apply secret-santa-db --remote                    # 0
 npm run deploy
 ```
 
-Второй бот — те же команды с `secret-santa-db-2 --env second` и `npm run deploy:second`.
-
 **Напоминание подопечному и галочки (081).** Миграция `0028_chat_remind.sql` (схема 28) добавляет к паре время последнего
-напоминания. Примените её **до** выката, в базу каждого бота (новый код без неё не работает, прежний с ней работает);
+напоминания. Примените её **до** выката (новый код без неё не работает, прежний с ней работает);
 откат кода безопасен — колонка остаётся. Команды — как выше, `migrations list` ждёт `0028_chat_remind.sql`.
 
 После выката откройте приложение в Telegram (лучше на телефоне) и пройдитесь по главному экрану и своему событию. Если
@@ -1177,10 +1049,6 @@ npx wrangler rollback <Version ID прежней версии> -m "откат"
 
 Откат возвращает только код Worker, база остаётся как есть. Подробные шаги проверки и отката для конкретного обновления
 — в `quickstart.md` его фичи в `specs/` (например, для политики страницы — `specs/032-app-csp/quickstart.md`).
-
-Второй бот ([отдельный аккаунт](#второй-бот-на-отдельном-аккаунте-cloudflare)) обновляется так же, отдельно: те же
-команды с `--env second` и базой `secret-santa-db-2`, вместо `npm run deploy` — `npm run deploy:second`. Удобно сначала
-обновить второго бота, проверить его и только потом первого.
 
 ### Резервная копия и восстановление
 
@@ -1272,10 +1140,6 @@ npx wrangler d1 export secret-santa-db --remote --output "backup-secret-santa-db
 5. Дальше во всех командах этого README пишите `secret-santa-db-restored` вместо `secret-santa-db`.
 6. Старую базу удалите, только когда убедитесь, что всё работает: `npx wrangler d1 delete secret-santa-db`.
    Удаление необратимо — вместе с базой пропадает и её 7-дневная история.
-
-Второй бот восстанавливается так же: в каждой команде `--env second`, новая база — `secret-santa-db-2-restored`,
-строки меняются в разделе `[[env.second.d1_databases]]`, выкат — `npm run deploy:second`, старая база —
-`secret-santa-db-2`. Имя `secret-santa-db-2` для новой базы первого бота не берите — так называется база второго.
 
 После любого восстановления бот продолжает с того состояния: напоминания и сообщения, которые после этого момента уже
 ушли, могут прийти ещё раз. Если бот пишет «База не подготовлена» — база старее кода: примените миграции (команда из

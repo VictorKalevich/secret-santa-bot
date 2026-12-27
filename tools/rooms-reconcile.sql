@@ -3,7 +3,7 @@
 -- event_admins, а company_id != 0 (новый код пишет 0). Ему — организаторы и владелец по правилу миграции, всем событиям —
 -- факт создания. Уже перенесённые события не трогает (снятых владельцем организаторов не возвращает), разрешения на
 -- создание не меняет. Схему не меняет; повтор ничего не меняет.
--- npx wrangler d1 execute <база> [--env second] --remote --file tools/rooms-reconcile.sql
+-- npx wrangler d1 execute <база> --remote --file tools/rooms-reconcile.sql
 
 INSERT OR IGNORE INTO event_admins (event_id, user_id, created_at)
 SELECT e.id, cm.user_id, cm.joined_at
